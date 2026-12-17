@@ -86,6 +86,8 @@ input[type=text],input[type=search],input[type=email],input[type=date]{min-heigh
 .docmode header{padding:8px 0 0}
 .docmode h1{font-size:28px}
 .docmode .sticky .bar{padding:8px 0;gap:8px}
+.wsel{display:inline-flex;gap:4px;flex-wrap:wrap}
+.wsel button{width:44px;padding:0;display:grid;place-items:center}
 .libbox{margin-top:16px;background:var(--panel);border-radius:12px;padding:14px 16px}
 .libbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 #lib{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
@@ -164,7 +166,8 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
   <span>Ink</span>
   <button class="sw" id="c-black" type="button" style="background:#111" aria-label="Black ink" aria-pressed="true"></button>
   <button class="sw" id="c-blue" type="button" style="background:#1a3d9c" aria-label="Blue ink" aria-pressed="false"></button>
-  <label class="chk">Weight <input id="weight" type="range" min="1" max="6" step="0.5" value="3"></label>
+  <span class="chk">Pen size <span class="wsel"></span></span>
+  <input id="weight" type="range" min="0.5" max="14" step="0.5" value="3" aria-label="Pen size" style="width:160px">
   <label class="chk"><input id="finger" type="checkbox"> Allow finger signing (palm rejection off)</label>
   <label class="chk"><input id="autodetect" type="checkbox" checked> Find signature fields when a document opens</label>
   <label class="chk"><input id="datestamp" type="checkbox" checked> Print the date under signatures</label>
@@ -181,6 +184,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
       <button type="button" id="sundo">Undo</button>
       <button type="button" id="sclear">Clear</button>
       <label class="chk"><input id="sfinger" type="checkbox"> Sign with finger</label>
+      <span class="chk">Pen <span class="wsel"></span></span>
       <span class="grow"></span>
       <button type="button" id="scancel">Cancel</button>
       <button type="button" class="primary" id="sdone">Done</button>
@@ -353,7 +357,22 @@ $('qcopy').onclick = async () => {
 function setColor(c){ S.color = c; $('c-black').setAttribute('aria-pressed', c === '#111'); $('c-blue').setAttribute('aria-pressed', c === '#1a3d9c'); }
 $('c-black').onclick = () => setColor('#111');
 $('c-blue').onclick = () => setColor('#1a3d9c');
-$('weight').oninput = e => S.weight = +e.target.value;
+const WEIGHTS = [['Fine', 1.5], ['Medium', 3], ['Bold', 5.5], ['Extra bold', 9], ['Marker', 13]];
+function setWeight(w){
+  S.weight = w; $('weight').value = w;
+  for (const b of document.querySelectorAll('.wsel button')) b.setAttribute('aria-pressed', +b.dataset.w === w);
+  /* restyle the signature already on the pad, so the size can be picked after signing */
+  const pad = $('signov').classList.contains('open') ? SP : Q;
+  if (pad && pad.strokes.length){ pad.strokes.forEach(st => st.w = w); pad.redraw(); }
+}
+for (const box of document.querySelectorAll('.wsel')){
+  for (const [n, w] of WEIGHTS){
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.w = w; b.title = n; b.setAttribute('aria-label', n + ' pen');
+    const dot = document.createElement('i'); dot.style.cssText = `display:block;width:${Math.round(w*1.6+3)}px;height:${Math.round(w*1.6+3)}px;border-radius:50%;background:currentColor`;
+    b.append(dot); b.onclick = () => setWeight(w); box.append(b);
+  }
+}
+$('weight').oninput = e => setWeight(+e.target.value);
 function setFinger(on){
   S.finger = on; $('finger').checked = on; $('sfinger').checked = on;
   try { localStorage.setItem('sigpad-finger', on ? '1' : '0'); } catch {}
@@ -976,7 +995,7 @@ function start(d){
   $('qname').value = S.qname; $('qdate').value = S.qdate; $('qcap').checked = S.qcap;
   try { const f = localStorage.getItem('sigpad-finger'); if (f !== null) S.finger = f === '1'; else if (!matchMedia('(any-pointer: fine)').matches) S.finger = true; } catch {}
   setFinger(S.finger);
-  $('weight').value = S.weight; $('datestamp').checked = S.datestamp;
+  setWeight(S.weight); $('datestamp').checked = S.datestamp;
   setColor(S.color); Q.strokes = S.qstrokes; Q.size(); steps();
 }
 const hot = window.claude && window.claude.hot;
