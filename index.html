@@ -80,7 +80,8 @@ input[type=text],input[type=search],input[type=email],input[type=date]{min-heigh
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
 .grid2 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
 #closedoc,#onewrap{display:none}
-.docmode #onewrap{display:flex}
+.docmode #onewrap{display:flex;flex:none;align-items:center;gap:4px}
+@media (max-width:580px){.docmode .sticky .bar{flex-wrap:wrap;overflow-x:visible}.docmode .sticky .grow{display:none}}
 .box.skip{background:#eef1f3cc;border-color:#9aa5ad;color:#55606a}
 .docmode #closedoc{display:inline-flex;align-items:center}
 .docmode header .sub,.docmode .steps,.docmode #fs,.docmode .quick,.docmode .libbox{display:none}
@@ -127,7 +128,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
     <input id="file" type="file" class="vh">
     <button type="button" id="addbox" aria-pressed="false" disabled><span class="l">Add signature box</span><span class="s">+ Box</span></button>
     <button type="button" id="detect" disabled><span class="l">Find signature fields</span><span class="s">Find</span></button>
-    <label class="chk" id="onewrap" style="white-space:nowrap;font-size:15px"><input id="oneclient" type="checkbox"> One client only</label>
+    <label class="chk" id="onewrap" style="white-space:nowrap;font-size:15px"><input id="oneclient" type="checkbox"> <span class="l">One client only</span><span class="s">1 client</span></label>
     <button type="button" id="closedoc">Close</button>
     <span class="grow"></span>
     <button type="button" id="savedev" disabled><span class="l">Save to this device</span><span class="s">Save</span></button>
