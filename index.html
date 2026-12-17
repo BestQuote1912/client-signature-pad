@@ -43,7 +43,7 @@ button[aria-pressed=true]{background:var(--slate);border-color:var(--slate);colo
 label.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
 label.chk input{width:22px;height:22px;accent-color:var(--slate)}
 input[type=range]{width:110px;accent-color:var(--slate)}
-input[type=text],input[type=search],input[type=date]{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);width:100%}
+input[type=text],input[type=search],input[type=email],input[type=date]{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);width:100%}
 .steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:2px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
 .steps li{background:var(--panel);padding:10px 14px;counter-increment:s;font-weight:500}
 .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--slate);color:#fff;font-size:14px;margin-inline-end:8px}
@@ -188,6 +188,15 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
   </div>
 </div>
 
+<div class="ov" id="msov" role="dialog" aria-modal="true" aria-labelledby="msh">
+  <div class="sheet" style="width:min(520px,100%)">
+    <h2 id="msh">Sign in to Microsoft</h2>
+    <p class="sub" style="margin:0 0 10px">Use your work Microsoft 365 account, the one your client folders are in. You only need to do this once on each device.</p>
+    <label class="sub" style="display:grid;gap:4px">Work email<input id="msemail" type="email" autocomplete="email" inputmode="email"></label>
+    <div class="msg" id="msmsg" role="status"></div>
+    <div class="bar"><span class="grow"></span><button type="button" id="mscancel">Cancel</button><button type="button" class="primary" id="msgo">Continue</button></div>
+  </div>
+</div>
 <div class="ov" id="foldov" role="dialog" aria-modal="true" aria-labelledby="foldh">
   <div class="sheet" style="width:min(720px,100%)">
     <h2 id="foldh">Save to client folder</h2>
@@ -778,7 +787,19 @@ $('fsearch').onclick = () => msalApp ? gSearch() : search();
 const MS = {clientId: '7c81b57d-adb1-4d07-809e-b98dd4a20481', tenantId: '82b9b11b-93d3-48dd-8c92-6b9e12639d23'};
 const SCOPES = ['Files.ReadWrite'];
 /* always show the account picker and steer it to work accounts, never a personal Microsoft account */
-const LOGIN = {scopes: SCOPES, prompt: 'select_account', domainHint: 'organizations', extraQueryParameters: {msafed: '0'}};
+function workLogin(){
+  let saved = ''; try { saved = localStorage.getItem('sigpad-ms-email') || ''; } catch {}
+  $('msemail').value = saved; setMsg($('msmsg'), ''); $('msov').classList.add('open'); $('msemail').focus();
+}
+$('mscancel').onclick = () => $('msov').classList.remove('open');
+$('msgo').onclick = () => {
+  const em = $('msemail').value.trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)){ setMsg($('msmsg'), 'Enter your full work email address.', true); return; }
+  if (/@(outlook|hotmail|live|msn|gmail|yahoo|icloud)\./i.test(em)){ setMsg($('msmsg'), 'That looks like a personal address. Use your work email.', true); return; }
+  try { localStorage.setItem('sigpad-ms-email', em); } catch {}
+  /* prompt=login ignores any personal account the browser is already signed in with */
+  msalApp.loginRedirect({scopes: SCOPES, prompt: 'login', loginHint: em});
+};
 let msalApp = null, msAcct = null, gStack = [], gItems = [];
 function msUI(){
   const b = $('mslogin'); b.hidden = !msalApp;
@@ -786,7 +807,7 @@ function msUI(){
 }
 $('mslogin').onclick = () => {
   if (!msalApp) return;
-  if (msAcct) msalApp.logoutRedirect({account: msAcct}); else msalApp.loginRedirect(LOGIN);
+  if (msAcct) msalApp.logoutRedirect({account: msAcct}); else workLogin();
 };
 function loadScript(src){ return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.append(el); }); }
 async function msInit(){
@@ -813,7 +834,8 @@ async function token(){
   /* needs a sign-in: keep the signed PDF safe across the page reload */
   if (built && LIB.db) await tx('readwrite', st => st.put({id: 'save', name: $('fname').value.trim() || outName(), blob: new Blob([built], {type: 'application/pdf'})}), 'pending');
   setMsg($('fmsg'), 'Opening Microsoft sign-in…');
-  await (msAcct ? msalApp.acquireTokenRedirect({scopes: SCOPES, account: msAcct}) : msalApp.loginRedirect(LOGIN));
+  if (!msAcct){ $('foldov').classList.remove('open'); workLogin(); throw new Error('Sign in to Microsoft first.'); }
+  await msalApp.acquireTokenRedirect({scopes: SCOPES, account: msAcct});
   throw new Error('Signing in…');
 }
 async function graph(path, opts){
