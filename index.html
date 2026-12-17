@@ -79,7 +79,9 @@ input[type=text],input[type=search],input[type=email],input[type=date]{min-heigh
 #folders small{color:var(--mute);font-weight:400;overflow-wrap:anywhere}
 .grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
 .grid2 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
-#closedoc{display:none}
+#closedoc,#onewrap{display:none}
+.docmode #onewrap{display:flex}
+.box.skip{background:#eef1f3cc;border-color:#9aa5ad;color:#55606a}
 .docmode #closedoc{display:inline-flex;align-items:center}
 .docmode header .sub,.docmode .steps,.docmode #fs,.docmode .quick,.docmode .libbox{display:none}
 .docmode .sticky button,.docmode .sticky .btn{padding:0 12px}
@@ -125,6 +127,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
     <input id="file" type="file" class="vh">
     <button type="button" id="addbox" aria-pressed="false" disabled><span class="l">Add signature box</span><span class="s">+ Box</span></button>
     <button type="button" id="detect" disabled><span class="l">Find signature fields</span><span class="s">Find</span></button>
+    <label class="chk" id="onewrap" style="white-space:nowrap;font-size:15px"><input id="oneclient" type="checkbox"> One client only</label>
     <button type="button" id="closedoc">Close</button>
     <span class="grow"></span>
     <button type="button" id="savedev" disabled><span class="l">Save to this device</span><span class="s">Save</span></button>
@@ -404,7 +407,7 @@ if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.mi
 function steps(){
   $('st1').classList.toggle('done', !!pdfBytes);
   $('st2').classList.toggle('done', boxes.length > 0);
-  $('st3').classList.toggle('done', boxes.length > 0 && boxes.every(b => b.strokes.length));
+  $('st3').classList.toggle('done', boxes.length > 0 && boxes.every(b => b.skip || b.strokes.length));
   $('addbox').disabled = $('detect').disabled = !pdfBytes;
   $('savedev').disabled = $('savecloud').disabled = !pdfBytes;
 }
@@ -462,6 +465,7 @@ async function openPdf(bytes, fname){
       });
     }
     const found = $('autodetect').checked ? await detectFields() : 0;
+    $('oneclient').checked = false;
     const what = `${fname} is open (${doc.numPages} page${doc.numPages > 1 ? 's' : ''}).`;
     if (found){
       pmsg(`Found ${found} signature place${found > 1 ? 's' : ''}. Drag a box to adjust it or tap × to remove it.`);
@@ -671,15 +675,35 @@ async function detectFields(){
       }
     } catch {}
     rects.sort((a, b) => Math.abs(a.y - b.y) > 0.01 ? a.y - b.y : a.x - b.x);
+    /* work out which boxes belong to a second client, from headings like "Client 2" */
+    const heads = [];
+    try {
+      const tc2 = await page.getTextContent();
+      for (const it of tc2.items){
+        const t = (it.str || '').trim(); if (!t || t.length > 60) continue;
+        const two = /\b(client|applicant|borrower|customer|policyholder)\s*(2|two)\b|\b(second|joint)\s+(applicant|client|borrower)/i.test(t);
+        const one = /\b(client|applicant|borrower|customer|policyholder)\s*(1|one)\b|\bfirst\s+(applicant|client|borrower)/i.test(t);
+        if (two || one){ const tt = pdfjsLib.Util.transform(vp1.transform, it.transform); heads.push({y: tt[5] / H, two}); }
+      }
+    } catch {}
+    rects.forEach((rc, i) => {
+      const above = heads.filter(h => h.y <= rc.y + rc.h).sort((a, b) => b.y - a.y)[0];
+      rc.second = above ? above.two : (heads.length ? false : i > 0);
+    });
     for (const rc of rects){
       const cx = rc.x + rc.w/2, cy = rc.y + rc.h/2;
       if (boxes.some(b => b.pi === pi && cx > b.x - 0.02 && cx < b.x + b.w + 0.02 && cy > b.y - 0.02 && cy < b.y + b.h + 0.02)) continue;
-      addBox(pi, 0, 0, rc); n++;
+      addBox(pi, 0, 0, rc); boxes[boxes.length - 1].second = !!rc.second; n++;
       if (n >= 16) break;
     }
   }
   return n;
 }
+function applyOne(){
+  for (const b of boxes){ if (!b.kept) b.skip = $('oneclient').checked && !!b.second && !b.strokes.length; boxView(b); }
+  steps();
+}
+$('oneclient').onchange = () => { for (const b of boxes) b.kept = false; applyOne(); pmsg($('oneclient').checked ? 'Second client signatures marked as not needed. Tap one to use it after all.' : 'All signature boxes are needed again.'); };
 $('detect').onclick = async () => {
   if (!pages.length) return;
   const n = await detectFields();
@@ -697,7 +721,8 @@ function addBox(pi, cx, cy, rect){
 function boxView(b){
   const n = boxes.indexOf(b) + 1;
   b.el.classList.toggle('signed', b.strokes.length > 0);
-  b.el.querySelector('.lab').textContent = b.strokes.length ? '' : `Tap to sign (${n})`;
+  b.el.classList.toggle('skip', !!b.skip);
+  b.el.querySelector('.lab').textContent = b.skip ? 'Not needed' : b.strokes.length ? '' : `Tap to sign (${n})`;
   let img = b.el.querySelector('img');
   if (b.strokes.length){
     if (!img){ img = document.createElement('img'); img.alt = `Signature ${n}`; b.el.prepend(img); }
@@ -728,7 +753,7 @@ function wireBox(b){
     if (d.rs){ b.w = d.w + dx; b.h = d.h + dy; } else { b.x = d.x + dx; b.y = d.y + dy; }
     place(b);
   });
-  const up = e => { if (!d || e.pointerId !== d.id) return; const tap = !d.moved; d = null; if (tap) openSign(b); };
+  const up = e => { if (!d || e.pointerId !== d.id) return; const tap = !d.moved; d = null; if (!tap) return; if (b.skip){ b.skip = false; b.kept = true; boxView(b); steps(); return; } openSign(b); };
   b.el.addEventListener('pointerup', up);
   b.el.addEventListener('pointercancel', () => d = null);
   b.el.addEventListener('click', e => e.stopPropagation());
@@ -756,14 +781,14 @@ $('sdone').onclick = () => {
   /* fill this signer's empty Date field */
   const df = dateFieldFor(signing); if (df && !df.inp.value) df.inp.value = new Date().toLocaleDateString('en-GB');
   closeSign(); steps();
-  const left = boxes.filter(x => !x.strokes.length).length;
+  const left = boxes.filter(x => !x.skip && !x.strokes.length).length;
   pmsg(left ? `${left} signature box${left > 1 ? 'es' : ''} still to sign.` : 'All boxes signed. Save to the client folder when ready.');
 };
 
 /* ================= build signed PDF ================= */
 async function buildPdf(){
   if (!window.PDFLib) throw new Error('The PDF tools didn\'t load. Check the internet connection and reload.');
-  const unsigned = boxes.filter(b => !b.strokes.length).length;
+  const unsigned = boxes.filter(b => !b.skip && !b.strokes.length).length;
   if (unsigned) throw new Error(`${unsigned} signature box${unsigned > 1 ? 'es are' : ' is'} not signed yet. Sign or remove ${unsigned > 1 ? 'them' : 'it'} first.`);
   const doc = await PDFLib.PDFDocument.load(pdfBytes.slice(), {ignoreEncryption: true});
   const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
@@ -780,6 +805,7 @@ async function buildPdf(){
     if (form){ try { form.updateFieldAppearances(font); form.flatten(); } catch {} }
   }
   for (const b of boxes){
+    if (b.skip) continue;
     const page = pgs[b.pi];
     if (page.getRotation().angle % 360) throw new Error(`Page ${b.pi + 1} is rotated, which isn't supported yet.`);
     const c = inkCanvas(b.strokes);
