@@ -777,6 +777,8 @@ $('fsearch').onclick = () => msalApp ? gSearch() : search();
 /* ================= Microsoft sign-in (hosted version only) ================= */
 const MS = {clientId: '7c81b57d-adb1-4d07-809e-b98dd4a20481', tenantId: '82b9b11b-93d3-48dd-8c92-6b9e12639d23'};
 const SCOPES = ['Files.ReadWrite'];
+/* always show the account picker and steer it to work accounts, never a personal Microsoft account */
+const LOGIN = {scopes: SCOPES, prompt: 'select_account', domainHint: 'organizations', extraQueryParameters: {msafed: '0'}};
 let msalApp = null, msAcct = null, gStack = [], gItems = [];
 function msUI(){
   const b = $('mslogin'); b.hidden = !msalApp;
@@ -784,7 +786,7 @@ function msUI(){
 }
 $('mslogin').onclick = () => {
   if (!msalApp) return;
-  if (msAcct) msalApp.logoutRedirect({account: msAcct}); else msalApp.loginRedirect({scopes: SCOPES, prompt: 'select_account'});
+  if (msAcct) msalApp.logoutRedirect({account: msAcct}); else msalApp.loginRedirect(LOGIN);
 };
 function loadScript(src){ return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.append(el); }); }
 async function msInit(){
@@ -796,7 +798,8 @@ async function msInit(){
   });
   let res = null;
   try { res = await msalApp.handleRedirectPromise(); } catch (e){ pmsg('Microsoft sign-in failed: ' + (e.errorMessage || e.message || e), true); }
-  msAcct = (res && res.account) || msalApp.getAllAccounts()[0] || null;
+  const work = a => a && (!a.tenantId || a.tenantId === MS.tenantId);
+  msAcct = (res && work(res.account) && res.account) || msalApp.getAllAccounts().filter(work)[0] || null;
   msUI();
   /* carry on with a save that needed a sign-in */
   try {
@@ -810,7 +813,7 @@ async function token(){
   /* needs a sign-in: keep the signed PDF safe across the page reload */
   if (built && LIB.db) await tx('readwrite', st => st.put({id: 'save', name: $('fname').value.trim() || outName(), blob: new Blob([built], {type: 'application/pdf'})}), 'pending');
   setMsg($('fmsg'), 'Opening Microsoft sign-in…');
-  await msalApp.acquireTokenRedirect({scopes: SCOPES, account: msAcct || undefined});
+  await (msAcct ? msalApp.acquireTokenRedirect({scopes: SCOPES, account: msAcct}) : msalApp.loginRedirect(LOGIN));
   throw new Error('Signing in…');
 }
 async function graph(path, opts){
