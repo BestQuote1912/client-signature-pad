@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client signature pad</title>
+<meta name="claude:search" content="A stylus signing tool for client documents on a tablet or Surface laptop. Open a PDF, add signature boxes where the client should sign, let the client sign into each box with pressure-sensitive pen ink while palms and fingers are ignored, then save the signed PDF into a chosen OneDrive client folder or to the device. Also has a quick signature pad that saves a transparent PNG. White page with red accents and a serif title.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#121212;--mute:#55606a;--red:#e3120b;--slate:#2e6f8e;--panel:#e3ecf0;--rule:#c9d3d8}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--mute:light-dark(#55606a,#9fb0ba);--slate:light-dark(#2e6f8e,#7fb6d1);--panel:light-dark(#e3ecf0,#182630);--rule:light-dark(#c9d3d8,#2b3c47)}}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.s{display:none}
+.docmode .sticky .l{display:none}.docmode .sticky .s{display:inline}
+.docmode .sticky .bar{flex-wrap:nowrap;overflow-x:auto;padding:6px 0;gap:6px}
+.docmode .sticky button,.docmode .sticky .btn{font-size:14px;min-height:40px;padding:0 10px;white-space:nowrap;flex:none}
+.docmode .sticky .grow{flex:1 0 0}
+.docmode #pdfmsg{font-size:13px;line-height:1.35;min-height:0;padding:0 0 6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+main{max-width:1240px;margin:0 auto;padding:0 16px 48px}
+header{border-top:6px solid var(--red);padding:18px 0 6px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin:0 0 6px}
+.sub{color:var(--mute);margin:4px 0 0;max-width:66ch}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--red);background:var(--red);color:#fff;font-weight:500;cursor:pointer}
+#file:focus-visible+.btn,.btn:focus-within{outline:3px solid var(--slate)}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--slate)}
+button.primary{background:var(--red);border-color:var(--red);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button[aria-pressed=true]{background:var(--slate);border-color:var(--slate);color:#fff}
+:focus-visible{outline:3px solid var(--slate);outline-offset:2px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 0}
+.bar .grow{flex:1}
+.sw{width:44px;height:44px;border-radius:50%;padding:0;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--rule)}
+.sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--slate)}
+label.chk{display:flex;gap:8px;align-items:center;min-height:44px;cursor:pointer}
+label.chk input{width:22px;height:22px;accent-color:var(--slate)}
+input[type=range]{width:110px;accent-color:var(--slate)}
+input[type=text],input[type=search],input[type=date]{min-height:44px;padding:0 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);width:100%}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:2px;margin:14px 0 0;padding:0;list-style:none;counter-reset:s}
+.steps li{background:var(--panel);padding:10px 14px;counter-increment:s;font-weight:500}
+.steps li::before{content:counter(s);display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--slate);color:#fff;font-size:14px;margin-inline-end:8px}
+.steps li.done::before{background:var(--red)}
+.msg{min-height:24px;color:var(--slate);font-weight:500}
+.msg.err{color:var(--red)}
+.msg a{color:inherit}
+.sticky{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--rule)}
+#pages{display:grid;gap:18px;margin-top:14px;padding:8px 0}
+.empty{border:2px dashed var(--rule);border-radius:12px;padding:48px 16px;text-align:center;color:var(--mute)}
+.pg{position:relative;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);margin:0 auto;max-width:900px;width:100%;touch-action:pan-y}
+.pg.adding{cursor:crosshair;outline:3px solid var(--slate)}
+.pg canvas{display:block;width:100%;height:auto}
+.pg .no{position:absolute;top:6px;left:8px;font-size:13px;color:#55606a;background:#fffd;padding:2px 8px;border-radius:6px;pointer-events:none}
+.box{position:absolute;border:2px dashed var(--red);background:#fff3d0cc;cursor:pointer;touch-action:none;display:grid;place-items:center;color:#8a1c12;font-size:12px;overflow:visible;white-space:nowrap;font-weight:600;text-align:center;line-height:1.2;user-select:none;-webkit-user-select:none}
+.box.signed{background:transparent;border-color:#2e6f8e80}
+.box img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.box .del{position:absolute;top:-11px;right:-11px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:#fff;border:1px solid #c9d3d8;color:#121212;font-size:14px;line-height:1}
+.box .del::after{content:'';position:absolute;inset:-10px}
+.box .rs::after{content:'';position:absolute;inset:-12px}
+.box .rs{position:absolute;right:-7px;bottom:-7px;width:14px;height:14px;border-radius:3px;background:var(--red);cursor:nwse-resize;touch-action:none}
+.box .lab{pointer-events:none;padding:0 4px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ov{position:fixed;inset:0;z-index:20;background:#0b1218cc;display:none;place-items:center;padding:12px}
+.ov.open{display:grid}
+.sheet{background:var(--bg);color:var(--ink);border-radius:14px;width:min(1100px,100%);max-height:100%;overflow:auto;padding:16px}
+.padwrap{position:relative;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--rule),0 10px 30px rgba(0,0,0,.08);overflow:hidden}
+.padwrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
+.line{position:absolute;left:6%;right:6%;bottom:22%;border-bottom:2px solid #b9c4ca;pointer-events:none}
+.x{position:absolute;left:2.5%;bottom:calc(22% + 4px);font:600 28px "Source Serif 4",serif;color:var(--red);pointer-events:none}
+.hint{position:absolute;left:0;right:0;bottom:7%;text-align:center;color:#6c7780;font-size:14px;pointer-events:none}
+#folders{list-style:none;margin:10px 0;padding:0;display:grid;gap:6px;max-height:46vh;overflow:auto}
+#folders button{width:100%;text-align:start;display:grid;padding:8px 14px;height:auto}
+#folders small{color:var(--mute);font-weight:400;overflow-wrap:anywhere}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:10px}
+.grid2 label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+#closedoc{display:none}
+.docmode #closedoc{display:inline-flex;align-items:center}
+.docmode header .sub,.docmode .steps,.docmode #fs,.docmode .quick,.docmode .libbox{display:none}
+.docmode .sticky button,.docmode .sticky .btn{padding:0 12px}
+.docmode header{padding:8px 0 0}
+.docmode h1{font-size:28px}
+.docmode .sticky .bar{padding:8px 0;gap:8px}
+.libbox{margin-top:16px;background:var(--panel);border-radius:12px;padding:14px 16px}
+.libbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+#lib{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
+#lib li{display:flex;gap:6px;background:var(--bg);border-radius:8px;padding:6px}
+#lib .doc{flex:1;display:grid;text-align:start;height:auto;padding:8px 12px;border:0}
+#lib .doc span{font-weight:600;overflow-wrap:anywhere}
+#lib .doc small{color:var(--mute);font-weight:400}
+section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding:20px 16px}
+#qpreview{display:none;margin-top:14px}
+#qpreview img{max-width:100%;background:#fff;border:1px solid var(--rule);border-radius:8px}
+.note{font-size:14px;color:var(--mute);margin:10px 0 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <h1>Client signature</h1>
+    <p class="sub">Open a document, mark where the client signs, let them sign with the stylus, then save the signed copy straight into their client folder.</p>
+  </div>
+  <span class="bar" style="padding:0"><button id="mslogin" type="button" hidden>Sign in to Microsoft</button><button id="fs" type="button">Full screen</button></span>
+</header>
+<ol class="steps">
+  <li id="st1">Open the PDF</li>
+  <li id="st2">Add signature boxes</li>
+  <li id="st3">Client signs each box</li>
+  <li id="st4">Save to the client folder</li>
+</ol>
+
+<div class="sticky">
+  <div class="bar">
+    <label class="btn" id="pick" for="file"><span class="l">Open PDF…</span><span class="s">Open</span></label>
+    <input id="file" type="file" class="vh">
+    <button type="button" id="addbox" aria-pressed="false" disabled><span class="l">Add signature box</span><span class="s">+ Box</span></button>
+    <button type="button" id="detect" disabled><span class="l">Find signature fields</span><span class="s">Find</span></button>
+    <button type="button" id="closedoc">Close</button>
+    <span class="grow"></span>
+    <button type="button" id="savedev" disabled><span class="l">Save to this device</span><span class="s">Save</span></button>
+    <button type="button" class="primary" id="savecloud" disabled><span class="l">Save to client folder</span><span class="s">Save to client</span></button>
+  </div>
+  <div class="msg" id="pdfmsg" role="status"></div>
+</div>
+<details class="libbox" id="libbox" open>
+  <summary><h2 style="display:inline">Document library</h2></summary>
+  <p class="sub" style="margin:4px 0 0">Keep your blank forms here, such as declarations, fact finds and authority forms. Tap one to open a fresh copy for signing. They're stored in this browser on this tablet only.</p>
+  <div class="bar"><label class="btn" id="libadd" for="libfile">Add documents to library…</label><input id="libfile" type="file" class="vh" multiple><span class="msg" id="libmsg" role="status"></span></div>
+  <p class="note" id="libempty" style="margin:0 0 8px">No documents yet. Add the blank forms you use most.</p>
+  <ul id="lib"></ul>
+</details>
+<div id="pages"><div class="empty">Open a PDF to start. Mortgage application, declaration, fact find or any other document.</div></div>
+
+<section class="quick" aria-labelledby="qh">
+  <h2 id="qh">Quick signature</h2>
+  <p class="sub" style="margin:0">Capture a signature on its own and save it as a PNG with a see-through background.</p>
+  <div class="bar">
+    <button type="button" id="qundo">Undo</button>
+    <button type="button" id="qclear">Clear</button>
+    <span class="grow"></span>
+    <label class="chk"><input id="qcap" type="checkbox"> Print name and date under it</label>
+  </div>
+  <div class="padwrap"><canvas id="qpad" data-ar="3" aria-label="Quick signature area" style="aspect-ratio:3/1;min-height:200px"></canvas><div class="x">×</div><div class="line"></div><div class="hint" id="qhint">Sign above the line</div></div>
+  <div class="grid2" style="margin-top:10px">
+    <label>Client name (optional)<input id="qname" type="text" autocomplete="off" placeholder="e.g. Jane Smith"></label>
+    <label>Date<input id="qdate" type="date"></label>
+  </div>
+  <div class="bar">
+    <button class="primary" id="qpng" type="button">Save as PNG</button>
+    <button id="qcopy" type="button">Copy image</button>
+    <span class="msg" id="qmsg" role="status"></span>
+  </div>
+  <div id="qpreview"><p style="margin:0 0 8px">Saving isn't available in this view. Right-click or press and hold the image to save or copy it.</p><img id="qimg" alt="Signature image"></div>
+</section>
+
+<div class="bar" style="margin-top:18px">
+  <h2 style="width:100%;font-size:22px">Settings</h2>
+  <span>Ink</span>
+  <button class="sw" id="c-black" type="button" style="background:#111" aria-label="Black ink" aria-pressed="true"></button>
+  <button class="sw" id="c-blue" type="button" style="background:#1a3d9c" aria-label="Blue ink" aria-pressed="false"></button>
+  <label class="chk">Weight <input id="weight" type="range" min="1" max="6" step="0.5" value="3"></label>
+  <label class="chk"><input id="finger" type="checkbox"> Allow finger signing (palm rejection off)</label>
+  <label class="chk"><input id="autodetect" type="checkbox" checked> Find signature fields when a document opens</label>
+  <label class="chk"><input id="datestamp" type="checkbox" checked> Print the date under signatures</label>
+</div>
+<p class="note">Documents and signatures stay on this device until you save them. Nothing is uploaded except the signed PDF you save to OneDrive.</p>
+</main>
+
+<div class="ov" id="signov" role="dialog" aria-modal="true" aria-labelledby="signh">
+  <div class="sheet">
+    <h2 id="signh">Please sign below</h2>
+    <p class="sub" id="signsub" style="margin:0 0 10px"></p>
+    <div class="padwrap"><canvas id="spad" aria-label="Signing area"></canvas><div class="x">×</div><div class="line"></div><div class="hint" id="shint">Sign above the line with the pen</div></div>
+    <div class="bar">
+      <button type="button" id="sundo">Undo</button>
+      <button type="button" id="sclear">Clear</button>
+      <label class="chk"><input id="sfinger" type="checkbox"> Sign with finger</label>
+      <span class="grow"></span>
+      <button type="button" id="scancel">Cancel</button>
+      <button type="button" class="primary" id="sdone">Done</button>
+    </div>
+  </div>
+</div>
+
+<div class="ov" id="foldov" role="dialog" aria-modal="true" aria-labelledby="foldh">
+  <div class="sheet" style="width:min(720px,100%)">
+    <h2 id="foldh">Save to client folder</h2>
+    <p class="sub" style="margin:0 0 10px">Type the client's name to find their folder under Clients in your OneDrive, then tap it to save the signed PDF there.</p>
+    <div class="grid2">
+      <label>File name<input id="fname" type="text" autocomplete="off"></label>
+      <label>Client folder<input id="fq" type="search" autocomplete="off" placeholder="Client surname or folder name"></label>
+    </div>
+    <div class="bar"><button type="button" id="fsearch" class="primary">Search OneDrive</button><span class="grow"></span><button type="button" id="fclose">Close</button></div>
+    <div class="bar" id="gbar" hidden><button type="button" id="fup">Back</button><span id="crumbs" style="font-weight:600;overflow-wrap:anywhere"></span><span class="grow"></span><button type="button" class="primary" id="fhere">Save here</button></div>
+    <div class="msg" id="fmsg" role="status"></div>
+    <ul id="folders"></ul>
+  </div>
+</div>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="lib/pdf.worker.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = {color: '#111', weight: 3, finger: false, datestamp: true, qname: '', qdate: '', qcap: false, qstrokes: []};
+let dl = null, mcp = null, penSeen = 0;
+const M365 = 'Microsoft 365';
+
+/* ================= ink ================= */
+function widthOf(p, w){ return w * 0.0018 * (0.35 + 1.3 * p); }
+function drawStroke(c, s, k, ox, oy){
+  const pts = s.pts;
+  c.strokeStyle = s.color; c.fillStyle = s.color; c.lineCap = 'round'; c.lineJoin = 'round';
+  if (pts.length === 1){ const p = pts[0]; c.beginPath(); c.arc(p[0]*k-ox, p[1]*k-oy, widthOf(p[2], s.w)*k/2, 0, Math.PI*2); c.fill(); return; }
+  for (let i = 1; i < pts.length; i++){
+    const a = pts[i-1], b = pts[i], z = pts[i-2] || a;
+    const m0 = i === 1 ? [a[0], a[1]] : [(z[0]+a[0])/2, (z[1]+a[1])/2], m1 = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+    c.lineWidth = widthOf((a[2]+b[2])/2, s.w) * k;
+    c.beginPath(); c.moveTo(m0[0]*k-ox, m0[1]*k-oy); c.quadraticCurveTo(a[0]*k-ox, a[1]*k-oy, m1[0]*k-ox, m1[1]*k-oy); c.stroke();
+    if (i === pts.length-1){ c.beginPath(); c.moveTo(m1[0]*k-ox, m1[1]*k-oy); c.lineTo(b[0]*k-ox, b[1]*k-oy); c.stroke(); }
+  }
+}
+/* trimmed transparent canvas of strokes, optional caption line */
+function inkCanvas(strokes, label){
+  if (!strokes.length) return null;
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+  for (const s of strokes) for (const p of s.pts){ const r = widthOf(p[2], s.w); x0 = Math.min(x0, p[0]-r); y0 = Math.min(y0, p[1]-r); x1 = Math.max(x1, p[0]+r); y1 = Math.max(y1, p[1]+r); }
+  const k = 2400, pd = 12, fs = 40;
+  const w = Math.ceil((x1-x0)*k) + pd*2, h = Math.ceil((y1-y0)*k) + pd*2;
+  const c = document.createElement('canvas'), g0 = c.getContext('2d');
+  g0.font = `${fs}px Inter, Arial, sans-serif`;
+  const tw = label ? g0.measureText(label).width + pd*2 : 0;
+  c.width = Math.max(w, Math.ceil(tw)); c.height = h + (label ? fs*1.8 : 0);
+  const g = c.getContext('2d');
+  for (const s of strokes) drawStroke(g, s, k, x0*k - pd, y0*k - pd);
+  if (label){ g.font = `${fs}px Inter, Arial, sans-serif`; g.fillStyle = '#333'; g.textBaseline = 'top'; g.fillText(label, pd, h + fs*0.4); }
+  return c;
+}
+
+function makePad(cv, hint, onChange){
+  const ctx = cv.getContext('2d');
+  const P = {strokes: [], cv};
+  let cur = null, id = null;
+  P.redraw = () => {
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    for (const s of P.strokes) drawStroke(ctx, s, cv.width, 0, 0);
+    if (hint) hint.style.display = P.strokes.length ? 'none' : '';
+    onChange && onChange();
+  };
+  P.size = () => { if (!(window.CSS && CSS.supports && CSS.supports('aspect-ratio', '1/1'))) cv.style.height = Math.max(180, cv.clientWidth / (+cv.dataset.ar || 3)) + 'px'; const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (!r.width) return; cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); P.redraw(); };
+  const ro = new ResizeObserver(P.size); ro.observe(cv);
+  const pt = e => { const r = cv.getBoundingClientRect(); let p = e.pointerType === 'pen' && e.pressure ? e.pressure : 0.5; return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, Math.max(0.08, p)]; };
+  const allowed = e => e.pointerType === 'pen' || e.pointerType === 'mouse' || (S.finger && performance.now() - penSeen > 1500);
+  const eraseAt = e => {
+    const [x, y] = pt(e), n = P.strokes.length;
+    P.strokes = P.strokes.filter(s => !s.pts.some(p => Math.hypot(p[0]-x, p[1]-y) < 0.012 + widthOf(p[2], s.w)));
+    if (P.strokes.length !== n) P.redraw();
+  };
+  cv.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'pen') penSeen = performance.now();
+    if (e.pointerType === 'touch' && !S.finger) fingerHint();
+    if (!allowed(e) || id !== null) return;
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); id = e.pointerId;
+    if (e.pointerType === 'pen' && ((e.buttons & 32) || e.button === 5)){ cur = 'erase'; eraseAt(e); return; }
+    cur = {color: S.color, w: S.weight, pts: [pt(e)]}; P.strokes.push(cur); P.redraw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerType === 'pen') penSeen = performance.now();
+    if (e.pointerId !== id || !cur) return;
+    e.preventDefault();
+    if (cur === 'erase'){ eraseAt(e); return; }
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of (evs.length ? evs : [e])){
+      const p = pt(ev), last = cur.pts[cur.pts.length-1];
+      if (Math.hypot(p[0]-last[0], p[1]-last[1]) < 0.0012) continue;
+      p[2] = last[2]*0.55 + p[2]*0.45; cur.pts.push(p);
+      drawStroke(ctx, {color: cur.color, w: cur.w, pts: cur.pts.slice(-3)}, cv.width, 0, 0);
+    }
+  });
+  const end = e => { if (e.pointerId !== id) return; id = null; if (cur) P.redraw(); cur = null; };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+  cv.addEventListener('touchstart', e => { if (!S.finger) e.preventDefault(); }, {passive: false});
+  P.undo = () => { P.strokes.pop(); P.redraw(); };
+  P.clear = () => { P.strokes = []; P.redraw(); };
+  return P;
+}
+
+/* ================= helpers ================= */
+const ukDate = d => d.toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'});
+const isoToday = () => new Date().toLocaleDateString('en-CA');
+function fromIso(v){ if (!v) return ''; const [y, m, d] = v.split('-').map(Number); return ukDate(new Date(y, m-1, d)); }
+const toBlob = c => new Promise(r => c.toBlob(r, 'image/png'));
+function setMsg(el, t, err){ el.textContent = t; el.className = 'msg' + (err ? ' err' : ''); }
+async function saveLocal(filename, data, mime){
+  if (dl){
+    try { await dl.save({filename, data}); return 'saved'; }
+    catch (err){ if (err && err.code === 'declined') return 'declined'; if (err && err.code === 'rate_limited') return 'busy'; }
+    return 'none';
+  }
+  if (!window.claude){
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], {type: mime}));
+    a.download = filename; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    return 'saved';
+  }
+  return 'none';
+}
+
+/* ================= quick pad ================= */
+const Q = makePad($('qpad'), $('qhint'), () => {
+  S.qstrokes = Q ? Q.strokes : S.qstrokes;
+  for (const b of ['qundo', 'qclear', 'qpng', 'qcopy']) $(b).disabled = !(Q && Q.strokes.length);
+});
+const qLabel = () => S.qcap ? [S.qname.trim(), fromIso(S.qdate)].filter(Boolean).join('  ·  ') : '';
+$('qundo').onclick = () => Q.undo();
+$('qclear').onclick = () => { Q.clear(); setMsg($('qmsg'), ''); $('qpreview').style.display = 'none'; };
+$('qname').oninput = e => S.qname = e.target.value;
+$('qdate').oninput = e => S.qdate = e.target.value;
+$('qcap').onchange = e => S.qcap = e.target.checked;
+$('qpng').onclick = async () => {
+  const c = inkCanvas(Q.strokes, qLabel()); if (!c) return;
+  const n = S.qname.trim().replace(/[^\w\- ]+/g, '').replace(/\s+/g, '-');
+  const r = await saveLocal((n ? n + '-' : '') + 'signature-' + (S.qdate || isoToday()) + '.png', await toBlob(c), 'image/png');
+  if (r === 'saved'){ setMsg($('qmsg'), 'Signature saved as PNG.'); $('qpreview').style.display = 'none'; return; }
+  if (r === 'declined'){ setMsg($('qmsg'), 'Save cancelled.'); return; }
+  $('qimg').src = c.toDataURL('image/png'); $('qpreview').style.display = 'block'; setMsg($('qmsg'), '');
+};
+$('qcopy').onclick = async () => {
+  const c = inkCanvas(Q.strokes, qLabel()); if (!c) return;
+  try { await navigator.clipboard.write([new ClipboardItem({'image/png': await toBlob(c)})]); setMsg($('qmsg'), 'Copied. Paste it into Word, Outlook or your CRM.'); }
+  catch { setMsg($('qmsg'), 'Copying images isn\'t allowed here. Use Save as PNG instead.', true); }
+};
+
+/* ================= ink settings ================= */
+function setColor(c){ S.color = c; $('c-black').setAttribute('aria-pressed', c === '#111'); $('c-blue').setAttribute('aria-pressed', c === '#1a3d9c'); }
+$('c-black').onclick = () => setColor('#111');
+$('c-blue').onclick = () => setColor('#1a3d9c');
+$('weight').oninput = e => S.weight = +e.target.value;
+function setFinger(on){
+  S.finger = on; $('finger').checked = on; $('sfinger').checked = on;
+  try { localStorage.setItem('sigpad-finger', on ? '1' : '0'); } catch {}
+  for (const h of [$('shint'), $('qhint')]) h.textContent = on ? 'Sign above the line' : 'Sign above the line with the pen';
+}
+let fhTimer = 0;
+function fingerHint(){
+  for (const h of [$('shint'), $('qhint')]){ h.textContent = 'Finger signing is off. Tick Sign with finger to use a finger.'; h.style.color = '#e3120b'; h.style.display = ''; }
+  clearTimeout(fhTimer);
+  fhTimer = setTimeout(() => { for (const h of [$('shint'), $('qhint')]) h.style.color = ''; setFinger(S.finger); SP.redraw(); Q.redraw(); }, 3000);
+}
+$('finger').onchange = e => setFinger(e.target.checked);
+$('sfinger').onchange = e => setFinger(e.target.checked);
+$('datestamp').onchange = e => S.datestamp = e.target.checked;
+$('fs').onclick = async () => { try { document.fullscreenElement ? await document.exitFullscreen() : await document.documentElement.requestFullscreen(); } catch {} };
+
+/* ================= document ================= */
+let pdfBytes = null, pdfName = '', pages = [], boxes = [], adding = false, boxSeq = 0;
+let pmTimer = 0;
+const pmsg = (t, err) => {
+  setMsg($('pdfmsg'), t, err); clearTimeout(pmTimer);
+  if (t && !err && document.body.classList.contains('docmode')) pmTimer = setTimeout(() => { if ($('pdfmsg').textContent === t) setMsg($('pdfmsg'), ''); }, 8000);
+};
+$('pdfmsg').addEventListener('click', () => setMsg($('pdfmsg'), ''));
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+
+function steps(){
+  $('st1').classList.toggle('done', !!pdfBytes);
+  $('st2').classList.toggle('done', boxes.length > 0);
+  $('st3').classList.toggle('done', boxes.length > 0 && boxes.every(b => b.strokes.length));
+  $('addbox').disabled = $('detect').disabled = !pdfBytes;
+  $('savedev').disabled = $('savecloud').disabled = !pdfBytes;
+}
+function setAdding(on){
+  adding = on; $('addbox').setAttribute('aria-pressed', on);
+  for (const p of pages) p.el.classList.toggle('adding', on);
+  if (on) pmsg('Tap the page where the client should sign.');
+}
+$('addbox').onclick = () => setAdding(!adding);
+{
+  let opened = false, timer = 0;
+  const seen = () => { opened = true; };
+  addEventListener('blur', seen); document.addEventListener('visibilitychange', seen);
+  $('pick').addEventListener('click', () => {
+    opened = false; clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (!opened) pmsg('This viewer won\'t open the file picker. If you opened this from the OneDrive app, tap ⋯ at the top right, choose Open in another app (or Open with), and pick a browser such as Chrome or Huawei Browser. Then tap Open PDF again.', true);
+    }, 2000);
+  });
+  $('file').addEventListener('change', () => { opened = true; clearTimeout(timer); });
+}
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if (!f){ pmsg('No file came back from the file picker. If this keeps happening, open the page in Chrome instead.', true); return; }
+  e.target.value = '';
+  if (!/pdf/i.test(f.type) && !/\.pdf$/i.test(f.name)){ pmsg(`"${f.name}" isn't a PDF. Choose a PDF file.`, true); return; }
+  openPdf(new Uint8Array(await f.arrayBuffer()), f.name);
+};
+async function openPdf(bytes, fname){
+  if (!window.pdfjsLib){ pmsg('The PDF viewer didn\'t load. Check the internet connection and reload.', true); return; }
+  pmsg('Opening ' + fname + '…');
+  try {
+    const doc = await pdfjsLib.getDocument({data: bytes.slice()}).promise;
+    pdfBytes = bytes; pdfName = fname.replace(/\.pdf$/i, ''); boxes = []; pages = []; boxSeq = 0;
+    const box = $('pages'); box.textContent = '';
+    document.body.classList.add('docmode'); $('libbox').open = false;
+    toPages();
+    for (let i = 1; i <= doc.numPages; i++){
+      pmsg(`Drawing page ${i} of ${doc.numPages}…`);
+      const page = await doc.getPage(i), vp1 = page.getViewport({scale: 1});
+      const scale = Math.min(1400, Math.min(900, box.clientWidth) * Math.min(2, devicePixelRatio || 1)) / vp1.width;
+      const vp = page.getViewport({scale});
+      const el = document.createElement('div'); el.className = 'pg';
+      const cv = document.createElement('canvas'); cv.width = Math.round(vp.width); cv.height = Math.round(vp.height);
+      const no = document.createElement('span'); no.className = 'no'; no.textContent = `Page ${i} of ${doc.numPages}`;
+      el.append(cv, no); box.append(el);
+      await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
+      const pi = i - 1;
+      pages.push({el, w: vp1.width, h: vp1.height, page, vp1});
+      el.addEventListener('click', ev => {
+        if (!adding || ev.target.closest('.box')) return;
+        const r = el.getBoundingClientRect();
+        addBox(pi, (ev.clientX - r.left)/r.width, (ev.clientY - r.top)/r.height);
+        setAdding(false);
+      });
+    }
+    const found = $('autodetect').checked ? await detectFields() : 0;
+    const what = `${fname} is open (${doc.numPages} page${doc.numPages > 1 ? 's' : ''}).`;
+    if (found){
+      pmsg(`Found ${found} signature place${found > 1 ? 's' : ''}. Drag a box to adjust it or tap × to remove it.`);
+      toPages();
+    } else {
+      setAdding(true);
+      pmsg(`${what} No signature fields found, so tap the page where the client should sign.`);
+    }
+  } catch (err){
+    const n = err && err.name;
+    pmsg(n === 'PasswordException' ? 'That PDF is password protected. Remove the password and try again.' : n === 'InvalidPDFException' ? 'That file looks damaged or isn\'t a real PDF.' : 'Could not open that PDF. ' + (err && err.message || err || ''), true);
+  }
+  steps();
+}
+function toPages(){
+  const sh = document.querySelector('.sticky').offsetHeight;
+  scrollTo(0, Math.max(0, $('pages').getBoundingClientRect().top + scrollY - sh - 6));
+}
+let closeArmed = 0;
+$('closedoc').onclick = () => {
+  if (boxes.some(b => b.strokes.length) && !closeArmed){
+    $('closedoc').textContent = 'Tap again';
+    closeArmed = setTimeout(() => { closeArmed = 0; $('closedoc').textContent = 'Close'; }, 3000); return;
+  }
+  clearTimeout(closeArmed); closeArmed = 0; $('closedoc').textContent = 'Close';
+  pdfBytes = null; boxes = []; pages = []; setAdding(false);
+  $('pages').innerHTML = '<div class="empty">Open a PDF or pick one from the library to start.</div>';
+  document.body.classList.remove('docmode'); $('libbox').open = true; pmsg(''); steps(); scrollTo(0, 0);
+};
+
+/* ================= document library ================= */
+const LIB = {db: null};
+function idb(){
+  return new Promise((res, rej) => {
+    try {
+      const q = indexedDB.open('signature-pad-library', 2);
+      q.onupgradeneeded = () => { const d = q.result; if (!d.objectStoreNames.contains('docs')) d.createObjectStore('docs', {keyPath: 'id'}); if (!d.objectStoreNames.contains('pending')) d.createObjectStore('pending', {keyPath: 'id'}); };
+      q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+    } catch (e){ rej(e); }
+  });
+}
+function tx(mode, fn, store){
+  return new Promise((res, rej) => {
+    const t = LIB.db.transaction(store || 'docs', mode), st = t.objectStore(store || 'docs'), q = fn(st);
+    t.oncomplete = () => res(q && q.result); t.onerror = () => rej(t.error); t.onabort = () => rej(t.error);
+  });
+}
+const lmsg = (t, err) => setMsg($('libmsg'), t, err);
+async function libList(){
+  const ul = $('lib'); ul.textContent = '';
+  if (!LIB.db) return;
+  const docs = (await tx('readonly', st => st.getAll())) || [];
+  docs.sort((a, b) => a.name.localeCompare(b.name));
+  $('libempty').style.display = docs.length ? 'none' : '';
+  for (const d of docs){
+    const li = document.createElement('li');
+    const open = document.createElement('button'); open.type = 'button'; open.className = 'doc';
+    const nm = document.createElement('span'); nm.textContent = d.name.replace(/\.pdf$/i, '');
+    const sm = document.createElement('small'); sm.textContent = `${Math.max(1, Math.round(d.size/1024))} KB · added ${ukDate(new Date(d.added))}`;
+    open.append(nm, sm);
+    open.onclick = async () => {
+      const rec = await tx('readonly', st => st.get(d.id));
+      openPdf(new Uint8Array(await new Response(rec.blob).arrayBuffer()), rec.name);
+    };
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Remove';
+    let armed = 0;
+    del.onclick = async () => {
+      if (!armed){ armed = setTimeout(() => { armed = 0; del.textContent = 'Remove'; }, 3000); del.textContent = 'Tap again to remove'; return; }
+      clearTimeout(armed); await tx('readwrite', st => st.delete(d.id)); lmsg(`Removed ${d.name}.`); libList();
+    };
+    li.append(open, del); ul.append(li);
+  }
+}
+$('libfile').onchange = async e => {
+  const files = Array.from(e.target.files || []); e.target.value = '';
+  if (!LIB.db){ lmsg('The library can\'t be saved in this browser view.', true); return; }
+  let n = 0;
+  for (const f of files){
+    if (!/pdf/i.test(f.type) && !/\.pdf$/i.test(f.name)){ lmsg(`Skipped "${f.name}", which isn't a PDF.`, true); continue; }
+    const blob = new Blob([await f.arrayBuffer()], {type: 'application/pdf'});
+    try { await tx('readwrite', st => st.put({id: Date.now() + '-' + Math.random().toString(36).slice(2), name: f.name, size: f.size, added: Date.now(), blob})); n++; }
+    catch (err){ lmsg('Could not save ' + f.name + ': ' + (err && err.message || err), true); }
+  }
+  if (n) lmsg(`Added ${n} document${n > 1 ? 's' : ''} to the library.`);
+  libList();
+};
+const libReady = idb().then(db => {
+  LIB.db = db; libList();
+  try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch {}
+}).catch(() => {
+  $('libadd').style.display = 'none'; $('libempty').style.display = 'none';
+  lmsg('This browser view can\'t keep a document library. Open the page directly in Chrome or Huawei Browser to use it.', true);
+});
+
+/* ---- find signature places: real form fields first, then "Signature" labels ---- */
+const SIG_LABEL = /^(?:(?:client|applicant|customer|borrower|joint\s+applicant|second\s+applicant|first\s+applicant)\s*(?:\d|one|two)?\s*(?:'s)?\s*)?(?:signature|signed)(?:\s*\(s\))?(?:\s+of\s+[a-z ]{1,25})?(?:\s*\d)?\s*[:.]?$/i;
+/* rectangles drawn on the page (boxes, lines), in page fractions */
+async function drawnRects(page, vp1, W, H){
+  const out = [];
+  try {
+    const ops = await page.getOperatorList(), O = pdfjsLib.OPS, U = pdfjsLib.Util;
+    let ctm = [1, 0, 0, 1, 0, 0]; const stack = [];
+    for (let i = 0; i < ops.fnArray.length; i++){
+      const fn = ops.fnArray[i], a = ops.argsArray[i];
+      if (fn === O.save) stack.push(ctm);
+      else if (fn === O.restore) ctm = stack.pop() || ctm;
+      else if (fn === O.transform) ctm = U.transform(ctm, a);
+      else if (fn === O.paintFormXObjectBegin){ stack.push(ctm); if (a && a[0]) ctm = U.transform(ctm, a[0]); }
+      else if (fn === O.paintFormXObjectEnd) ctm = stack.pop() || ctm;
+      else if (fn === O.constructPath && a){
+        const m = U.transform(vp1.transform, ctm), sub = a[0] || [], c = a[1] || [];
+        let k = 0, pts = [];
+        const add = ps => {
+          if (ps.length < 2) return;
+          let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+          for (const q of ps){ const v = U.applyTransform(q, m); x0 = Math.min(x0, v[0]); y0 = Math.min(y0, v[1]); x1 = Math.max(x1, v[0]); y1 = Math.max(y1, v[1]); }
+          const w = (x1 - x0) / W, h = (y1 - y0) / H;
+          if (w > 0.08 && w < 0.95 && h < 0.2) out.push({x: x0 / W, y: y0 / H, w, h});
+        };
+        for (const op of sub){
+          if (op === O.rectangle){ add(pts); pts = []; const [x, y, w, h] = c.slice(k, k + 4); k += 4; add([[x, y], [x + w, y + h]]); }
+          else if (op === O.moveTo){ add(pts); pts = [[c[k], c[k+1]]]; k += 2; }
+          else if (op === O.lineTo){ pts.push([c[k], c[k+1]]); k += 2; }
+          else if (op === O.curveTo){ pts.push([c[k+4], c[k+5]]); k += 6; }
+          else if (op === O.curveTo2 || op === O.curveTo3){ pts.push([c[k+2], c[k+3]]); k += 4; }
+        }
+        add(pts);
+      }
+    }
+  } catch {}
+  return out;
+}
+async function detectFields(){
+  let n = 0;
+  for (let pi = 0; pi < pages.length && n < 16; pi++){
+    const {page, vp1, w: W, h: H} = pages[pi];
+    const rects = [], widgets = [];
+    try {
+      for (const a of await page.getAnnotations()){
+        if (a.subtype !== 'Widget' || !a.rect) continue;
+        const [x1, y1, x2, y2] = vp1.convertToViewportRectangle(a.rect);
+        const r = {x: Math.min(x1, x2)/W, y: Math.min(y1, y2)/H, w: Math.abs(x2 - x1)/W, h: Math.abs(y2 - y1)/H};
+        const nm = (a.fieldName || '') + ' ' + (a.alternativeText || '');
+        if (a.fieldType === 'Sig' || (a.fieldType === 'Tx' && /sign/i.test(nm) && !/date|print|name/i.test(nm))){
+          if (r.w > 0.03 && r.h > 0.008) rects.push({x: r.x, y: r.y, w: r.w, h: Math.max(r.h, 0.025)});
+        } else widgets.push(r);
+      }
+    } catch {}
+    let drawn = null;
+    try {
+      const tc = await page.getTextContent();
+      for (const it of tc.items){
+        const raw = (it.str || '').trim(); if (!raw || raw.length > 45) continue;
+        const us = raw.search(/_{3,}|\.{6,}/);
+        const label = (us >= 0 ? raw.slice(0, us) : raw).trim();
+        if (!SIG_LABEL.test(label)) continue;
+        const t = pdfjsLib.Util.transform(vp1.transform, it.transform);
+        const fh = Math.hypot(t[2], t[3]) || 10, bx = t[4], by = t[5], tw = it.width || fh * raw.length * 0.5;
+        const lx = (bx + (us >= 0 ? tw * (us / raw.length) : tw)) / W, mid = (by - fh * 0.35) / H, left = bx / W;
+        /* 1. a box drawn or a form field on the same line, to the right of the label */
+        if (!drawn) drawn = await drawnRects(page, vp1, W, H);
+        const cands = widgets.concat(drawn).filter(r => r.h > 0.008 && r.x >= left + 0.005 && r.x < lx + 0.25 && mid >= r.y - 0.006 && mid <= r.y + r.h + 0.006);
+        cands.sort((a, b) => (a.x - b.x) || (a.w * a.h - b.w * b.h));
+        if (cands.length){ const c = cands[0]; rects.push({x: c.x, y: c.y, w: c.w, h: Math.max(c.h, 0.02)}); continue; }
+        /* 2. a line under the space to the right of the label */
+        const line = drawn.filter(r => r.h <= 0.006 && r.x >= lx - 0.03 && r.x < lx + 0.2 && Math.abs(r.y - by / H) < 0.012).sort((a, b) => a.x - b.x)[0];
+        const h = Math.max(fh * 2.8, H * 0.035) / H;
+        if (line){ rects.push({x: line.x, y: line.y - h, w: line.w, h}); continue; }
+        /* 3. best guess */
+        let x, w;
+        if (us >= 0){ x = lx; w = Math.max(0.2, tw * (1 - us / raw.length) / W); }
+        else { x = lx + 6 / W; w = Math.min(0.38, 0.97 - x); }
+        let y = (by + fh * 0.35) / H - h;
+        if (w < 0.15){ x = left; w = 0.38; y = (by + fh * 0.6) / H; }
+        rects.push({x, y, w: Math.min(w, 0.5), h});
+      }
+    } catch {}
+    rects.sort((a, b) => Math.abs(a.y - b.y) > 0.01 ? a.y - b.y : a.x - b.x);
+    for (const rc of rects){
+      const cx = rc.x + rc.w/2, cy = rc.y + rc.h/2;
+      if (boxes.some(b => b.pi === pi && cx > b.x - 0.02 && cx < b.x + b.w + 0.02 && cy > b.y - 0.02 && cy < b.y + b.h + 0.02)) continue;
+      addBox(pi, 0, 0, rc); n++;
+      if (n >= 16) break;
+    }
+  }
+  return n;
+}
+$('detect').onclick = async () => {
+  if (!pages.length) return;
+  const n = await detectFields();
+  pmsg(n ? `Added ${n} more signature box${n > 1 ? 'es' : ''}. Check they're in the right place.` : 'No more signature fields found. Tap Add signature box to place one yourself.');
+};
+
+function addBox(pi, cx, cy, rect){
+  const pg = pages[pi], w = 0.34, h = Math.min(0.2, w * pg.w / pg.h / 3.2);
+  const b = rect ? {id: ++boxSeq, pi, x: rect.x, y: rect.y, w: rect.w, h: rect.h, strokes: [], auto: true} : {id: ++boxSeq, pi, x: cx - w/2, y: cy - h/2, w, h, strokes: []};
+  b.el = document.createElement('div'); b.el.className = 'box';
+  b.el.innerHTML = '<span class="lab"></span><button type="button" class="del" aria-label="Remove signature box">×</button><span class="rs" aria-hidden="true"></span>';
+  pg.el.append(b.el); boxes.push(b); boxView(b); place(b); wireBox(b); steps();
+  if (!rect) pmsg('Box added. Drag it into place, use the red corner to resize, then hand over the pen. The client taps the box to sign.');
+}
+function boxView(b){
+  const n = boxes.indexOf(b) + 1;
+  b.el.classList.toggle('signed', b.strokes.length > 0);
+  b.el.querySelector('.lab').textContent = b.strokes.length ? '' : `Tap to sign (${n})`;
+  let img = b.el.querySelector('img');
+  if (b.strokes.length){
+    if (!img){ img = document.createElement('img'); img.alt = `Signature ${n}`; b.el.prepend(img); }
+    img.src = inkCanvas(b.strokes).toDataURL('image/png');
+  } else if (img) img.remove();
+}
+function place(b){
+  b.w = Math.min(Math.max(b.w, 0.06), 1); b.h = Math.min(Math.max(b.h, 0.02), 1);
+  b.x = Math.min(Math.max(b.x, 0), 1 - b.w); b.y = Math.min(Math.max(b.y, 0), 1 - b.h);
+  Object.assign(b.el.style, {left: b.x*100 + '%', top: b.y*100 + '%', width: b.w*100 + '%', height: b.h*100 + '%'});
+}
+function wireBox(b){
+  let d = null;
+  b.el.querySelector('.del').addEventListener('click', e => {
+    e.stopPropagation(); b.el.remove(); boxes = boxes.filter(x => x !== b); boxes.forEach(boxView); steps();
+  });
+  b.el.addEventListener('pointerdown', e => {
+    if (e.target.closest('.del')) return;
+    e.preventDefault(); e.stopPropagation(); b.el.setPointerCapture(e.pointerId);
+    const r = pages[b.pi].el.getBoundingClientRect();
+    d = {id: e.pointerId, sx: e.clientX, sy: e.clientY, x: b.x, y: b.y, w: b.w, h: b.h, pw: r.width, ph: r.height, rs: !!e.target.closest('.rs'), moved: false};
+  });
+  b.el.addEventListener('pointermove', e => {
+    if (!d || e.pointerId !== d.id) return;
+    const dx = (e.clientX - d.sx)/d.pw, dy = (e.clientY - d.sy)/d.ph;
+    if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6) d.moved = true;
+    if (!d.moved) return;
+    if (d.rs){ b.w = d.w + dx; b.h = d.h + dy; } else { b.x = d.x + dx; b.y = d.y + dy; }
+    place(b);
+  });
+  const up = e => { if (!d || e.pointerId !== d.id) return; const tap = !d.moved; d = null; if (tap) openSign(b); };
+  b.el.addEventListener('pointerup', up);
+  b.el.addEventListener('pointercancel', () => d = null);
+  b.el.addEventListener('click', e => e.stopPropagation());
+}
+
+/* ================= signing sheet ================= */
+const SP = makePad($('spad'), $('shint'));
+let signing = null;
+function openSign(b){
+  signing = b;
+  const pg = pages[b.pi], ar = Math.min(5, Math.max(2, (b.w * pg.w) / (b.h * pg.h)));
+  $('spad').style.aspectRatio = ar; $('spad').dataset.ar = ar; $('spad').style.minHeight = '180px';
+  $('signsub').textContent = `Signature ${boxes.indexOf(b) + 1} on page ${b.pi + 1} of ${pdfName}.pdf`;
+  SP.strokes = JSON.parse(JSON.stringify(b.strokes));
+  $('signov').classList.add('open');
+  requestAnimationFrame(SP.size);
+}
+function closeSign(){ $('signov').classList.remove('open'); signing = null; }
+$('sundo').onclick = () => SP.undo();
+$('sclear').onclick = () => SP.clear();
+$('scancel').onclick = closeSign;
+$('sdone').onclick = () => {
+  if (!signing) return;
+  signing.strokes = SP.strokes.slice(); signing.date = new Date(); boxView(signing); closeSign(); steps();
+  const left = boxes.filter(x => !x.strokes.length).length;
+  pmsg(left ? `${left} signature box${left > 1 ? 'es' : ''} still to sign.` : 'All boxes signed. Save to the client folder when ready.');
+};
+
+/* ================= build signed PDF ================= */
+async function buildPdf(){
+  if (!window.PDFLib) throw new Error('The PDF tools didn\'t load. Check the internet connection and reload.');
+  const unsigned = boxes.filter(b => !b.strokes.length).length;
+  if (unsigned) throw new Error(`${unsigned} signature box${unsigned > 1 ? 'es are' : ' is'} not signed yet. Sign or remove ${unsigned > 1 ? 'them' : 'it'} first.`);
+  const doc = await PDFLib.PDFDocument.load(pdfBytes.slice(), {ignoreEncryption: true});
+  const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
+  const pgs = doc.getPages();
+  for (const b of boxes){
+    const page = pgs[b.pi];
+    if (page.getRotation().angle % 360) throw new Error(`Page ${b.pi + 1} is rotated, which isn't supported yet.`);
+    const c = inkCanvas(b.strokes);
+    const png = await doc.embedPng(await (await toBlob(c)).arrayBuffer());
+    const box = page.getCropBox(), cw = box.width, ch = box.height;
+    const bx = box.x + b.x*cw, by = box.y + ch - (b.y + b.h)*ch, bw = b.w*cw, bh = b.h*ch;
+    const s = Math.min(bw / c.width, bh / c.height), iw = c.width*s, ih = c.height*s;
+    page.drawImage(png, {x: bx + (bw - iw)/2, y: by + (bh - ih)/2, width: iw, height: ih});
+    if (S.datestamp){
+      const t = 'Signed ' + ukDate(b.date || new Date());
+      const ty = by - 9 > box.y ? by - 9 : by + 2;
+      page.drawText(t, {x: bx + 2, y: ty, size: 7.5, font, color: PDFLib.rgb(0.25, 0.25, 0.25)});
+    }
+  }
+  return doc.save();
+}
+const outName = () => pdfName + ' - signed ' + isoToday() + '.pdf';
+
+$('savedev').onclick = async () => {
+  try {
+    pmsg('Preparing signed PDF…');
+    const out = await buildPdf();
+    const r = await saveLocal(outName(), out, 'application/pdf');
+    pmsg(r === 'saved' ? 'Signed PDF saved to this device.' : r === 'declined' ? 'Save cancelled.' : r === 'busy' ? 'Another save is in progress. Try again in a moment.' : 'Saving files isn\'t available in this view.', r === 'none');
+    if (r === 'saved') $('st4').classList.add('done');
+  } catch (err){ pmsg(err.message || String(err), true); }
+};
+
+/* ---- client folder ---- */
+let built = null;
+const ANDROID = /Android/i.test(navigator.userAgent);
+async function shareFile(){
+  if (window.claude || !navigator.canShare) return 'none';
+  const file = new File([built], outName(), {type: 'application/pdf'});
+  try { if (!navigator.canShare({files: [file]})) return 'none'; } catch { return 'none'; }
+  try {
+    await navigator.share({files: [file], title: outName()});
+    pmsg('Sent. In OneDrive, open Clients, then the client\'s folder, and tap Upload or Save.'); $('st4').classList.add('done'); return 'done';
+  } catch (err){ if (err && err.name === 'AbortError'){ pmsg('Cancelled.'); return 'done'; } return 'none'; }
+}
+$('savecloud').onclick = async () => {
+  try { pmsg('Preparing signed PDF…'); built = await buildPdf(); pmsg(''); }
+  catch (err){ pmsg(err.message || String(err), true); return; }
+  if (msalApp){ gOpen(outName()); return; }
+  if (mcp){
+    $('fname').value = outName(); $('folders').textContent = ''; setMsg($('fmsg'), '');
+    $('foldov').classList.add('open'); $('fq').focus(); return;
+  }
+  /* Android: the share menu is the only route into the OneDrive app */
+  if (ANDROID && await shareFile() === 'done') return;
+  if (!ANDROID && !window.claude && window.showSaveFilePicker){
+    try {
+      const h = await showSaveFilePicker({suggestedName: outName(), startIn: 'documents', types: [{description: 'PDF document', accept: {'application/pdf': ['.pdf']}}]});
+      const w = await h.createWritable(); await w.write(built); await w.close();
+      pmsg('Signed PDF saved as ' + h.name + '.'); $('st4').classList.add('done'); return;
+    } catch (err){ if (err && err.name === 'AbortError'){ pmsg('Save cancelled.'); return; } }
+  }
+  if (!ANDROID && await shareFile() === 'done') return;
+  const r = await saveLocal(outName(), built, 'application/pdf');
+  if (r === 'saved' && ANDROID){
+    pmsg('This browser can\'t send files straight to OneDrive, so the signed PDF was saved to Downloads as "' + outName() + '". To file it: open the OneDrive app, go to Clients and the client\'s folder, tap +, then Upload, and pick it from Downloads. Using Chrome instead of this browser lets Save to client folder send it to OneDrive directly.');
+    $('st4').classList.add('done'); return;
+  }
+  pmsg(r === 'saved' ? 'Signed PDF saved to Downloads. Move it into the client\'s folder.' : r === 'declined' ? 'Save cancelled.' : 'Saving to OneDrive needs the Microsoft 365 connector. Use Save to this device instead.', r === 'none');
+};
+$('fclose').onclick = () => $('foldov').classList.remove('open');
+$('fq').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); msalApp ? gSearch() : search(); } });
+$('fq').addEventListener('input', () => { if (msalApp) gRender(); });
+$('fsearch').onclick = () => msalApp ? gSearch() : search();
+
+/* ================= Microsoft sign-in (hosted version only) ================= */
+const MS = {clientId: '7c81b57d-adb1-4d07-809e-b98dd4a20481', tenantId: '82b9b11b-93d3-48dd-8c92-6b9e12639d23'};
+const SCOPES = ['Files.ReadWrite'];
+let msalApp = null, msAcct = null, gStack = [], gItems = [];
+function msUI(){
+  const b = $('mslogin'); b.hidden = !msalApp;
+  if (msalApp) b.textContent = msAcct ? 'Microsoft: ' + (msAcct.name || msAcct.username || 'signed in') + ' · Sign out' : 'Sign in to Microsoft';
+}
+$('mslogin').onclick = () => {
+  if (!msalApp) return;
+  if (msAcct) msalApp.logoutRedirect({account: msAcct}); else msalApp.loginRedirect({scopes: SCOPES, prompt: 'select_account'});
+};
+function loadScript(src){ return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = rej; document.head.append(el); }); }
+async function msInit(){
+  if (!MS.clientId || location.protocol !== 'https:' || window.claude) return;
+  try { if (!window.msal) await loadScript('lib/msal-browser.min.js'); } catch { return; }
+  msalApp = new msal.PublicClientApplication({
+    auth: {clientId: MS.clientId, authority: 'https://login.microsoftonline.com/' + (MS.tenantId || 'organizations'), redirectUri: location.origin + location.pathname},
+    cache: {cacheLocation: 'localStorage', storeAuthStateInCookie: true}
+  });
+  let res = null;
+  try { res = await msalApp.handleRedirectPromise(); } catch (e){ pmsg('Microsoft sign-in failed: ' + (e.errorMessage || e.message || e), true); }
+  msAcct = (res && res.account) || msalApp.getAllAccounts()[0] || null;
+  msUI();
+  /* carry on with a save that needed a sign-in */
+  try {
+    await libReady;
+    const pend = LIB.db && await tx('readonly', st => st.get('save'), 'pending');
+    if (pend && msAcct){ await tx('readwrite', st => st.delete('save'), 'pending'); built = new Uint8Array(await new Response(pend.blob).arrayBuffer()); gOpen(pend.name); }
+  } catch {}
+}
+async function token(){
+  if (msAcct){ try { return (await msalApp.acquireTokenSilent({scopes: SCOPES, account: msAcct})).accessToken; } catch {} }
+  /* needs a sign-in: keep the signed PDF safe across the page reload */
+  if (built && LIB.db) await tx('readwrite', st => st.put({id: 'save', name: $('fname').value.trim() || outName(), blob: new Blob([built], {type: 'application/pdf'})}), 'pending');
+  setMsg($('fmsg'), 'Opening Microsoft sign-in…');
+  await msalApp.acquireTokenRedirect({scopes: SCOPES, account: msAcct || undefined});
+  throw new Error('Signing in…');
+}
+async function graph(path, opts){
+  opts = opts || {};
+  const t = await token();
+  const r = await fetch(path.startsWith('https:') ? path : 'https://graph.microsoft.com/v1.0' + path, Object.assign({}, opts, {headers: Object.assign({Authorization: 'Bearer ' + t}, opts.headers || {})}));
+  if (!r.ok){ let m = ''; try { m = (await r.json()).error.message; } catch {} const e = new Error(m || ('OneDrive answered ' + r.status)); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+async function gOpen(name){
+  $('fname').value = name; $('fq').value = ''; $('folders').textContent = ''; setMsg($('fmsg'), '');
+  $('gbar').hidden = false; $('fsearch').textContent = 'Search all of OneDrive';
+  $('foldov').classList.add('open');
+  if (!msAcct){ await token().catch(() => {}); return; }
+  try {
+    let start; try { start = await graph('/me/drive/root:/Clients?$select=id,name'); } catch (e){ if (e.status !== 404) throw e; start = await graph('/me/drive/root?$select=id,name'); start.name = 'My files'; }
+    gStack = [{id: start.id, name: start.name}]; await gList();
+  } catch (e){ setMsg($('fmsg'), e.message, true); }
+}
+async function gList(){
+  const cur = gStack[gStack.length - 1];
+  $('crumbs').textContent = gStack.map(x => x.name).join(' › ');
+  $('fup').disabled = gStack.length < 2;
+  setMsg($('fmsg'), 'Loading folders…'); gItems = [];
+  let url = `/me/drive/items/${cur.id}/children?$select=id,name,folder&$top=999`;
+  while (url){ const d = await graph(url); gItems = gItems.concat((d.value || []).filter(x => x.folder)); url = d['@odata.nextLink'] || ''; }
+  gItems.sort((a, b) => a.name.localeCompare(b.name));
+  setMsg($('fmsg'), gItems.length ? 'Type a name to narrow the list, tap a folder to open it, then tap Save here.' : 'No folders inside. Tap Save here to save in this folder.');
+  gRender();
+}
+function gRender(){
+  const q = $('fq').value.trim().toLowerCase(), list = $('folders'); list.textContent = '';
+  for (const it of gItems.filter(x => !q || x.name.toLowerCase().includes(q)).slice(0, 200)){
+    const li = document.createElement('li'), b = document.createElement('button'); b.type = 'button';
+    const nm = document.createElement('span'); nm.textContent = it.name;
+    const sm = document.createElement('small'); sm.textContent = (it.folder.childCount || 0) + ' items';
+    b.append(nm, sm); b.onclick = () => { gStack.push({id: it.id, name: it.name}); $('fq').value = ''; gList().catch(e => setMsg($('fmsg'), e.message, true)); };
+    li.append(b); list.append(li);
+  }
+}
+async function gSearch(){
+  const q = $('fq').value.trim(); if (!q) return;
+  setMsg($('fmsg'), 'Searching OneDrive…');
+  try {
+    const d = await graph(`/me/drive/root/search(q='${encodeURIComponent(q.replace(/'/g, "''"))}')?$select=id,name,folder,parentReference&$top=50`);
+    gItems = (d.value || []).filter(x => x.folder); $('fq').value = '';
+    setMsg($('fmsg'), gItems.length ? 'Tap a folder to open it.' : 'No folders found with that name.'); gRender();
+  } catch (e){ setMsg($('fmsg'), e.message, true); }
+}
+$('fup').onclick = () => { if (gStack.length > 1){ gStack.pop(); gList().catch(e => setMsg($('fmsg'), e.message, true)); } };
+$('fhere').onclick = async () => {
+  if (!built || !gStack.length || uploading) return;
+  let name = $('fname').value.trim() || outName();
+  name = name.replace(/[\\/:*?"<>|#%]+/g, '-'); if (!/\.pdf$/i.test(name)) name += '.pdf';
+  const cur = gStack[gStack.length - 1], where = gStack.map(x => x.name).join(' › ');
+  uploading = true; setMsg($('fmsg'), 'Saving to ' + where + '…');
+  try {
+    const it = await graph(`/me/drive/items/${cur.id}:/${encodeURIComponent(name)}:/content?@microsoft.graph.conflictBehavior=rename`, {method: 'PUT', headers: {'Content-Type': 'application/pdf'}, body: new Blob([built], {type: 'application/pdf'})});
+    const fm = $('fmsg'); fm.className = 'msg'; fm.textContent = `Saved as ${it.name} in ${where}. `;
+    if (it.webUrl && /^https:/.test(it.webUrl)){ const a = document.createElement('a'); a.href = it.webUrl; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open in OneDrive'; fm.append(a); }
+    pmsg(`Signed PDF saved to ${where}.`); $('st4').classList.add('done');
+  } catch (e){ setMsg($('fmsg'), 'Could not save: ' + e.message, true); }
+  finally { uploading = false; }
+};
+
+function objectsIn(text){
+  const out = []; let depth = 0, start = -1, str = false, esc = false;
+  for (let i = 0; i < text.length; i++){
+    const ch = text[i];
+    if (str){ if (esc) esc = false; else if (ch === '\\') esc = true; else if (ch === '"') str = false; continue; }
+    if (ch === '"') str = true;
+    else if (ch === '{'){ if (!depth++) start = i; }
+    else if (ch === '}' && depth && !--depth){ try { out.push(JSON.parse(text.slice(start, i+1))); } catch {} }
+  }
+  return out;
+}
+const texts = res => (res && res.content || []).filter(c => c.type === 'text').map(c => c.text).join('\n');
+function mcpErr(err){
+  const c = err && err.code;
+  if (c === 'needs_reauth') return 'Your Microsoft 365 sign-in has expired. Reconnect it in claude.ai Settings, Connectors.';
+  if (c === 'server_not_connected' || c === 'selection_required') return 'Microsoft 365 isn\'t connected. Check claude.ai Settings, Connectors.';
+  if (c === 'not_in_manifest' || c === 'approval_required') return 'This page needs your permission to use Microsoft 365. Try again and choose Allow.';
+  if (c === 'blocked_by_policy') return 'That Microsoft 365 action isn\'t available here.';
+  return (err && err.message) || 'Something went wrong talking to OneDrive.';
+}
+async function search(){
+  const q = $('fq').value.trim(); if (!q) return;
+  const list = $('folders'); list.textContent = '';
+  setMsg($('fmsg'), 'Searching OneDrive…');
+  try {
+    const res = await mcp.callTool(M365, 'sharepoint_folder_search', {name: q, limit: 30, offset: 0});
+    const items = objectsIn(texts(res)).filter(o => o.id && o.driveId && o.name && !/DispForm\.aspx/i.test(o.webUrl || '') && !/\.[a-z0-9]{2,5}$/i.test(o.name));
+    if (!items.length){ setMsg($('fmsg'), 'No folders found with that name. Try the surname only.'); return; }
+    const rel = it => { const u = it.webUrl || '', k = u.indexOf('/Documents/'); try { return decodeURIComponent(k >= 0 ? u.slice(k + 11) : u); } catch { return u; } };
+    const isClient = it => /^Clients\/(Archived Clients\/)?[^/]+$/i.test(rel(it));
+    const inClients = it => /^Clients\//i.test(rel(it));
+    items.sort((a, b) => (isClient(b) - isClient(a)) || (inClients(b) - inClients(a)) || rel(a).length - rel(b).length);
+    setMsg($('fmsg'), 'Tap the folder to save into. Client folders are listed first.');
+    for (const it of items){
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button';
+      const strong = document.createElement('span'); strong.textContent = it.name;
+      const small = document.createElement('small');
+      let path = it.webUrl || ''; const k = path.indexOf('/Documents/');
+      try { path = k >= 0 ? decodeURIComponent(path.slice(k + 11)).split('/').join(' › ') : decodeURIComponent(path); } catch {}
+      small.textContent = (isClient(it) ? 'Client folder · ' : '') + path;
+      b.append(strong, small); b.onclick = () => upload(it, path); li.append(b); list.append(li);
+    }
+  } catch (err){ setMsg($('fmsg'), mcpErr(err), true); }
+}
+function b64(bytes){ let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
+let uploading = false;
+async function upload(folder, path){
+  if (uploading || !built) return;
+  let name = $('fname').value.trim() || outName();
+  name = name.replace(/[\\/:*?"<>|]+/g, '-'); if (!/\.pdf$/i.test(name)) name += '.pdf';
+  if (built.length > 1048576){ setMsg($('fmsg'), 'This PDF is over 1 MB, which is too big to send to OneDrive from here. Use Save to this device and move it into the folder.', true); return; }
+  uploading = true; setMsg($('fmsg'), 'Saving to ' + path + '…');
+  try {
+    let fileArgs = false; try { fileArgs = !!(await mcp.listTools()).fileArgs; } catch {}
+    if (!fileArgs && built.length > 700000){ setMsg($('fmsg'), 'This PDF is too big to send to OneDrive from this view. Use Save to this device instead.', true); return; }
+    const content = fileArgs ? {$file: {data: built.slice(), name, type: 'application/pdf'}} : b64(built);
+    const res = await mcp.callTool(M365, 'sharepoint_upload_file', {driveId: folder.driveId, parentItemId: folder.id, filename: name, contentBase64: content, conflictBehavior: 'rename'});
+    const t = texts(res), m = t.match(/webUrl:\s*(https:\/\/\S+)/), saved = (t.match(/name:\s*(.+)/) || [])[1];
+    const fm = $('fmsg'); fm.className = 'msg'; fm.textContent = `Saved as ${saved || name} in ${path}. `;
+    if (m){ const a = document.createElement('a'); a.href = m[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open in OneDrive'; fm.append(a); }
+    pmsg(`Signed PDF saved to ${path}.`); $('st4').classList.add('done');
+  } catch (err){
+    const ambiguous = err && (err.code === 'server_unavailable' || err.code === 'upstream_error');
+    setMsg($('fmsg'), mcpErr(err) + (ambiguous ? ' Check the folder in OneDrive before trying again, as the file may have saved.' : ''), true);
+  } finally { uploading = false; }
+}
+
+/* ================= state ================= */
+function start(d){
+  if (d && d.qstrokes) Object.assign(S, d);
+  if (!S.qdate) S.qdate = isoToday();
+  $('qname').value = S.qname; $('qdate').value = S.qdate; $('qcap').checked = S.qcap;
+  try { const f = localStorage.getItem('sigpad-finger'); if (f !== null) S.finger = f === '1'; else if (!matchMedia('(any-pointer: fine)').matches) S.finger = true; } catch {}
+  setFinger(S.finger);
+  $('weight').value = S.weight; $('datestamp').checked = S.datestamp;
+  setColor(S.color); Q.strokes = S.qstrokes; Q.size(); steps();
+}
+const hot = window.claude && window.claude.hot;
+if (hot) hot.snapshot(() => JSON.parse(JSON.stringify(S)));
+hot && hot.ready ? hot.ready(start) : start((hot && hot.data) || {});
+msInit();
+
+if (window.claude && window.claude.use){
+  window.claude.use('downloads').then(n => { dl = n; }).catch(() => {});
+  window.claude.use('mcp').then(n => { mcp = n; }).catch(() => {});
+}
+}
+</script>
+</body>
+</html>
