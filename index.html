@@ -88,6 +88,8 @@ input[type=text],input[type=search],input[type=email],input[type=date]{min-heigh
 .docmode .sticky .bar{padding:8px 0;gap:8px}
 .wsel{display:inline-flex;gap:4px;flex-wrap:wrap}
 .wsel button{width:44px;padding:0;display:grid;place-items:center}
+.fld{position:absolute;border:0;background:#dce9ff99;color:#111;font-family:Helvetica,Arial,sans-serif;padding:0 4px;margin:0;border-radius:2px;resize:none;min-height:0;outline-offset:0}
+.fld:focus{background:#fff;outline:2px solid var(--slate)}
 .libbox{margin-top:16px;background:var(--panel);border-radius:12px;padding:14px 16px}
 .libbox summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
 #lib{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:8px}
@@ -435,7 +437,7 @@ async function openPdf(bytes, fname){
   pmsg('Opening ' + fname + '…');
   try {
     const doc = await pdfjsLib.getDocument({data: bytes.slice()}).promise;
-    pdfBytes = bytes; pdfName = fname.replace(/\.pdf$/i, ''); boxes = []; pages = []; boxSeq = 0;
+    pdfBytes = bytes; pdfName = fname.replace(/\.pdf$/i, ''); boxes = []; pages = []; boxSeq = 0; fields = [];
     const box = $('pages'); box.textContent = '';
     document.body.classList.add('docmode'); $('libbox').open = false;
     toPages();
@@ -451,6 +453,7 @@ async function openPdf(bytes, fname){
       await page.render({canvasContext: cv.getContext('2d'), viewport: vp}).promise;
       const pi = i - 1;
       pages.push({el, w: vp1.width, h: vp1.height, page, vp1});
+      await addFieldInputs(pi, page, vp1, el);
       el.addEventListener('click', ev => {
         if (!adding || ev.target.closest('.box')) return;
         const r = el.getBoundingClientRect();
@@ -484,7 +487,7 @@ $('closedoc').onclick = () => {
     closeArmed = setTimeout(() => { closeArmed = 0; $('closedoc').textContent = 'Close'; }, 3000); return;
   }
   clearTimeout(closeArmed); closeArmed = 0; $('closedoc').textContent = 'Close';
-  pdfBytes = null; boxes = []; pages = []; setAdding(false);
+  pdfBytes = null; boxes = []; pages = []; fields = []; setAdding(false);
   $('pages').innerHTML = '<div class="empty">Open a PDF or pick one from the library to start.</div>';
   document.body.classList.remove('docmode'); $('libbox').open = true; pmsg(''); steps(); scrollTo(0, 0);
 };
@@ -552,6 +555,37 @@ const libReady = idb().then(db => {
   $('libadd').style.display = 'none'; $('libempty').style.display = 'none';
   lmsg('This browser view can\'t keep a document library. Open the page directly in Chrome or Huawei Browser to use it.', true);
 });
+
+/* ---- fillable text fields (names, dates) ---- */
+let fields = [];
+const isSigName = nm => /sign/i.test(nm) && !/date|print|name/i.test(nm);
+async function addFieldInputs(pi, page, vp1, el){
+  let anns = []; try { anns = await page.getAnnotations(); } catch { return; }
+  for (const a of anns){
+    if (a.subtype !== 'Widget' || a.fieldType !== 'Tx' || !a.rect || a.readOnly || !a.fieldName) continue;
+    if (isSigName((a.fieldName || '') + ' ' + (a.alternativeText || ''))) continue;
+    const [x1, y1, x2, y2] = vp1.convertToViewportRectangle(a.rect);
+    const x = Math.min(x1, x2)/vp1.width, y = Math.min(y1, y2)/vp1.height, w = Math.abs(x2 - x1)/vp1.width, h = Math.abs(y2 - y1)/vp1.height;
+    const inp = document.createElement(a.multiLine ? 'textarea' : 'input');
+    inp.className = 'fld'; inp.setAttribute('aria-label', a.alternativeText || a.fieldName);
+    let v = typeof a.fieldValue === 'string' ? a.fieldValue : '';
+    inp.value = v;
+    if (a.maxLen) inp.maxLength = a.maxLen;
+    Object.assign(inp.style, {left: x*100 + '%', top: y*100 + '%', width: w*100 + '%', height: h*100 + '%'});
+    inp.addEventListener('pointerdown', e => e.stopPropagation());
+    inp.addEventListener('click', e => e.stopPropagation());
+    el.append(inp);
+    fields.push({pi, name: a.fieldName, inp, h, y, isDate: /date/i.test(a.fieldName + ' ' + (a.alternativeText || ''))});
+  }
+  sizeFields();
+}
+function dateFieldFor(b){
+  return fields.filter(f => f.isDate && f.pi === b.pi && f.y >= b.y + b.h - 0.01 && f.y - (b.y + b.h) < 0.06).sort((p, q) => p.y - q.y)[0];
+}
+function sizeFields(){
+  for (const f of fields){ const ph = pages[f.pi] && pages[f.pi].el.clientHeight; if (ph) f.inp.style.fontSize = Math.max(9, Math.min(22, f.h * ph * 0.62)) + 'px'; }
+}
+addEventListener('resize', sizeFields);
 
 /* ---- find signature places: real form fields first, then "Signature" labels ---- */
 const SIG_LABEL = /^(?:(?:client|applicant|customer|borrower|joint\s+applicant|second\s+applicant|first\s+applicant)\s*(?:\d|one|two)?\s*(?:'s)?\s*)?(?:signature|signed)(?:\s*\(s\))?(?:\s+of\s+[a-z ]{1,25})?(?:\s*\d)?\s*[:.]?$/i;
@@ -718,7 +752,10 @@ $('sclear').onclick = () => SP.clear();
 $('scancel').onclick = closeSign;
 $('sdone').onclick = () => {
   if (!signing) return;
-  signing.strokes = SP.strokes.slice(); signing.date = new Date(); boxView(signing); closeSign(); steps();
+  signing.strokes = SP.strokes.slice(); signing.date = new Date(); boxView(signing);
+  /* fill this signer's empty Date field */
+  const df = dateFieldFor(signing); if (df && !df.inp.value) df.inp.value = new Date().toLocaleDateString('en-GB');
+  closeSign(); steps();
   const left = boxes.filter(x => !x.strokes.length).length;
   pmsg(left ? `${left} signature box${left > 1 ? 'es' : ''} still to sign.` : 'All boxes signed. Save to the client folder when ready.');
 };
@@ -731,6 +768,17 @@ async function buildPdf(){
   const doc = await PDFLib.PDFDocument.load(pdfBytes.slice(), {ignoreEncryption: true});
   const font = await doc.embedFont(PDFLib.StandardFonts.Helvetica);
   const pgs = doc.getPages();
+  /* typed field values: fill the real form fields, then fix them in place */
+  if (fields.length){
+    let form = null; try { form = doc.getForm(); } catch {}
+    const byName = {};
+    if (form) for (const f of form.getFields()) byName[f.getName()] = f;
+    for (const f of fields){
+      const tf = byName[f.name];
+      try { if (tf && tf.setText) tf.setText(f.inp.value); } catch {}
+    }
+    if (form){ try { form.updateFieldAppearances(font); form.flatten(); } catch {} }
+  }
   for (const b of boxes){
     const page = pgs[b.pi];
     if (page.getRotation().angle % 360) throw new Error(`Page ${b.pi + 1} is rotated, which isn't supported yet.`);
@@ -740,7 +788,7 @@ async function buildPdf(){
     const bx = box.x + b.x*cw, by = box.y + ch - (b.y + b.h)*ch, bw = b.w*cw, bh = b.h*ch;
     const s = Math.min(bw / c.width, bh / c.height), iw = c.width*s, ih = c.height*s;
     page.drawImage(png, {x: bx + (bw - iw)/2, y: by + (bh - ih)/2, width: iw, height: ih});
-    if (S.datestamp){
+    if (S.datestamp && !dateFieldFor(b)){
       const t = 'Signed ' + ukDate(b.date || new Date());
       const ty = by - 9 > box.y ? by - 9 : by + 2;
       page.drawText(t, {x: bx + 2, y: ty, size: 7.5, font, color: PDFLib.rgb(0.25, 0.25, 0.25)});
