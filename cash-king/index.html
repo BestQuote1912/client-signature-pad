@@ -4,50 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cash King purchase agreement</title>
-<meta name="claude:search" content="Cash King item purchase agreement. Records Cash King buying an item from a seller: seller details and ID, item details and photos, description, agreed price and payment, and the terms of sale. Choose an outright purchase or a purchase with an option for the seller to buy the item back (a sale with a repurchase option, not a loan or pawn). Seller and Cash King sign on screen, the app makes a PDF agreement and keeps a register of agreements with buy-back expiry dates. Black and gold.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
+<meta name="claude:search" content="Cash King item purchase agreement. Records Cash King buying an item from a seller: seller details and ID, item details and photos, description, agreed price and payment, and the terms of sale. Choose an outright purchase or a purchase with an option for the seller to buy the item back (a sale with a repurchase option, not a loan or pawn). Seller and Cash King sign on screen, the app makes a PDF agreement and keeps a register of agreements with buy-back expiry dates. White with Cash King navy and blue, Cash King logo.">
 <style>
-:root{--bg:#fff;--ink:#141414;--mute:#5b6168;--gold:#c99a2e;--gold2:#a77b17;--dark:#141414;--panel:#f6f2e8;--rule:#d9d3c4;--err:#b3261e;--ok:#2d6a3e}
-@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f1eee6);--mute:light-dark(#5b6168,#a9a69c);--panel:light-dark(#f6f2e8,#1d1b16);--rule:light-dark(#d9d3c4,#3a362c);--err:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2d6a3e,#8fd19e)}}
+:root{--bg:#fff;--ink:#16203a;--mute:#56607a;--gold:#026ba8;--gold2:#2a318d;--sky:#6cb4ee;--dark:#16203a;--panel:#eef3f9;--rule:#dfe4ee;--err:#b3261e;--ok:#1f7a4a;--grad:linear-gradient(180deg,#026ba8,#2a318d)}
+:root[data-theme=dark]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
-header.top{background:var(--dark);color:#fff;border-bottom:4px solid var(--gold)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+header.top{background:#fff;color:var(--ink);border-bottom:1px solid var(--rule);box-shadow:rgba(22,32,58,.08) 0 6px 24px}
 header.top .in{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:12px}
-.brand svg{width:40px;height:40px;flex:none}
-.brand b{font-family:"Source Serif 4",Georgia,serif;font-size:28px;letter-spacing:.3px;color:var(--gold)}
-.brand span{display:block;font-size:13px;color:#d8d2c2}
+.brand img{height:40px;width:auto;display:block;max-width:62vw}
+.brand span{display:block;font-size:13px;color:var(--mute);margin-top:2px}
+.brand{flex-direction:column;align-items:flex-start;gap:0}
 nav{display:flex;gap:8px;flex-wrap:wrap}
-nav button{background:transparent;color:#fff;border-color:#555}
-nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#141414}
+nav button{background:#fff;color:var(--ink);border:2px solid var(--rule)}
+nav button[aria-current=page]{background:var(--dark);border-color:var(--dark);color:#fff}
 main{max-width:1080px;margin:0 auto;padding:8px 16px 64px}
-h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:700;line-height:1.1;margin:0}
-h1{font-size:clamp(26px,4vw,36px);margin:18px 0 4px}
+h1,h2{font-weight:700;line-height:1.15;margin:0;color:var(--ink)}
+h1{font-size:clamp(28px,5vw,42px);margin:22px 0 6px}
 .sub{color:var(--mute);margin:0 0 8px;max-width:70ch}
-section.card{border:1px solid var(--rule);border-radius:12px;margin:18px 0;overflow:hidden}
-section.card>h2{font-size:21px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px}
-section.card>h2 i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--dark);color:var(--gold);font:600 14px Inter,sans-serif}
-.body{padding:14px 16px}
+section.card{border:1px solid var(--rule);border-radius:14px;margin:20px 0;overflow:hidden;background:#fff}
+section.card>h2{font-size:22px;padding:16px 20px 4px;display:flex;align-items:center;gap:12px}
+section.card>h2 i{font-style:normal;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--grad);color:#fff;font-size:16px;font-weight:700}
+.body{padding:14px 20px 20px}
 .grid{display:grid;gap:12px 16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
 .grid .wide{grid-column:1/-1}
 label.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:14px}
 label.f small{font-weight:400;color:var(--mute)}
 .req::after{content:" *";color:var(--err)}
 input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
-input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=search],select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);width:100%}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=search],select,textarea{min-height:46px;padding:8px 14px;border:1px solid #c9d2e2;border-radius:10px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:2px solid var(--sky);outline-offset:0}
 textarea{min-height:96px;resize:vertical}
 input:invalid.touched,select:invalid.touched,textarea:invalid.touched,.bad{border-color:var(--err)!important;box-shadow:0 0 0 1px var(--err)}
-button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:500}
+button{min-height:44px;padding:0 20px;border-radius:999px;border:2px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:600}
 button:hover{border-color:var(--gold)}
-button.primary{background:var(--gold);border-color:var(--gold);color:#141414;font-weight:600}
-button.primary:hover{background:var(--gold2);border-color:var(--gold2)}
+button.primary{background:var(--dark);border-color:transparent;color:#fff;min-height:52px;padding:0 26px}
+button.primary:hover{background:var(--gold2)}
 button.dark{background:var(--dark);border-color:var(--dark);color:#fff}
 button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .choice{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
-.choice label{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--rule);border-radius:10px;padding:14px;cursor:pointer}
+.choice label{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--rule);border-radius:14px;padding:16px;cursor:pointer}
 .choice label:has(input:checked){border-color:var(--gold);background:var(--panel)}
 .choice input{width:22px;height:22px;margin-top:2px;accent-color:var(--gold2);flex:none}
 .choice b{display:block;font-size:17px}
@@ -62,7 +61,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 .ph{position:relative;width:120px;height:120px;border-radius:8px;overflow:hidden;border:1px solid var(--rule);background:var(--panel)}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .ph button{position:absolute;top:4px;right:4px;min-height:0;width:28px;height:28px;padding:0;border-radius:50%;background:#000c;color:#fff;border:0;font-size:16px;line-height:1}
-.filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px dashed var(--gold2);cursor:pointer;font-weight:500}
+.filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:2px dashed var(--gold);color:var(--gold);cursor:pointer;font-weight:600}
 .filebtn:focus-within{outline:3px solid var(--gold)}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .sigs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
@@ -86,7 +85,7 @@ th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rule);vertical-a
 th{background:var(--panel);font-weight:600;position:sticky;top:0}
 td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
 .tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
-.tag.open{color:var(--gold2)}.tag.lapsed{color:var(--err)}.tag.done{color:var(--ok)}.tag.out{color:var(--mute)}
+.tag.open{color:var(--gold)}.tag.lapsed{color:var(--err)}.tag.done{color:var(--ok)}.tag.out{color:var(--mute)}
 .tablewrap{overflow:auto;border:1px solid var(--rule);border-radius:10px;max-height:70vh}
 .empty{padding:40px 16px;text-align:center;color:var(--mute)}
 .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
@@ -96,14 +95,16 @@ dialog{border:1px solid var(--rule);border-radius:12px;padding:0;max-width:520px
 dialog::backdrop{background:#0008}
 dialog .body h2{font-size:22px;margin-bottom:8px}
 dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
-@media print{header.top,nav,.actions,.noprint{display:none!important}}
+footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max-width:1080px;margin:0 auto;padding:28px 16px 90px;font-size:14px}footer.foot img{filter:brightness(0) invert(1);height:31px;width:auto}footer.foot p{margin:6px 0}
+@media(max-width:600px){header.top .in{padding:10px 16px}.brand img{height:32px}nav{width:100%;flex-wrap:nowrap}nav button{flex:1;min-height:40px;padding:0 8px;font-size:15px}.actions{gap:8px;padding:8px 0}.actions button{min-height:40px;padding:0 14px;font-size:15px}.actions .primary{flex:1 0 100%;order:3;min-height:48px}.actions .msg{flex:1 0 100%;order:4}}
+.actions .msg:empty{display:none}
+@media print{footer.foot,header.top,nav,.actions,.noprint{display:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 30 L8 12 L15 20 L20 8 L25 20 L32 12 L35 30 Z" fill="#c99a2e"/><rect x="5" y="31" width="30" height="4" rx="1" fill="#c99a2e"/><circle cx="8" cy="11" r="2.2" fill="#f1d27a"/><circle cx="20" cy="7" r="2.2" fill="#f1d27a"/><circle cx="32" cy="11" r="2.2" fill="#f1d27a"/></svg>
-    <div><b>Cash King</b><span>Item purchase agreement</span></div>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -137,7 +138,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-
   <label class="f"><span class="req">ID number</span><input type="text" id="s_idnum" required></label>
   <label class="f">Proof of address<select id="s_poa"><option value="">Not taken</option><option>Utility bill (last 3 months)</option><option>Bank statement (last 3 months)</option><option>Council tax bill</option><option>Driving licence address</option><option>Other</option></select></label>
   <div class="wide">
-    <label class="filebtn"><input type="file" id="idfile" accept="image/*" capture="environment" class="vh" multiple>📷 Add photo of ID</label>
+    <label class="filebtn"><input type="file" id="idfile" accept="image/*" capture="environment" class="vh" multiple>Add photo of ID</label>
     <div class="photos" id="idphotos"></div>
   </div>
 </div></section>
@@ -180,7 +181,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-
   <label class="f wide"><span class="req">Description of the item</span><textarea id="i_desc" required placeholder="What it is, distinguishing marks, faults, scratches, anything missing"></textarea></label>
   <label class="f wide">Accessories and paperwork included<input type="text" id="i_acc" placeholder="e.g. box, charger, receipt, warranty card, spare key"></label>
   <div class="wide">
-    <label class="filebtn"><input type="file" id="itemfile" accept="image/*" capture="environment" class="vh" multiple>📷 Add photos of the item</label>
+    <label class="filebtn"><input type="file" id="itemfile" accept="image/*" capture="environment" class="vh" multiple>Add photos of the item</label>
     <div class="photos" id="itemphotos"></div>
   </div>
 </div></section>
@@ -262,6 +263,7 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
+<footer class="foot"><div><img src="cash-king-logo.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p></div></footer>
 
 <dialog id="dlg"><div class="body">
   <h2 id="dlg-t"></h2><div id="dlg-b"></div>
@@ -567,16 +569,20 @@ async function buildPdf(d){
   doc.setTitle(`Cash King purchase agreement ${d.ref}`); doc.setAuthor('Cash King'); doc.setSubject(d.type === 'buyback' ? 'Purchase with option to buy back' : 'Outright purchase');
   const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
   const W = 595.28, H = 841.89, M = 46, CW = W - 2*M;
-  const GOLD = rgb(0.79, 0.6, 0.18), DARK = rgb(0.08, 0.08, 0.08), GREY = rgb(0.38, 0.38, 0.38), RULE = rgb(0.85, 0.82, 0.76);
+  const hex = h => rgb(parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255);
+  const GOLD = hex('#026ba8'), INDIGO = hex('#2a318d'), DARK = hex('#16203a'), GREY = hex('#56607a'), RULE = hex('#dfe4ee');
+  let logo = null;
+  try { const r = await fetch('cash-king-logo.png'); if (r.ok) logo = await doc.embedPng(await r.arrayBuffer()); } catch {}
   let page, y;
   const pages = [];
   function newPage(){
     page = doc.addPage([W, H]); pages.push(page);
-    page.drawRectangle({x: 0, y: H - 54, width: W, height: 54, color: DARK});
-    page.drawRectangle({x: 0, y: H - 58, width: W, height: 4, color: GOLD});
-    page.drawText('CASH KING', {x: M, y: H - 35, size: 20, font: B, color: GOLD});
+    if (logo){ const lh = 26, lw = lh * logo.width / logo.height; page.drawImage(logo, {x: M, y: H - 44, width: lw, height: lh}); }
+    else page.drawText('CASH KING', {x: M, y: H - 38, size: 20, font: B, color: GOLD});
+    page.drawRectangle({x: 0, y: H - 58, width: W/2, height: 3, color: GOLD});
+    page.drawRectangle({x: W/2, y: H - 58, width: W/2, height: 3, color: INDIGO});
     const t = d.type === 'buyback' ? 'Purchase agreement with option to buy back' : 'Purchase agreement';
-    page.drawText(t, {x: W - M - F.widthOfTextAtSize(t, 11), y: H - 31, size: 11, font: F, color: rgb(1, 1, 1)});
+    page.drawText(t, {x: W - M - B.widthOfTextAtSize(t, 10.5), y: H - 34, size: 10.5, font: B, color: DARK});
     y = H - 84;
   }
   const need = h => { if (y - h < 60) newPage(); };
@@ -649,7 +655,7 @@ async function buildPdf(d){
     ? [['Purchase price paid to seller', gbp(d.p_price)], ['Fixed buy-back price', gbp(d.bb_price)], ['Buy back on or before', ukDate(d.bb_end)]]
     : [['Purchase price paid to seller', gbp(d.p_price)], ['Type of sale', 'Outright purchase'], ['Buy-back', 'None']];
   const bh = 50; need(bh + 10);
-  page.drawRectangle({x: M, y: y - bh, width: CW, height: bh, color: rgb(0.965, 0.95, 0.91), borderColor: GOLD, borderWidth: 1});
+  page.drawRectangle({x: M, y: y - bh, width: CW, height: bh, color: hex('#eef3f9'), borderColor: GOLD, borderWidth: 1});
   box.forEach(([k, v], i) => {
     const x = M + 12 + i * (CW / 3);
     page.drawText(clean(k), {x, y: y - 18, size: 8.5, font: F, color: GREY});
