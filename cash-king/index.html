@@ -397,6 +397,7 @@ $('undo-s').onclick = () => padS.undo(); $('clear-s').onclick = () => padS.clear
 $('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear();
 
 /* ================= photos ================= */
+const OCRK = ['pp', 'dl', 'id', 'bs', 'pay'];
 const PK = ['id', 'item', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
 const photos = Object.fromEntries(PK.map(k => [k, []]));
 function shrink(file, max = 1400){
@@ -422,7 +423,7 @@ document.addEventListener('click', e => {
 });
 for (const [inp, kind] of PK.map(k => [k + 'file', k])){
   $(inp).onchange = async e => {
-    for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
+    for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); if (OCRK.includes(kind)) hiRes[kind] = await shrink(f, 2600); } catch (err){ setMsg($('msg'), err.message, true); } }
     e.target.value = ''; renderPhotos(kind); photoAdded(kind);
   };
 }
@@ -449,13 +450,15 @@ $('camsnap').onclick = () => {
   const k = Math.min(1, 1400 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
   c.width = Math.round(v.videoWidth*k); c.height = Math.round(v.videoHeight*k);
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-  photos[cam.kind].push(c.toDataURL('image/jpeg', 0.82)); renderPhotos(cam.kind); photoAdded(cam.kind);
+  photos[cam.kind].push(c.toDataURL('image/jpeg', 0.82));
+  if (OCRK.includes(cam.kind)){ const h = document.createElement('canvas'), q = Math.min(1, 2600 / Math.max(v.videoWidth, v.videoHeight)); h.width = Math.round(v.videoWidth*q); h.height = Math.round(v.videoHeight*q); h.getContext('2d').drawImage(v, 0, 0, h.width, h.height); hiRes[cam.kind] = h.toDataURL('image/jpeg', 0.92); }
+  renderPhotos(cam.kind); photoAdded(cam.kind);
   cam.n++; $('camcnt').textContent = cam.n + ' taken';
   v.style.opacity = .3; setTimeout(() => v.style.opacity = '', 120);
 };
 $('camdone').onclick = camStop;
 $('camfile').onchange = async e => {
-  for (const f of e.target.files){ try { photos[cam.kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
+  for (const f of e.target.files){ try { photos[cam.kind].push(await shrink(f)); if (OCRK.includes(cam.kind)) hiRes[cam.kind] = await shrink(f, 2600); } catch (err){ setMsg($('msg'), err.message, true); } }
   e.target.value = ''; renderPhotos(cam.kind); photoAdded(cam.kind);
 };
 
@@ -466,7 +469,7 @@ $('camfile').onchange = async e => {
 // Files are served from this site (ocr/) so photo reading also works offline.
 const OCR = {js: 'ocr/tesseract.min.js', worker: 'ocr/worker.min.js', core: 'ocr', lang: 'ocr'};
 const abs = u => /^https?:/.test(u) ? u : new URL(u, location.href).href;
-const ocrBusy = {}, ocrRes = {};
+const ocrBusy = {}, ocrRes = {}, hiRes = {}; // hiRes: sharper copy of the last ID photo, used only for reading
 let ocrWorker = null;
 function loadScript(src){ return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('load')); document.head.append(el); }); }
 async function getWorker(){
@@ -475,18 +478,25 @@ async function getWorker(){
   ocrWorker = await Tesseract.createWorker('eng', 1, {workerPath: abs(OCR.worker), corePath: abs(OCR.core), langPath: abs(OCR.lang), cacheMethod: 'write'});
   return ocrWorker;
 }
-function prep(src, scale){ // greyscale, stretch contrast, upscale small photos
-  return new Promise(res => {
-    const img = new Image(); img.onload = () => {
-      const k = scale || Math.max(1, 1800 / Math.max(img.width, img.height));
-      const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
-      const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
-      const im = g.getImageData(0, 0, c.width, c.height), a = im.data;
-      let lo = 255, hi = 0; for (let i = 0; i < a.length; i += 4){ const v = a[i]*.3 + a[i+1]*.59 + a[i+2]*.11; a[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
-      const r = 255 / Math.max(1, hi - lo); for (let i = 0; i < a.length; i += 4){ const v = (a[i] - lo) * r; a[i] = a[i+1] = a[i+2] = v; }
-      g.putImageData(im, 0, 0); res(c);
-    }; img.src = src;
-  });
+function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
+// greyscale + contrast stretch, optional rotation (degrees) and crop to the bottom part of the picture
+async function prep(src, {rot = 0, bottom = 1, target = 1800} = {}){
+  const img = await loadImg(src);
+  const sw = rot % 180 ? img.height : img.width, sh = rot % 180 ? img.width : img.height;
+  const k = Math.min(3, target / sw);
+  const full = document.createElement('canvas'); full.width = Math.round(sw*k); full.height = Math.round(sh*k);
+  const g0 = full.getContext('2d'); g0.translate(full.width/2, full.height/2); g0.rotate(rot * Math.PI / 180);
+  g0.drawImage(img, -img.width*k/2, -img.height*k/2, img.width*k, img.height*k);
+  const y0 = Math.round(full.height * (1 - bottom)), c = document.createElement('canvas'); c.width = full.width; c.height = full.height - y0;
+  const g = c.getContext('2d'); g.drawImage(full, 0, -y0);
+  const im = g.getImageData(0, 0, c.width, c.height), a = im.data, hist = new Uint32Array(256);
+  for (let i = 0; i < a.length; i += 4){ const v = (a[i]*.3 + a[i+1]*.59 + a[i+2]*.11) | 0; a[i] = v; hist[v]++; }
+  let n = 0, lo = 0, hi = 255; const tot = a.length / 4;
+  for (; lo < 255 && (n += hist[lo]) < tot * 0.01; lo++); n = 0;
+  for (; hi > 0 && (n += hist[hi]) < tot * 0.01; hi--);
+  const r = 255 / Math.max(1, hi - lo);
+  for (let i = 0; i < a.length; i += 4){ const v = Math.max(0, Math.min(255, (a[i] - lo) * r)); a[i] = a[i+1] = a[i+2] = v; }
+  g.putImageData(im, 0, 0); return c;
 }
 const W8 = [7, 3, 1];
 const cval = ch => ch === '<' ? 0 : /\d/.test(ch) ? +ch : ch.charCodeAt(0) - 55;
@@ -499,7 +509,27 @@ function yymmdd(s, future){
   if (+m < 1 || +m > 12 || +d < 1 || +d > 31) return '';
   return `${y}-${m}-${d}`;
 }
+function parseTD3(lines){
+  // passport line 2: number(9) check nationality(3) dob(6) check sex expiry(6) check ...
+  for (const raw of lines){
+    const L = raw.replace(/[^A-Z0-9<]/g, '');
+    for (let i = 0; i + 28 <= L.length; i++){
+      const seg = L.slice(i, i + 28);
+      const nat = seg.slice(10, 13), dob = digits(seg.slice(13, 19)), dc = digits(seg[19]), sex = seg[20], exp = digits(seg.slice(21, 27)), ec = digits(seg[27]);
+      if (!/^[A-Z<]{3}$/.test(nat.replace(/0/g, 'O')) || !/^[MF<]$/.test(sex.replace('K', '<'))) continue;
+      if (!check(exp, ec) || !/^\d{6}$/.test(exp)) continue;
+      const num = seg.slice(0, 9).replace(/O/g, '0');
+      const r = {type: 'passport', num: num.replace(/</g, ''), numOk: check(num, digits(seg[9])), dob: yymmdd(dob), dobOk: check(dob, dc), exp: yymmdd(exp, true), expOk: true, country: nat.replace(/0/g, 'O').replace(/</g, '')};
+      if (!r.dobOk) r.dob = '';
+      if (r.exp) return r;
+    }
+  }
+  return null;
+}
 function parseMRZ(text){
+  const up = text.toUpperCase().replace(/«/g, '<').replace(/[\u2039\u2329]/g, '<');
+  const td3 = parseTD3(up.split('\n').map(l => l.replace(/\s/g, '')));
+  if (td3) return td3;
   const lines = text.toUpperCase().split('\n').map(l => l.replace(/[\s«]/g, c => c === '«' ? '<' : '').replace(/[^A-Z0-9<]/g, '')).filter(l => l.length >= 28 && /<</.test(l + '<<'));
   for (let i = 0; i < lines.length; i++){
     const l1 = lines[i], l2 = lines[i+1] || '';
@@ -553,15 +583,35 @@ function idStatus(k){
   el.textContent = (r === false ? 'The app couldn\'t read the photo (no internet?). ' : `Couldn't read the expiry date from the photo. `) + 'Try a sharper, straight-on photo, or check the expiry date yourself and tick the box below.' + (extra.length ? ' ' + extra.join(' ') : '');
 }
 async function readId(k){
-  const src = photos[k][photos[k].length - 1]; if (!src) return;
-  ocrBusy[k] = true; const el = $('ocr_' + k); el.className = 'ocr wide'; el.textContent = 'Reading the photo… (the first time takes a few seconds)';
+  const src = hiRes[k] || photos[k][photos[k].length - 1]; if (!src) return;
+  ocrBusy[k] = true; const el = $('ocr_' + k); el.className = 'ocr wide';
+  const say = t => el.textContent = t;
+  say('Reading the photo… (the first time takes a few seconds)');
   try {
     const w = await getWorker();
-    const {data} = await w.recognize(await prep(src));
-    let r = parseMRZ(data.text);
+    let r = null, texts = [];
+    if (k !== 'dl'){
+      // the <<< lines: read only letters, digits and <, trying the bottom of the photo first, then other ways round
+      await w.setParameters({tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6'});
+      const tries = [[0, .45], [0, 1], [90, .45], [270, .45], [180, .45]];
+      for (let i = 0; i < tries.length && !r; i++){
+        say(`Reading the photo… (${i + 1} of ${tries.length})`);
+        const {data} = await w.recognize(await prep(src, {rot: tries[i][0], bottom: tries[i][1], target: 2000}));
+        r = parseMRZ(data.text);
+      }
+      await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
+    }
     if (r) r.uncertain = !(r.expOk && r.numOk);
-    if (!r && k === 'dl') r = parseLicence(data.text), r.uncertain = !r.expOk;
-    if (!r){ const ds = parseDates(data.text).map(d => d.iso).sort(); r = {exp: ds.length ? ds.pop() : '', uncertain: true}; }
+    if (!r){
+      for (const rot of [0, 90, 270]){
+        say('Reading the printed details…');
+        const {data} = await w.recognize(await prep(src, {rot}));
+        texts.push(data.text);
+        if (k === 'dl'){ const l = parseLicence(data.text); if (l.exp || l.num){ r = l; r.uncertain = !l.expOk; break; } }
+        else if (parseDates(data.text).length >= 2) break;
+      }
+      if (!r){ const ds = parseDates(texts.join('\n')).map(d => d.iso).sort(); r = {exp: ds.length ? ds.pop() : '', uncertain: true}; }
+    }
     ocrRes[k] = r;
     const set = (id, v) => { if (v && !$(id).value) $(id).value = v; };
     if (r.exp && (!r.uncertain || !$(k + '_exp').value)) $(k + '_exp').value = r.exp;
@@ -586,11 +636,11 @@ function parseStatement(text){
   return {sort: sort.length === 8 ? sort : '', acc, name: nm ? nm[1].trim().replace(/\s+(SORT|ACCOUNT).*$/i, '') : '', bank, date: ds.pop() || ''};
 }
 async function readStatement(k){
-  const src = photos[k][photos[k].length - 1]; if (!src) return;
+  const src = hiRes[k] || photos[k][photos[k].length - 1]; if (!src) return;
   const el = $('ocr_' + k); ocrBusy[k] = true; el.className = 'ocr wide'; el.textContent = 'Reading the bank details from the statement…';
   try {
     const w = await getWorker();
-    const {data} = await w.recognize(await prep(src));
+    const {data} = await w.recognize(await prep(src, {target: 2200}));
     const r = parseStatement(data.text), got = [];
     const set = (id, v, label) => { if (v && !$(id).value){ $(id).value = v; got.push(label); } };
     if (k === 'bs'){ set('bs_bank', r.bank, 'bank'); set('bs_date', r.date, 'statement date'); }
