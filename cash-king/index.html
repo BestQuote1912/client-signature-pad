@@ -122,7 +122,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v15</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v15b</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -283,7 +283,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 15 (20 Dec 2026, 14:25)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 15b (20 Dec 2026, 14:35)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <video id="camv" playsinline muted autoplay></video>
@@ -454,6 +454,9 @@ async function camStart(){
 function camStop(){ if (cam.torch) setTorch(false); if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; $('camv').srcObject = null; $('cam').hidden = true; document.body.style.overflow = ''; }
 document.querySelectorAll('.cambtn').forEach(b => b.onclick = async () => {
   cam.kind = b.dataset.k; cam.n = 0; $('camcnt').textContent = '';
+  // documents and items: back camera; the seller's photo: front camera (each time, whatever was used last)
+  cam.facing = cam.kind === 'seller' ? 'user' : 'environment';
+  $('camfile').setAttribute('capture', cam.facing);
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
     try { $('cam').hidden = false; document.body.style.overflow = 'hidden'; await camStart(); return; }
     catch (e){ camStop(); }
@@ -466,7 +469,7 @@ async function setTorch(on){
 }
 $('camtorch').onclick = () => setTorch(!cam.torch);
 $('camnative').onclick = () => { const k = cam.kind; camStop(); cam.kind = k; $('camfile').click(); };
-$('camflip').onclick = async () => { cam.facing = cam.facing === 'environment' ? 'user' : 'environment'; try { await camStart(); } catch {} };
+$('camflip').onclick = async () => { cam.facing = cam.facing === 'environment' ? 'user' : 'environment'; $('camfile').setAttribute('capture', cam.facing); try { await camStart(); } catch {} };
 function addShot(kind, src, w, h){ // src: image or video element
   shotInfo[kind] = `${src instanceof HTMLVideoElement ? 'in-app camera, video frame' : 'in-app camera, photo'} ${w}×${h}`;
   const k = Math.min(1, 1400 / Math.max(w, h)), c = document.createElement('canvas');
@@ -721,7 +724,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v15 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v15b · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
