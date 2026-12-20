@@ -126,7 +126,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v16b</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v16c</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -287,7 +287,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 16b (20 Dec 2026, 16:30)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 16c (20 Dec 2026, 16:35)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -716,6 +716,15 @@ function parseDates(text){
   while ((m = re.exec(text))){ if (+m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) out.push({iso: `${m[3]}-${m[2]}-${m[1]}`, at: m.index}); }
   return out;
 }
+// UK postcode, allowing common misreads of digits as letters (CMB 1FY -> CM6 1FY)
+const PCRE = /\b([A-Z]{1,2}[0-9BSOIZG][A-Z0-9]?)\s*([0-9OISZG][A-Z]{2})\b/;
+function fixPostcode(out, inw){
+  const dig = c => ({O: '0', I: '1', S: '5', Z: '2', G: '6', B: '8'}[c] || c);
+  const m = out.match(/^([A-Z]{1,2})(.)(.?)$/); if (!m) return '';
+  let o = m[1] + dig(m[2]) + m[3]; if (m[2] === 'B' && m[1].length === 2) o = m[1] + '6' + m[3]; // B is mostly a misread 6 or 8
+  const i = dig(inw[0]) + inw.slice(1);
+  return /^[A-Z]{1,2}\d[A-Z\d]?$/.test(o) && /^\d[A-Z]{2}$/.test(i) ? o + ' ' + i : '';
+}
 function parseLicence(text){
   const T = text.toUpperCase(), flat = T.replace(/\s+/g, ''), L = T.split('\n');
   // field numbers can have stray marks in front of them ("- 1.", "“8."), so allow a few
@@ -724,13 +733,25 @@ function parseLicence(text){
   const fld = n => { const i = at(n); return i < 0 ? '' : L[i].trim().replace(pre(n), '').trim(); };
   const sur = fld('1').replace(/[^A-Z' -]/g, '').trim();
   const giv = fld('2').replace(/[^A-Z' -]/g, '').replace(/^(MR|MRS|MS|MISS|DR|MX)\s+/, '').trim();
-  let addr = fld('8').replace(/^(\d+)([A-Z]{3,})/, '$1 $2');
-  const ai = at('8');
-  if (ai >= 0) for (let j = ai + 1; j < Math.min(L.length, ai + 3); j++){ // the address runs on to the next line or two
-    const l = L[j].trim(); if (!l || /(^|\s)9[.,:]\s/.test(l) || /\b[A-Z]{1,2}\/[A-Z]/.test(l)) break;
-    addr += ', ' + l.replace(/^[^A-Z0-9]+/, '');
+  // address (field 8): from the "8." line, or else the line(s) just above a postcode; it ends at the postcode
+  const clean = l => l.replace(/[^A-Z0-9 ,.'-]/g, '');
+  const pcAt = l => { const m = clean(l).match(PCRE); return m && /\d/.test(m[0]) ? fixPostcode(m[1], m[2]) : ''; }; // with no '8.' to go by, a real digit is needed (not DRIVING)
+  let anchored = at('8') >= 0;
+  const looksAddr = l => !!l && /\d/.test(l) && /,/.test(l) && /[A-Z]{4,}/.test(l); // e.g. 5 CAWBECK ROAD, LITTLE CANFIELD,
+  let ai = at('8'), addr = '', pc = '';
+  if (ai < 0){ const pi = L.findIndex((l, i) => i > 0 && (pcAt(l) || (looksAddr(L[i - 1]) && PCRE.test(clean(l)))) && !/^\s*\S{0,3}\s*[1-7][.,:]/.test(l)); if (pi > 0 && looksAddr(L[pi - 1])) anchored = true; if (pi >= 0) ai = /^\s*\S{0,3}\s*\d+\s*[A-Z]/.test(L[pi - 1]) || /,/.test(L[pi - 1]) ? pi - 1 : pi; }
+  if (ai >= 0) for (let j = ai; j < Math.min(L.length, ai + 3); j++){ // the address runs on to the next line or two
+    let l = j === at('8') ? fld('8') : L[j].trim();
+    if (j > ai && (!l || /(^|\s)9[.,:]\s/.test(l) || /\b[A-Z]{1,2}\/[A-Z]/.test(l))) break;
+    l = clean(l).replace(/^[^A-Z0-9]+/, '');
+    const m = l.match(PCRE);
+    if (m && (anchored || /\d/.test(m[0]))){ pc = fixPostcode(m[1], m[2]); l = l.slice(0, m.index); }
+    if (j === ai) l = l.replace(/^[A-Z]{1,3}\s+(?=\d)/, ''); // stray marks before the house number
+    else if (l.replace(/[^A-Z0-9]/g, '').length <= 4) l = ''; // only stray marks before the postcode
+    if (l.trim()) addr += (addr ? ', ' : '') + l;
+    if (pc) break;
   }
-  addr = addr.replace(/[^A-Z0-9 ,.'-]/g, '').replace(/\s*,[\s,]*/g, ', ').replace(/\s+/g, ' ').trim();
+  addr = addr.replace(/^(\d+)([A-Z]{3,})/, '$1 $2').replace(/[^A-Z0-9 ,.'-]/g, '').replace(/\s*,[\s,]*/g, ', ').replace(/\s+/g, ' ').replace(/[ ,.'-]+$/, '').trim();
   const num = (flat.match(/[A-Z9]{5}\d{6}[A-Z9]{2}\d[A-Z]{2}/) || [])[0] || '';
   const dates = parseDates(T);
   let exp = '';
@@ -742,7 +763,7 @@ function parseLicence(text){
   if (b) dob = parseDates(b[1])[0]?.iso || '';
   const im = T.match(/(?:^|\s)4A[.,:]?[ \t]*(\d{2}[.\/\- ]?\d{2}[.\/\- ]?\d{4})/), issue = im ? parseDates(im[1].replace(/^(\d{2})(\d{2})(\d{4})$/, '$1.$2.$3'))[0]?.iso || '' : '';
   if (!m && exp && exp === issue) exp = ''; // the issue date (4a) is never the expiry
-  return {type: 'licence', num, exp, dob, issue, expOk: !!m, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', addr};
+  return {type: 'licence', num, exp, dob, issue, expOk: !!m, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', addr, pc};
 }
 // Several reads of a licence: keep each field from the read that agrees with the licence number
 // (its first 5 letters are the surname, its digits hold the date of birth).
@@ -770,10 +791,11 @@ function mergeLicence(list, texts = []){
   const all = parseDates(texts.join('\n').toUpperCase()).map(d => d.iso).filter(d => d !== dob && !issues.has(d)).sort();
   const latest = all.pop() || '';
   const expR = latest ? {exp: latest, expOk: list.some(x => x.expOk && x.exp === latest) || parseDates(texts.join('\n')).filter(d => d.iso === latest).length >= 2} : (list.find(x => x.exp) || {});
-  const addrs = list.map(x => x.addr).filter(Boolean).sort((a, b) => (/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(b) - /[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}$/.test(a)) || b.length - a.length);
+  const addrs = list.filter(x => x.addr).sort((a, b) => (!!b.pc - !!a.pc) || b.addr.length - a.addr.length).map(x => x.addr);
   let exp = expR.exp || '';
   if (exp && !expR.expOk && exp < isoToday()) exp = ''; // an unconfirmed date in the past: let staff check it rather than say "expired"
-  return {type: 'licence', num, exp, expOk: !!expR.expOk, dob, name: nameOk.name || '', addr: addrs[0] || ''};
+  const pcs = list.map(x => x.pc).filter(Boolean); const pcc = {}; pcs.forEach(x => pcc[x] = (pcc[x] || 0) + 1);
+  return {type: 'licence', num, exp, expOk: !!expR.expOk, dob, name: nameOk.name || '', addr: addrs[0] || '', pc: Object.keys(pcc).sort((a, b) => pcc[b] - pcc[a])[0] || ''};
 }
 function idStatus(k){
   const el = $('ocr_' + k); if (!el || ocrBusy[k]) return;
@@ -803,7 +825,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v16b · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v16c · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -919,12 +941,8 @@ async function readId(k){
     put('s_dob', r.dob, 'date of birth');
     const tc = t => t.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
     if (r.name) put('s_name', tc(r.name), 'name');
-    if (r.addr){
-      r.addr = r.addr.replace(/[^A-Z0-9]+$/, '');
-      const pc = (r.addr.match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\s*$/) || [''])[0];
-      put('s_addr', tc(r.addr.slice(0, r.addr.length - pc.length).replace(/[,\s]+$/, '')).replace(/,\s*/g, '\n'), 'address');
-      if (pc) put('s_pc', pc.replace(/\s+/g, '').replace(/(\d[A-Z]{2})$/, ' $1'), 'postcode');
-    }
+    if (r.addr) put('s_addr', tc(r.addr).replace(/,\s*/g, '\n'), 'address');
+    if (r.pc) put('s_pc', r.pc, 'postcode');
     const fm = $('fillmsg'), from = {pp: 'passport', dl: 'driving licence', id: 'ID'}[k];
     fm.hidden = !fill;
     fm.className = 'ocr wide ' + (filled.length ? 'ok' : 'warn');
