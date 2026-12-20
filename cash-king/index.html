@@ -505,10 +505,11 @@ const abs = u => /^https?:/.test(u) ? u : new URL(u, location.href).href;
 const ocrBusy = {}, ocrRes = {}, hiRes = {}; // hiRes: sharper copy of the last ID photo, used only for reading
 let ocrWorker = null;
 function loadScript(src){ return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('load')); document.head.append(el); }); }
-async function getWorker(){
-  if (ocrWorker) return ocrWorker;
-  if (!window.Tesseract) await loadScript(OCR.js);
-  ocrWorker = await Tesseract.createWorker('eng', 1, {workerPath: abs(OCR.worker), corePath: abs(OCR.core), langPath: abs(OCR.lang), cacheMethod: 'write'});
+function getWorker(){ // one shared reader; a failed start can be retried
+  if (!ocrWorker) ocrWorker = (async () => {
+    if (!window.Tesseract) await loadScript(OCR.js);
+    return Tesseract.createWorker('eng', 1, {workerPath: abs(OCR.worker), corePath: abs(OCR.core), langPath: abs(OCR.lang), cacheMethod: 'write'});
+  })().catch(e => { ocrWorker = null; throw e; });
   return ocrWorker;
 }
 function loadImg(src){ return new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; }); }
@@ -559,6 +560,12 @@ function parseTD3(lines){
     }
   }
   return null;
+}
+function mrzName(text){ // name from a passport's first <<< line read without the character limit
+  const l = text.toUpperCase().split('\n').map(x => x.replace(/[«‹]/g, '<').trim()).find(x => /^P\s?[<KC(\[]\s?[A-Z]{3}/.test(x) && x.length > 20);
+  if (!l) return '';
+  const parts = l.replace(/\s+/g, '').slice(5).replace(/(KK+|CC+|<+|\(+)/g, m => m.length >= 2 ? '|' : m === '<' ? ' ' : m).split('|').map(x => x.replace(/[^A-Z ]/g, '').trim()).filter(Boolean);
+  return parts[0] ? [parts[1] || '', parts[0]].filter(Boolean).join(' ') : '';
 }
 function parseMRZ(text){
   const up = text.toUpperCase().replace(/«/g, '<').replace(/[\u2039\u2329]/g, '<');
@@ -637,10 +644,17 @@ async function readId(k){
   try {
     const w = await getWorker();
     let r = null, texts = [];
-    if (k !== 'dl'){
+    if (scan){ // quick first look at the photo as it is: is it a driving licence?
+      say('Reading the photo…');
+      const {data} = await w.recognize(await prep(src, {target: 1400}));
+      texts.push(data.text);
+      const l = parseLicence(data.text);
+      if (l.num || /DRIVING\s*LICEN[CS]E/i.test(data.text)){ r = l; r.uncertain = !l.expOk; }
+    }
+    if (k !== 'dl' && !r){
       // the <<< lines: read only letters, digits and <, trying the bottom of the photo first, then other ways round
       await w.setParameters({tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6'});
-      const tries = [[0, .45], [0, 1], [90, .45], [270, .45], [180, .45]];
+      const tries = [[0, .45], [90, .45], [270, .45], [0, 1], [180, .45]];
       for (let i = 0; i < tries.length && !(r && r.name); i++){
         if (r && r.rot !== undefined && tries[i][0] !== r.rot) continue; // found it this way up: only retry that way for the name
         say(`Reading the photo… (${i + 1} of ${tries.length})`);
@@ -648,26 +662,21 @@ async function readId(k){
         const got = parseMRZ(data.text);
         if (got && (!r || got.name)){ if (r && !got.dob) got.dob = r.dob; r = got; r.rot = tries[i][0]; }
       }
+      if (r && !r.name && texts[0]) r.name = mrzName(texts[0]); // the quick first look may have caught it
       if (r && !r.name){ // one more go at the name line: normal reading (no character limit), tighter crop
         await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
         const {data} = await w.recognize(await prep(src, {rot: r.rot, bottom: .32, target: 2400}));
         const got = parseMRZ(data.text);
         if (got && got.name) r.name = got.name;
-        else {
-          const l = data.text.toUpperCase().split('\n').map(x => x.replace(/[«‹]/g, '<').trim()).find(x => /^P\s?[<KC(\[]\s?[A-Z]{3}/.test(x) && x.length > 20);
-          if (l){
-            const parts = l.replace(/\s+/g, '').slice(5).replace(/(KK+|CC+|<+|\(+)/g, m => m.length >= 2 ? '|' : m === '<' ? ' ' : m).split('|').map(x => x.replace(/[^A-Z ]/g, '').trim()).filter(Boolean);
-            if (parts[0]) r.name = [parts[1] || '', parts[0]].filter(Boolean).join(' ');
-          }
-        }
+        else r.name = mrzName(data.text);
       }
       await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
     }
     if (r) r.uncertain = !(r.expOk && r.numOk);
     if (!r){
-      for (const rot of [0, 90, 270]){
+      for (const rot of (scan ? [90, 270] : [0, 90, 270])){
         say('Reading the printed details…');
-        const {data} = await w.recognize(await prep(src, {rot}));
+        const {data} = await w.recognize(await prep(src, {rot, target: 1500}));
         texts.push(data.text);
         if (k === 'dl' || scan){ const l = parseLicence(data.text); if (l.num || (k === 'dl' && l.exp) || /DRIVING\s*LICEN[CS]E/i.test(data.text)){ r = l; r.uncertain = !l.expOk; break; } }
         else if (parseDates(data.text).length >= 2) break;
@@ -1270,6 +1279,9 @@ $('nav-new').onclick = () => show('form');
 $('nav-reg').onclick = () => show('reg');
 
 reset();
+
+// load the photo reader in the background so the first read is quick
+setTimeout(() => { if (navigator.onLine || navigator.serviceWorker?.controller) getWorker().catch(() => {}); }, 1500);
 
 /* ================= offline ================= */
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !window.claude){
