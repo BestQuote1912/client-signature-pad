@@ -122,7 +122,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14b</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14c</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -283,7 +283,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14b (20 Dec 2026, 14:05)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14c (20 Dec 2026, 14:15)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <video id="camv" playsinline muted autoplay></video>
@@ -429,12 +429,14 @@ document.addEventListener('click', e => {
 });
 for (const [inp, kind] of PK.map(k => [k + 'file', k])){
   $(inp).onchange = async e => {
+    shotInfo[kind] = 'gallery';
     for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); if (OCRK.includes(kind)) hiRes[kind] = await shrink(f, 2600); } catch (err){ setMsg($('msg'), err.message, true); } }
     e.target.value = ''; renderPhotos(kind); photoAdded(kind);
   };
 }
 
 /* ================= camera ================= */
+const shotInfo = {};
 const cam = {kind: null, stream: null, facing: 'environment', n: 0, torch: false, ic: null};
 async function camStart(){
   if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
@@ -444,7 +446,8 @@ async function camStart(){
   try { if (caps.focusMode && caps.focusMode.includes('continuous')) await track.applyConstraints({advanced: [{focusMode: 'continuous'}]}); } catch {}
   cam.ic = window.ImageCapture ? new ImageCapture(track) : null;
   cam.torchOk = !!caps.torch;
-  if (!cam.torchOk && cam.ic){ try { const pc = await cam.ic.getPhotoCapabilities(); cam.flashOk = (pc.fillLightMode || []).includes('flash'); } catch {} }
+  cam.maxW = 0; cam.maxH = 0;
+  if (cam.ic){ try { const pc = await cam.ic.getPhotoCapabilities(); cam.flashOk = !cam.torchOk && (pc.fillLightMode || []).includes('flash'); cam.maxW = pc.imageWidth?.max || 0; cam.maxH = pc.imageHeight?.max || 0; } catch {} }
   $('camtorch').hidden = !(cam.torchOk || cam.flashOk);
   cam.torch = false; setTorch(false);
 }
@@ -465,6 +468,7 @@ $('camtorch').onclick = () => setTorch(!cam.torch);
 $('camnative').onclick = () => { const k = cam.kind; camStop(); cam.kind = k; $('camfile').click(); };
 $('camflip').onclick = async () => { cam.facing = cam.facing === 'environment' ? 'user' : 'environment'; try { await camStart(); } catch {} };
 function addShot(kind, src, w, h){ // src: image or video element
+  shotInfo[kind] = `${src instanceof HTMLVideoElement ? 'in-app camera, video frame' : 'in-app camera, photo'} ${w}×${h}`;
   const k = Math.min(1, 1400 / Math.max(w, h)), c = document.createElement('canvas');
   c.width = Math.round(w*k); c.height = Math.round(h*k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
   photos[kind].push(c.toDataURL('image/jpeg', 0.82));
@@ -480,7 +484,9 @@ $('camsnap').onclick = async () => {
     let done = false;
     if (cam.ic){ // full-resolution photo from the camera, with flash if it's on
       try {
-        const blob = await cam.ic.takePhoto(cam.flashOk && !cam.torchOk ? {fillLightMode: cam.torch ? 'flash' : 'off'} : {});
+        const opts = cam.flashOk && !cam.torchOk ? {fillLightMode: cam.torch ? 'flash' : 'off'} : {};
+        if (cam.maxW && cam.maxH){ opts.imageWidth = cam.maxW; opts.imageHeight = cam.maxH; } // some phones default to a small photo
+        const blob = await cam.ic.takePhoto(opts);
         const bmp = await createImageBitmap(blob);
         addShot(cam.kind, bmp, bmp.width, bmp.height); done = true;
         if (cam.torchOk && cam.torch) setTorch(true); // some phones switch the light off after a photo
@@ -491,6 +497,7 @@ $('camsnap').onclick = async () => {
 };
 $('camdone').onclick = camStop;
 $('camfile').onchange = async e => {
+  shotInfo[cam.kind] = 'phone camera app';
   for (const f of e.target.files){ try { photos[cam.kind].push(await shrink(f)); if (OCRK.includes(cam.kind)) hiRes[cam.kind] = await shrink(f, 2600); } catch (err){ setMsg($('msg'), err.message, true); } }
   e.target.value = ''; renderPhotos(cam.kind); photoAdded(cam.kind);
 };
@@ -687,7 +694,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v14b · ${k} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v14c · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
