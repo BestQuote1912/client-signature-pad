@@ -68,6 +68,8 @@ input[type=text],input[type=search],input[type=email],input[type=date]{min-heigh
 .box .lab{pointer-events:none;padding:0 4px;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ov{position:fixed;inset:0;z-index:20;background:#0b1218cc;display:none;place-items:center;padding:12px}
 .ov.open{display:grid}
+.camwrap{position:relative;background:#111;border-radius:12px;overflow:hidden;aspect-ratio:4/3;min-height:200px;display:grid;place-items:center}
+.camwrap video,.camwrap img{width:100%;height:100%;object-fit:contain;display:block}
 .sheet{background:var(--bg);color:var(--ink);border-radius:14px;width:min(1100px,100%);max-height:100%;overflow:auto;padding:16px}
 .padwrap{position:relative;background:#fff;border-radius:12px;box-shadow:0 0 0 1px var(--rule),0 10px 30px rgba(0,0,0,.08);overflow:hidden}
 .padwrap canvas{display:block;width:100%;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none}
@@ -177,6 +179,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
   <label class="chk"><input id="finger" type="checkbox"> Allow finger or any stylus (for basic styluses that work like a finger)</label>
   <label class="chk"><input id="autodetect" type="checkbox" checked> Find signature fields when a document opens</label>
   <label class="chk"><input id="datestamp" type="checkbox" checked> Print the date under signatures</label>
+  <label class="chk"><input id="photoopt" type="checkbox"> Take a photo of each person after they sign (added as a last page in the signed PDF)</label>
 </div>
 <p class="note">Documents and signatures stay on this device until you save them. Nothing is uploaded except the signed PDF you save to OneDrive.</p>
 </main>
@@ -190,6 +193,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
       <button type="button" id="sundo">Undo</button>
       <button type="button" id="sclear">Clear</button>
       <label class="chk"><input id="sfinger" type="checkbox"> Finger or any stylus</label>
+      <label class="chk"><input id="sphoto" type="checkbox"> Photo after signing</label>
       <span class="chk">Pen <span class="wsel"></span></span>
       <span class="grow"></span>
       <button type="button" id="scancel">Cancel</button>
@@ -198,6 +202,24 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
   </div>
 </div>
 
+<div class="ov" id="camov" role="dialog" aria-modal="true" aria-labelledby="camh">
+  <div class="sheet" style="width:min(640px,100%)">
+    <h2 id="camh">Photo of the person signing</h2>
+    <p class="sub" id="camsub" style="margin:0 0 10px"></p>
+    <div class="camwrap"><video id="camv" playsinline muted autoplay></video><img id="camimg" alt="Photo just taken" style="display:none"></div>
+    <div class="msg" id="cammsg" role="status"></div>
+    <input id="camfile" type="file" accept="image/*" capture="user" class="vh">
+    <div class="bar">
+      <button type="button" id="camswitch">Switch camera</button>
+      <span class="grow"></span>
+      <button type="button" id="camskip">Skip</button>
+      <button type="button" id="camretake">Retake</button>
+      <label class="btn primary" id="camopen" for="camfile">Open camera</label>
+      <button type="button" class="primary" id="camsnap">Take photo</button>
+      <button type="button" class="primary" id="camuse">Use photo</button>
+    </div>
+  </div>
+</div>
 <div class="ov" id="msov" role="dialog" aria-modal="true" aria-labelledby="msh">
   <div class="sheet" style="width:min(520px,100%)">
     <h2 id="msh">Sign in to Microsoft</h2>
@@ -477,7 +499,7 @@ async function openPdf(bytes, fname){
       });
     }
     const found = $('autodetect').checked ? await detectFields() : 0;
-    $('oneclient').checked = false;
+    $('oneclient').checked = false; photos = [];
     const what = `${fname} is open (${doc.numPages} page${doc.numPages > 1 ? 's' : ''}).`;
     if (found){
       pmsg(`Found ${found} signature place${found > 1 ? 's' : ''}. Drag a box to adjust it or tap × to remove it.`);
@@ -503,7 +525,7 @@ $('closedoc').onclick = () => {
     closeArmed = setTimeout(() => { closeArmed = 0; $('closedoc').textContent = 'Close'; }, 3000); return;
   }
   clearTimeout(closeArmed); closeArmed = 0; $('closedoc').textContent = 'Close';
-  pdfBytes = null; boxes = []; pages = []; fields = []; setAdding(false);
+  pdfBytes = null; boxes = []; pages = []; fields = []; photos = []; setAdding(false);
   $('pages').innerHTML = '<div class="empty">Open a PDF or pick one from the library to start.</div>';
   document.body.classList.remove('docmode'); $('libbox').open = true; pmsg(''); steps(); scrollTo(0, 0);
 };
@@ -789,12 +811,80 @@ $('sclear').onclick = () => SP.clear();
 $('scancel').onclick = closeSign;
 $('sdone').onclick = () => {
   if (!signing) return;
+  const b = signing;
   signing.strokes = SP.strokes.slice(); signing.date = new Date(); boxView(signing);
   /* fill this signer's empty Date field */
   const df = dateFieldFor(signing); if (df && !df.inp.value) df.inp.value = new Date().toLocaleDateString('en-GB');
   closeSign(); steps();
   const left = boxes.filter(x => !x.skip && !x.strokes.length).length;
   pmsg(left ? `${left} signature box${left > 1 ? 'es' : ''} still to sign.` : 'All boxes signed. Save to the client folder when ready.');
+  if (S.photo && b.strokes.length && !photos.some(p => p.group === groupOf(b))) camOpen(groupOf(b));
+};
+
+/* ================= photo of the person signing ================= */
+let photos = [];
+const groupOf = b => b.second ? 1 : 0;
+const groupLabel = g => boxes.some(b => b.second) ? `Client ${g + 1}` : 'Person signing';
+const cam = {stream: null, facing: 'user', group: 0, shot: null};
+function setPhoto(on){
+  S.photo = on; $('photoopt').checked = on; $('sphoto').checked = on;
+  try { localStorage.setItem('sigpad-photo', on ? '1' : '0'); } catch {}
+}
+$('photoopt').onchange = e => setPhoto(e.target.checked);
+$('sphoto').onchange = e => setPhoto(e.target.checked);
+function camMode(m){
+  const show = (id, on) => $(id).style.display = on ? '' : 'none';
+  show('camsnap', m === 'live'); show('camswitch', m === 'live'); show('camuse', m === 'shot'); show('camretake', m === 'shot'); show('camopen', m === 'file');
+  show('camv', m === 'live'); show('camimg', m === 'shot');
+}
+function camStop(){ if (cam.stream){ cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; } $('camv').srcObject = null; }
+async function camLive(){
+  camStop(); $('cammsg').textContent = ''; cam.shot = null;
+  if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia)){ camMode('file'); $('cammsg').textContent = 'Tap Open camera to take the photo.'; return; }
+  try {
+    cam.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: cam.facing, width: {ideal: 1280}, height: {ideal: 960}}, audio: false});
+  } catch (e){
+    camMode('file');
+    $('cammsg').textContent = e && e.name === 'NotAllowedError' ? 'The camera is blocked for this page. Tap Open camera to use the camera app instead, or allow the camera in the browser settings.' : 'Tap Open camera to take the photo.';
+    return;
+  }
+  if (!$('camov').classList.contains('open')){ camStop(); return; }
+  $('camv').srcObject = cam.stream; camMode('live');
+  try { await $('camv').play(); } catch {}
+}
+function camOpen(g){
+  cam.group = g;
+  $('camsub').textContent = `${groupLabel(g)}: ask them to look at the camera. The photo is added to the signed PDF only.`;
+  $('camov').classList.add('open'); camLive();
+}
+function camClose(){ camStop(); $('camov').classList.remove('open'); }
+function toJpeg(src, w, h){
+  const k = Math.min(1, 900 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w*k); c.height = Math.round(h*k);
+  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
+}
+function camShow(url){ cam.shot = url; $('camimg').src = url; camStop(); camMode('shot'); $('cammsg').textContent = ''; }
+$('camsnap').onclick = () => {
+  const v = $('camv'); if (!v.videoWidth){ $('cammsg').textContent = 'The camera is still starting. Try again in a moment.'; return; }
+  camShow(toJpeg(v, v.videoWidth, v.videoHeight));
+};
+$('camswitch').onclick = () => { cam.facing = cam.facing === 'user' ? 'environment' : 'user'; camLive(); };
+$('camretake').onclick = () => cam.stream || !(navigator.mediaDevices && navigator.mediaDevices.getUserMedia) ? camMode('file') : camLive();
+$('camskip').onclick = () => { camClose(); pmsg(`No photo taken for ${groupLabel(cam.group)}.`); };
+$('camfile').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  const img = new Image(), u = URL.createObjectURL(f);
+  img.onload = () => { camShow(toJpeg(img, img.naturalWidth, img.naturalHeight)); URL.revokeObjectURL(u); };
+  img.onerror = () => { $('cammsg').textContent = 'That picture could not be read. Try again.'; URL.revokeObjectURL(u); };
+  img.src = u;
+};
+$('camuse').onclick = () => {
+  if (!cam.shot) return;
+  photos = photos.filter(p => p.group !== cam.group);
+  photos.push({group: cam.group, url: cam.shot, at: new Date()});
+  camClose();
+  pmsg(`Photo kept for ${groupLabel(cam.group)}. It will be added as a last page of the signed PDF.`);
 };
 
 /* ================= build signed PDF ================= */
@@ -830,6 +920,21 @@ async function buildPdf(){
       const t = 'Signed ' + ukDate(b.date || new Date());
       const ty = by - 9 > box.y ? by - 9 : by + 2;
       page.drawText(t, {x: bx + 2, y: ty, size: 7.5, font, color: PDFLib.rgb(0.25, 0.25, 0.25)});
+    }
+  }
+  if (photos.length){
+    const pg = doc.addPage([595.28, 841.89]), bold = await doc.embedFont(PDFLib.StandardFonts.HelveticaBold);
+    pg.drawText('Photos taken at signing', {x: 50, y: 785, size: 16, font: bold});
+    pg.drawText(`${pdfName}.pdf`, {x: 50, y: 765, size: 10, font, color: PDFLib.rgb(0.35, 0.35, 0.35)});
+    let y = 740;
+    const list = photos.slice().sort((a, b) => a.group - b.group), maxH = list.length > 1 ? 290 : 520;
+    for (const ph of list){
+      const jpg = await doc.embedJpg(Uint8Array.from(atob(ph.url.split(',')[1]), ch => ch.charCodeAt(0)));
+      const s = Math.min(495 / jpg.width, maxH / jpg.height), w = jpg.width*s, h = jpg.height*s;
+      const at = ph.at.toLocaleString('en-GB', {day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+      pg.drawText(`${groupLabel(ph.group)}, photo taken ${at}`, {x: 50, y: y - 12, size: 11, font: bold});
+      pg.drawImage(jpg, {x: 50, y: y - 22 - h, width: w, height: h});
+      y -= h + 50;
     }
   }
   return doc.save();
@@ -1081,6 +1186,7 @@ function start(d){
   $('qname').value = S.qname; $('qdate').value = S.qdate; $('qcap').checked = S.qcap;
   try { const f = localStorage.getItem('sigpad-finger'); if (f !== null) S.finger = f === '1'; else if (!matchMedia('(any-pointer: fine)').matches) S.finger = true; } catch {}
   setFinger(S.finger);
+  try { setPhoto(localStorage.getItem('sigpad-photo') === '1'); } catch { setPhoto(false); }
   setWeight(S.weight); $('datestamp').checked = S.datestamp;
   setColor(S.color); Q.strokes = S.qstrokes; Q.size(); steps();
 }
