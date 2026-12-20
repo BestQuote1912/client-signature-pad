@@ -64,6 +64,9 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 .filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:2px dashed var(--gold);color:var(--gold);cursor:pointer;font-weight:600}
 .filebtn:focus-within{outline:3px solid var(--gold)}
 .phbtns{display:flex;gap:10px;flex-wrap:wrap}
+.sh{font-size:17px;margin:10px 0 0}.sh small{font-weight:400;color:var(--mute);font-size:14px}
+.doc{border:1px solid var(--rule);border-radius:12px;padding:4px 14px}.doc:has(.doct input:checked){border-color:var(--gold);background:var(--panel)}
+.doct{font-size:16px;min-height:44px;align-items:center}.docb{padding:4px 0 14px}
 .cambtn{background:var(--gold);border-color:transparent;color:#fff}
 #cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 #cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
@@ -141,18 +144,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   <label class="f">Email<input type="email" id="s_email"></label>
   <label class="f wide"><span class="req">Address</span><textarea id="s_addr" required rows="2" style="min-height:64px"></textarea></label>
   <label class="f"><span class="req">Postcode</span><input type="text" id="s_pc" required style="text-transform:uppercase"></label>
-  <label class="f"><span class="req">Photo ID type</span><select id="s_idtype" required>
-    <option value="">Choose…</option><option>UK passport</option><option>Non-UK passport</option><option>UK photocard driving licence</option><option>EU national ID card</option><option>Biometric residence permit</option><option>Other photo ID</option></select></label>
-  <label class="f"><span class="req">ID number</span><input type="text" id="s_idnum" required></label>
-  <div class="wide"><span style="font-weight:500;font-size:14px;display:block;margin-bottom:6px">Photo of the seller</span>
-    <div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
-    <div class="photos" id="sellerphotos"></div>
-  </div>
-  <label class="f">Proof of address<select id="s_poa"><option value="">Not taken</option><option>Utility bill (last 3 months)</option><option>Bank statement (last 3 months)</option><option>Council tax bill</option><option>Driving licence address</option><option>Other</option></select></label>
-  <div class="wide">
-    <div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
-    <div class="photos" id="idphotos"></div>
-  </div>
+  <h3 class="wide sh">Photo ID <small>(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><label class="f">Passport number<input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date<input type="date" id="pp_exp"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><label class="f">Licence number<input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date<input type="date" id="dl_exp"></label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the seller's address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><label class="f">ID number<input type="text" id="ot_num"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh">Proof of address <small>(dated in the last 3 months)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_ub"><b>Utility bill</b></label><div class="grid docb" id="g_ub" hidden><label class="f">Supplier<input type="text" id="ub_sup" placeholder="e.g. British Gas, Thames Water"></label><label class="f">Bill date<input type="date" id="ub_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="ub">Take photo of utility bill</button><label class="filebtn"><input type="file" id="ubfile" data-k="ub" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ubphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_bs"><b>Bank statement</b></label><div class="grid docb" id="g_bs" hidden><label class="f">Bank<input type="text" id="bs_bank"></label><label class="f">Statement date<input type="date" id="bs_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="bs">Take photo of bank statement</button><label class="filebtn"><input type="file" id="bsfile" data-k="bs" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="bsphotos"></div></div></div></div><h3 class="wide sh">Photo of the seller</h3><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" data-k="seller" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="sellerphotos"></div></div>
 </div></section>
 
 <section class="card"><h2><i>3</i>Item details</h2><div class="body grid">
@@ -222,6 +214,11 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
     <label class="f">Sort code<input type="text" id="p_sort" inputmode="numeric" placeholder="00-00-00" maxlength="8"></label>
     <label class="f">Account number<input type="text" id="p_acc" inputmode="numeric" maxlength="8"></label>
     <label class="f">Payment reference<input type="text" id="p_payref"></label>
+    <label class="f">Bank details checked against<select id="p_verify"><option value="">Not checked</option><option>Bank statement</option><option>Bank card</option><option>Banking app</option></select></label>
+    <div class="wide" id="g-paybs" hidden>
+      <label class="chk" id="usebs-l"><input type="checkbox" id="p_usebs">Use the bank statement taken as proof of address</label>
+      <div id="g-payphoto"><div><div class="phbtns"><button type="button" class="cambtn" data-k="pay">Take photo of bank statement</button><label class="filebtn"><input type="file" id="payfile" data-k="pay" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="payphotos"></div></div></div>
+    </div>
   </div>
   <p class="wide sub" style="margin:0" id="cashnote" hidden>For cash payments over £1,000, keep the seller's ID and proof of address on file.</p>
 </div></section>
@@ -395,7 +392,8 @@ $('undo-s').onclick = () => padS.undo(); $('clear-s').onclick = () => padS.clear
 $('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear();
 
 /* ================= photos ================= */
-const photos = {id: [], item: [], seller: []};
+const PK = ['id', 'item', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
+const photos = Object.fromEntries(PK.map(k => [k, []]));
 function shrink(file, max = 1400){
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
@@ -417,7 +415,7 @@ document.addEventListener('click', e => {
   const b = e.target.closest('.ph button'); if (!b) return;
   photos[b.dataset.k].splice(+b.dataset.i, 1); renderPhotos(b.dataset.k);
 });
-for (const [inp, kind] of [['idfile', 'id'], ['itemfile', 'item'], ['sellerfile', 'seller']]){
+for (const [inp, kind] of PK.map(k => [k + 'file', k])){
   $(inp).onchange = async e => {
     for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
     e.target.value = ''; renderPhotos(kind);
@@ -457,10 +455,10 @@ $('camfile').onchange = async e => {
 };
 
 /* ================= form fields ================= */
-const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','s_idtype','s_idnum','s_poa',
+const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','d_dl','dl_num','dl_exp','dl_addr','d_id','ot_type','ot_num','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
   'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk',
   'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','v_hpi','i_desc','i_acc',
-  'bb_days','bb_end','bb_price','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','extra'];
+  'bb_days','bb_end','bb_price','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
 const VEH = ['Car', 'Van', 'Motorbike', 'Motorhome or caravan', 'Trailer'];
 const TECH = ['Mobile phone', 'Laptop or computer', 'Tablet', 'Games console'];
 const type = () => (document.querySelector('input[name=type]:checked') || {}).value || '';
@@ -488,6 +486,7 @@ function declarations(d){
     'I have read and understood the terms of sale, I have had the chance to ask questions, and I am selling of my own free will.',
   ];
   if (d.type === 'buyback') L.push('I understand this is a sale and not a loan. I owe Cash King nothing. I can buy the item back only by paying the buy-back price in full by the end date, and if I don\'t, the item stays Cash King\'s.');
+  if (d.p_method === 'Bank transfer') L.push(`I ask Cash King to pay the purchase price by bank transfer to the account I have given${d.p_accname ? ` (${d.p_accname}, sort code ${d.p_sort || '…'}, account ${d.p_acc || '…'})` : ''}. The account is in my name, the details are correct, and payment to it settles the purchase price in full.`);
   if (VEH.includes(d.i_cat)) L.push('I am the registered keeper of the vehicle and I will hand over the V5C logbook and all keys.');
   return L;
 }
@@ -558,6 +557,10 @@ function refresh(){
   $('bb_days').required = $('bb_price').required = t === 'buyback';
   const m = $('p_method').value;
   $('g-bank').hidden = m !== 'Bank transfer';
+  for (const k of ['pp', 'dl', 'id', 'ub', 'bs']) $('g_' + k).hidden = !$('d_' + k).checked;
+  $('g-paybs').hidden = $('p_verify').value !== 'Bank statement';
+  $('usebs-l').hidden = !$('d_bs').checked;
+  $('g-payphoto').hidden = $('d_bs').checked && $('p_usebs').checked;
   $('cashnote').hidden = !(m === 'Cash' && +$('p_price').value > 1000);
   const p = +$('p_price').value, b = +$('bb_price').value;
   $('bbdiff').textContent = p && b ? `Difference from purchase price: ${gbp(b - p)}` : '';
@@ -596,6 +599,15 @@ function problems(d){
   if (P.length) out.push(`Fill in the ${P.length === 1 ? 'highlighted field' : P.length + ' highlighted fields'}.`);
   if (!d.type) out.push('Choose outright purchase or purchase with buy-back option.');
   const a = age(d.s_dob, d.date); if (a !== null && a < 18) out.push('The seller must be 18 or over.');
+  const ids = [['pp', 'pp_num', 'passport'], ['dl', 'dl_num', 'driving licence'], ['id', 'ot_num', 'photo ID']].filter(([k]) => d['d_' + k]);
+  if (!ids.length) out.push('Record at least one photo ID: passport, driving licence or other photo ID.');
+  for (const [k, n, name] of ids){
+    if (!d[n]) out.push(`Enter the ${name} number.`);
+    if (!photos[k].length) out.push(`Take a photo of the ${name}.`);
+    const ex = d[k === 'id' ? '' : k + '_exp']; if (ex && ex < d.date) out.push(`The ${name} has expired.`);
+  }
+  for (const [k, name] of [['ub', 'utility bill'], ['bs', 'bank statement']]) if (d['d_' + k] && !photos[k].length) out.push(`Take a photo of the ${name}.`);
+  if (d.p_verify === 'Bank statement' && !(d.d_bs && d.p_usebs) && !photos.pay.length) out.push('Take a photo of the bank statement used for the payment details.');
   if (d.type === 'buyback'){
     if (!d.bb_end || d.bb_end <= d.date) out.push('Set a buy-back end date after the agreement date.');
     if (!(+d.bb_price > 0)) out.push('Enter the fixed buy-back price.');
@@ -714,7 +726,12 @@ async function buildPdf(d){
 
   heading('Seller');
   table([['Full name', d.s_name], ['Date of birth', ukDate(d.s_dob)], ['Address', `${d.s_addr}\n${d.s_pc.toUpperCase()}`], ['Mobile', d.s_phone], ['Email', d.s_email],
-    ['Photo ID', `${d.s_idtype}, number ${d.s_idnum}`], ['Proof of address', d.s_poa]]);
+    ['Photo ID', d.s_idtype ? `${d.s_idtype}, number ${d.s_idnum}` : ''], ['Proof of address', d.s_poa],
+    ['Passport', d.d_pp ? `${d.pp_country ? d.pp_country + ', ' : ''}number ${d.pp_num.toUpperCase()}${d.pp_exp ? ', expires ' + ukDate(d.pp_exp) : ''}` : ''],
+    ['Driving licence', d.d_dl ? `Number ${d.dl_num.toUpperCase()}${d.dl_exp ? ', expires ' + ukDate(d.dl_exp) : ''}${d.dl_addr ? ', address matches' : ''}` : ''],
+    ['Other photo ID', d.d_id ? `${d.ot_type || 'Photo ID'}, number ${d.ot_num}` : ''],
+    ['Utility bill', d.d_ub ? `${d.ub_sup || 'Utility bill'}${d.ub_date ? ', dated ' + ukDate(d.ub_date) : ''}` : ''],
+    ['Bank statement', d.d_bs ? `${d.bs_bank || 'Bank statement'}${d.bs_date ? ', dated ' + ukDate(d.bs_date) : ''}` : '']]);
 
   heading('Item');
   const isVeh = VEH.includes(d.i_cat), isTech = TECH.includes(d.i_cat), isGold = d.i_cat === 'Gold and jewellery' || d.i_cat === 'Watch';
@@ -728,7 +745,7 @@ async function buildPdf(d){
 
   heading('Price and payment');
   const pay = [['Agreed purchase price', gbp(d.p_price)], ['Payment method', d.p_method], ['Payment date', ukDate(d.p_date)]];
-  if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref]);
+  if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref], ['Bank details checked against', d.p_verify ? d.p_verify + (d.p_verify === 'Bank statement' && d.d_bs && d.p_usebs ? ' (the proof of address statement)' : '') : 'Not checked']);
   if (d.type === 'buyback') pay.push(['Type of sale', 'Purchase with option to buy back (not a loan)'], ['Buy-back period', `${d.bb_days} days`], ['Fixed buy-back price', gbp(d.bb_price)], ['Option ends', ukDate(d.bb_end)]);
   else pay.push(['Type of sale', 'Outright purchase, no buy-back']);
   table(pay);
@@ -774,7 +791,12 @@ async function buildPdf(d){
 
   await images(d.photos_item || [], 'Photographs of the item');
   await images(d.photos_seller || [], 'Photograph of the seller');
-  await images(d.photos_id || [], 'Seller identification');
+  await images(d.photos_pp || [], 'Passport');
+  await images(d.photos_dl || [], 'Driving licence');
+  await images(d.photos_id || [], d.d_id || !d.s_idtype ? 'Other photo ID' : 'Seller identification');
+  await images(d.photos_ub || [], 'Proof of address: utility bill');
+  await images(d.photos_bs || [], 'Proof of address: bank statement');
+  if (d.p_method === 'Bank transfer') await images(d.photos_pay || [], 'Bank statement for payment details');
 
   pages.forEach((p, i) => {
     const t = clean(`Cash King  ·  Agreement ${d.ref}  ·  Page ${i+1} of ${pages.length}`);
@@ -790,7 +812,7 @@ const pdfName = d => `${d.ref} ${d.s_name || 'seller'} ${[d.i_make, d.i_model].f
 /* ================= save / complete ================= */
 function record(status){
   const d = collect();
-  d.photos_id = photos.id.slice(); d.photos_item = photos.item.slice(); d.photos_seller = photos.seller.slice();
+  for (const k of PK) d['photos_' + k] = photos[k].slice();
   d.strokes_s = padS.strokes; d.strokes_c = padC.strokes;
   d.status = status; d.updated = new Date().toISOString();
   return d;
@@ -830,7 +852,7 @@ function reset(){
   document.querySelectorAll('.touched').forEach(e => e.classList.remove('touched'));
   $('ref').value = newRef(); $('date').value = isoToday(); $('p_date').value = isoToday();
   $('staff').value = localStorage.getItem('ck-staff') || ''; $('location').value = localStorage.getItem('ck-location') || '';
-  photos.id = []; photos.item = []; photos.seller = []; renderPhotos('id'); renderPhotos('item'); renderPhotos('seller');
+  for (const k of PK){ photos[k] = []; renderPhotos(k); }
   padS.clear(); padC.clear(); setMsg($('msg'), ''); refresh();
 }
 $('staff').addEventListener('change', () => localStorage.setItem('ck-staff', $('staff').value.trim()));
@@ -843,7 +865,7 @@ $('b-new').onclick = () => {
 async function openRec(ref){
   const d = await getRec(ref); if (!d) return;
   reset(); fill(d);
-  photos.id = d.photos_id || []; photos.item = d.photos_item || []; photos.seller = d.photos_seller || []; renderPhotos('id'); renderPhotos('item'); renderPhotos('seller');
+  for (const k of PK){ photos[k] = d['photos_' + k] || []; renderPhotos(k); }
   padS.set(d.strokes_s); padC.set(d.strokes_c);
   if (d.status !== 'draft') lock(true);
   show('form'); window.scrollTo(0, 0);
@@ -911,7 +933,7 @@ const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' 
 $('b-csv').onclick = async () => {
   const list = (await allRecs()).filter(d => d.status !== 'draft');
   if (!list.length){ setMsg($('rmsg'), 'No completed agreements to export.', true); return; }
-  const cols = [['Reference', 'ref'], ['Date', 'date'], ['Staff', 'staff'], ['Location', 'location'], ['Seller', 's_name'], ['DOB', 's_dob'], ['Phone', 's_phone'], ['Email', 's_email'], ['Address', 's_addr'], ['Postcode', 's_pc'], ['ID type', 's_idtype'], ['ID number', 's_idnum'],
+  const cols = [['Reference', 'ref'], ['Date', 'date'], ['Staff', 'staff'], ['Location', 'location'], ['Seller', 's_name'], ['DOB', 's_dob'], ['Phone', 's_phone'], ['Email', 's_email'], ['Address', 's_addr'], ['Postcode', 's_pc'], ['Passport number', 'pp_num'], ['Driving licence number', 'dl_num'], ['Other ID', 'ot_num'], ['Utility bill', 'ub_sup'], ['Bank statement', 'bs_bank'],
     ['Category', 'i_cat'], ['Make', 'i_make'], ['Model', 'i_model'], ['Serial/IMEI', 'i_serial'], ['Registration', 'v_reg'], ['VIN', 'v_vin'], ['Condition', 'i_cond'], ['Description', 'i_desc'],
     ['Purchase price', 'p_price'], ['Payment method', 'p_method'], ['Type', 'type'], ['Buy-back price', 'bb_price'], ['Buy-back ends', 'bb_end'], ['Bought back on', 'bb_done']];
   const lines = [cols.map(c => c[0]).join(',')].concat(list.map(d => cols.map(c => csvCell(c[1] === 'type' ? (d.type === 'buyback' ? 'Purchase with buy-back option' : 'Outright purchase') : d[c[1]])).join(',')));
