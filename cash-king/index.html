@@ -122,7 +122,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14c</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14d</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -283,7 +283,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14c (20 Dec 2026, 14:15)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14d (20 Dec 2026, 14:20)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <video id="camv" playsinline muted autoplay></video>
@@ -574,34 +574,43 @@ function mrzName(text){ // name from a passport's first <<< line read without th
   const parts = l.replace(/\s+/g, '').slice(5).replace(/(KK+|CC+|<+|\(+)/g, m => m.length >= 2 ? '|' : m === '<' ? ' ' : m).split('|').map(x => x.replace(/[^A-Z ]/g, '').trim()).filter(Boolean);
   return parts[0] ? [parts[1] || '', parts[0]].filter(Boolean).join(' ') : '';
 }
-// '<' in the passport lines is often read as C, K or L ("STEVECKEVINCLLLL"). Cut off the filler at the end, then
-// try each C, K or L as a gap and keep the version whose words are printed elsewhere on the page.
-function fixName(r, texts){
+// The name line of a passport (P<GBRSURNAME<<GIVEN<NAMES<<<<). Phones often read '<' as C, K or L
+// ("TAPPINK<STEVE<KEVINCLLLL"), so cut off the filler, then try each C, K or L as a '<' and keep the version whose
+// words are printed elsewhere on the page. Returns "Given names Surname".
+function mrzLine1Name(l1, texts){
+  let g = l1.toUpperCase().replace(/[«‹]/g, '<').replace(/\|/g, 'L').replace(/\s+/g, '').replace(/[^A-Z0-9<]/g, '').replace(/0/g, 'O');
+  const m = g.match(/^P.?[A-Z]{3}/); if (!m) return '';
+  g = g.slice(m[0].length).replace(/[^A-Z<]/g, '');
+  let f = g.indexOf('<<<'); // the filler: three or more '<', or a run of C/K/L/< that the rest of the line is mostly made of
+  if (f < 0){ const re = /[<CKL]{4,}/g; let mm; while ((mm = re.exec(g))){ const rest = g.slice(mm.index); if ((rest.match(/[<CKL]/g) || []).length >= rest.length * .7){ f = mm.index; break; } } }
+  if (f > 0) g = g.slice(0, f);
+  g = g.replace(/^<+|<+$/g, '');
+  if (g.length < 2) return '';
   const viz = new Set(), joined = new Set();
-  for (const t of texts) for (const line of t.toUpperCase().split('\n')){
+  for (const t of texts || []) for (const line of t.toUpperCase().split('\n')){
     const ws = line.split(/[^A-Z]+/).filter(w => w.length >= 2);
     ws.forEach(w => viz.add(w));
     for (let i = 0; i < ws.length; i++) for (let j = i + 2; j <= Math.min(ws.length, i + 4); j++) joined.add(ws.slice(i, j).join(''));
   }
-  const best = raw => {
-    let g = raw.replace(/[^A-Z<]/g, '');
-    const f = g.search(/[<CKL]{4,}/); if (f > 0) g = g.slice(0, f);
-    const plain = g.replace(/<+/g, ' ').trim();
-    const amb = []; for (let i = 1; i < g.length - 1; i++) if ('CKL'.includes(g[i])) amb.push(i);
-    if (/[CKL]$/.test(g)) amb.push(g.length - 1);
-    if (!amb.length || amb.length > 10) return plain;
-    let top = plain, topScore = -1;
-    for (let m = 0; m < (1 << amb.length); m++){
-      const ch = g.split(''); amb.forEach((p, b) => { if (m >> b & 1) ch[p] = '<'; });
-      const words = ch.join('').split(/<+/).filter(Boolean);
-      if (words.some(w => w.length < 2)) continue;
-      let sc = words.reduce((n, w) => n + (viz.has(w) ? w.length : 0), 0);
-      if (joined.has(words.join('')) || viz.has(words.join(''))) sc = Math.max(sc, words.join('').length);
-      if (sc > topScore || (sc === topScore && sc > 0 && m === 0)){ topScore = sc; top = words.join(' '); }
-    }
-    return topScore > 0 ? top : plain;
+  const amb = []; for (let i = 1; i < g.length; i++) if ('CKL'.includes(g[i])) amb.push(i);
+  const shape = str => { // -> {sur: [...], giv: [...]} using '<<' as the surname break, else the first word
+    const parts = str.split(/<<+/).filter(Boolean).map(p => p.split('<').filter(Boolean));
+    if (parts.length >= 2) return {sur: parts[0], giv: parts.slice(1).flat()};
+    const ws = parts[0] || []; return {sur: ws.slice(0, 1), giv: ws.slice(1)};
   };
-  return [best(r.giv || ''), best(r.sur)].filter(Boolean).join(' ');
+  let best = shape(g), top = -1, topBits = 99;
+  if (amb.length <= 12) for (let mk = 0; mk < (1 << amb.length); mk++){
+    const ch = g.split(''); let bits = 0;
+    amb.forEach((p, b) => { if (mk >> b & 1){ ch[p] = '<'; bits++; } });
+    const str = ch.join('').replace(/<+$/, ''), words = str.split('<').filter(Boolean);
+    if (!words.length || words.some(w => w.length < 2)) continue;
+    let sc = words.reduce((n, w) => n + (viz.has(w) ? w.length : 0), 0);
+    const sh = shape(str), gj = sh.giv.join('');
+    if (sh.giv.length > 1 && (joined.has(gj) || viz.has(gj))) sc = Math.max(sc, sh.sur.reduce((n, w) => n + (viz.has(w) ? w.length : 0), 0) + gj.length);
+    sc = sc * 2 + (/<</.test(str) ? 1 : 0); // a clear surname break is a small plus
+    if (sc > top || (sc === top && bits < topBits)){ top = sc; topBits = bits; best = sh; }
+  }
+  return [...best.giv, ...best.sur].join(' ');
 }
 function parseMRZ(text){
   const up = text.toUpperCase().replace(/«/g, '<').replace(/[\u2039\u2329]/g, '<');
@@ -613,7 +622,8 @@ function parseMRZ(text){
     if (l1){
       const parts = l1.replace(/[^A-Z0-9<]/g, '').slice(5).replace(/0/g, 'O').replace(/[^A-Z<]/g, '').split(/<<+/).filter(Boolean);
       const sur = (parts[0] || '').replace(/</g, ' ').trim(), giv = (parts[1] || '').replace(/</g, ' ').replace(/(\s[KC]+)+$/, '').trim();
-      if (sur){ td3.name = [giv, sur].filter(Boolean).join(' '); td3.sur = parts[0] || ''; td3.giv = parts[1] || ''; }
+      if (sur) td3.name = [giv, sur].filter(Boolean).join(' ');
+      td3.l1 = l1;
     }
     return td3;
   }
@@ -694,7 +704,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v14c · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v14d · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -734,11 +744,14 @@ async function readId(k){
         const {data} = await w.recognize(await prep(src, {rot: r.rot, bottom: .32, target: 2400}));
         texts.push(data.text);
         const got = parseMRZ(data.text);
-        if (got && got.name){ r.name = got.name; r.sur = got.sur; r.giv = got.giv; }
+        if (got && got.name){ r.name = got.name; r.l1 = got.l1; }
         else r.name = mrzName(data.text);
       }
       await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
-      if (r && r.sur) r.name = fixName(r, texts);
+      if (r && r.type !== 'licence'){ // tidy the name using the printed name on the page
+        const l1s = [r.l1, ...texts.flatMap(t => t.split('\n'))].filter(l => l && /^\s*P.?\s?[A-Z0O]{3}/i.test(l) && l.replace(/\s/g, '').length > 20 && /[<«|]|[CKL]{3,}/.test(l.toUpperCase()));
+        for (const l of l1s){ const n = mrzLine1Name(l, texts); if (n && n.includes(' ')){ r.name = n; break; } }
+      }
     }
     if (r) r.uncertain = !(r.expOk && r.numOk);
     if (!r){
