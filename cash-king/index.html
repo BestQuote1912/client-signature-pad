@@ -126,7 +126,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v18</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v19</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -165,35 +165,23 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <section class="card"><h2><i>3</i>Item details</h2><div class="body grid">
   <label class="f"><span class="req">Category</span><select id="i_cat" required>
     <option value="">Choose…</option><option>Gold and jewellery</option><option>Watch</option><option>Mobile phone</option><option>Laptop or computer</option><option>Tablet</option><option>Games console</option><option>Car</option><option>Van</option><option>Motorbike</option><option>Motorhome or caravan</option><option>Trailer</option><option>Tools</option><option>Other</option></select></label>
-  <label class="f"><span class="req">Make / brand</span><input type="text" id="i_make" required></label>
+  <label class="f"><span class="req" id="makelab">Make / brand</span><input type="text" id="i_make" required></label>
   <label class="f">Model<input type="text" id="i_model"></label>
-  <label class="f"><span id="serlab">Serial number</span><input type="text" id="i_serial"></label><div class="wide codeph"><div class="phbtns"><button type="button" class="cambtn" data-k="ser">Take photo of <span id="serlab2">serial number</span></button><label class="filebtn"><input type="file" id="serfile" data-k="ser" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><p class="ocr wide" id="ocr_ser" hidden></p><div class="photos" id="serphotos"></div></div>
+  <label class="f" id="ser-l"><span id="serlab">Serial number</span><input type="text" id="i_serial"></label><div class="wide codeph" id="ser-ph"><div class="phbtns"><button type="button" class="cambtn" data-k="ser">Take photo of <span id="serlab2">serial number</span></button><label class="filebtn"><input type="file" id="serfile" data-k="ser" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><p class="ocr wide" id="ocr_ser" hidden></p><div class="photos" id="serphotos"></div></div>
   <label class="f"><span class="req">Condition</span><select id="i_cond" required><option value="">Choose…</option><option>New / sealed</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option><option>Faulty / for parts</option></select></label>
-  <label class="f">Quantity<input type="number" id="i_qty" min="1" value="1" inputmode="numeric"></label>
+  <label class="f" data-c="gold watch phone laptop tablet console tools other">Quantity<input type="number" id="i_qty" min="1" value="1" inputmode="numeric"></label>
 
-  <div class="wide grid" id="g-gold" hidden>
-    <label class="f">Metal / purity<select id="i_carat"><option value="">Choose…</option><option>9ct gold</option><option>14ct gold</option><option>18ct gold</option><option>22ct gold</option><option>24ct gold</option><option>Platinum</option><option>Silver (925)</option><option>Mixed / unknown</option></select></label>
-    <label class="f">Weight (grams)<input type="number" id="i_weight" min="0" step="0.01" inputmode="decimal"></label>
-    <label class="f">Hallmark<input type="text" id="i_hallmark" placeholder="e.g. 375, anchor, date letter"></label>
-    <label class="f">Stones<input type="text" id="i_stones" placeholder="e.g. 0.5ct diamond solitaire"></label>
-  </div>
-  <div class="wide grid" id="g-tech" hidden>
-    <label class="f">Storage / spec<input type="text" id="i_spec" placeholder="e.g. 256GB, i7, 16GB RAM"></label>
-    <label class="f">Colour<input type="text" id="i_colour"></label>
-    <label class="f">Network lock<select id="i_net"><option value="">n/a</option><option>Unlocked</option><option>Locked to network</option></select></label>
-    <label class="chk wide"><input type="checkbox" id="i_unlocked">Accounts removed (Apple ID / Google / Microsoft), passcode removed and the device has been reset</label>
-    <label class="chk wide"><input type="checkbox" id="i_imeichk">IMEI / serial checked against lost and stolen registers (e.g. CheckMEND)</label>
-  </div>
+  <div class="wide grid" id="g-extra"></div>
   <div class="wide grid" id="g-veh" hidden>
-    <label class="f">Registration<input type="text" id="v_reg" style="text-transform:uppercase"></label>
+    <label class="f" data-c="car van bike motorhome trailer">Registration<input type="text" id="v_reg" style="text-transform:uppercase"></label>
     <label class="f">VIN / chassis number<input type="text" id="v_vin" style="text-transform:uppercase"></label><div class="wide codeph"><div class="phbtns"><button type="button" class="cambtn" data-k="vin">Take photo of VIN</button><label class="filebtn"><input type="file" id="vinfile" data-k="vin" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><p class="ocr wide" id="ocr_vin" hidden></p><div class="photos" id="vinphotos"></div></div>
-    <label class="f">Mileage<input type="number" id="v_miles" min="0" inputmode="numeric"></label>
+    <label class="f" data-c="car van bike motorhome">Mileage<input type="number" id="v_miles" min="0" inputmode="numeric"></label>
     <label class="f">Year<input type="number" id="v_year" min="1900" max="2100" inputmode="numeric"></label>
     <label class="f">Colour<input type="text" id="v_colour"></label>
-    <label class="f">Number of keys<input type="number" id="v_keys" min="0" inputmode="numeric"></label>
-    <label class="f">MOT expiry<input type="date" id="v_mot"></label>
-    <label class="f">Service history<select id="v_sh"><option value="">Not stated</option><option>Full</option><option>Part</option><option>None</option></select></label>
-    <label class="chk wide"><input type="checkbox" id="v_v5c">V5C logbook seen, seller is the registered keeper, and the V5C will be handed to Cash King</label>
+    <label class="f" data-c="car van bike motorhome">Number of keys<input type="number" id="v_keys" min="0" inputmode="numeric"></label>
+    <label class="f" data-c="car van bike motorhome">MOT expiry<input type="date" id="v_mot"></label>
+    <label class="f" data-c="car van bike motorhome">Service history<select id="v_sh"><option value="">Not stated</option><option>Full</option><option>Part</option><option>None</option></select></label>
+    <div class="wide grid" id="g-extra2"></div><label class="chk wide" data-c="car van bike motorhome"><input type="checkbox" id="v_v5c">V5C logbook seen, seller is the registered keeper, and the V5C will be handed to Cash King</label>
     <label class="chk wide"><input type="checkbox" id="v_hpi">History check done (outstanding finance, stolen, write-off)</label>
   </div>
 
@@ -297,7 +285,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 18 (20 Dec 2026, 17:05)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 19 (20 Dec 2026, 17:20)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -835,7 +823,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v18 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v19 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -1045,9 +1033,62 @@ function photoAdded(k){
 
 /* ================= form fields ================= */
 const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','chk_pp','d_dl','dl_num','dl_exp','dl_addr','chk_dl','d_id','ot_type','ot_num','id_exp','chk_id','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
-  'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk',
+  'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk','i_jtype','i_size','w_case','w_move','w_size','w_papers','w_year','w_serv','t_cpu','t_ram','t_screen','t_batt','c_ctrl','t_charger','tl_power','tl_batt','v_fuel','v_trans','v_engine','v_owners','v_cris',
   'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','v_hpi','i_desc','i_acc',
   'bb_days','bb_end','bb_price','bb_ins','bb_renew','bb_fee','bb_late','bb_post','bb_postage','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
+
+/* ================= item fields for each category ================= */
+const CATKEY = {'Gold and jewellery': 'gold', 'Watch': 'watch', 'Mobile phone': 'phone', 'Laptop or computer': 'laptop', 'Tablet': 'tablet', 'Games console': 'console', 'Car': 'car', 'Van': 'van', 'Motorbike': 'bike', 'Motorhome or caravan': 'motorhome', 'Trailer': 'trailer', 'Tools': 'tools', 'Other': 'other'};
+const sel = (...o) => ['', ...o];
+// [id, label, categories, options (select) | 'num' | 'chk' | placeholder]
+const XF = [
+  ['i_jtype', 'Type of item', 'gold', sel('Ring', 'Chain', 'Necklace', 'Pendant', 'Bracelet', 'Bangle', 'Earrings', 'Brooch', 'Cufflinks', 'Coin', 'Bullion bar', 'Scrap / broken', 'Other')],
+  ['i_carat', 'Metal / purity', 'gold', sel('9ct gold', '14ct gold', '18ct gold', '22ct gold', '24ct gold', 'Platinum', 'Palladium', 'Silver (925)', 'Mixed / unknown')],
+  ['i_weight', 'Weight (grams)', 'gold', 'num'],
+  ['i_hallmark', 'Hallmark', 'gold', 'e.g. 375, anchor, date letter'],
+  ['i_stones', 'Stones', 'gold', 'e.g. 0.5ct diamond solitaire'],
+  ['i_size', 'Size / length', 'gold', 'e.g. ring size P, 20 inch chain'],
+  ['w_case', 'Case material', 'watch', sel('Stainless steel', 'Gold', 'Two-tone (steel and gold)', 'Platinum', 'Titanium', 'Ceramic', 'Other')],
+  ['w_move', 'Movement', 'watch', sel('Automatic', 'Manual wind', 'Quartz', 'Smart watch')],
+  ['w_size', 'Case size (mm)', 'watch', 'num'],
+  ['w_papers', 'Box and papers', 'watch', sel('Box and papers', 'Box only', 'Papers only', 'Neither')],
+  ['w_year', 'Year of purchase / papers date', 'watch', 'e.g. 2019'],
+  ['w_serv', 'Last service', 'watch', 'e.g. 2023, Rolex service centre'],
+  ['i_spec', 'Storage', 'phone tablet console laptop', 'e.g. 256GB'],
+  ['t_cpu', 'Processor', 'laptop', 'e.g. Intel i7, Apple M2'],
+  ['t_ram', 'Memory (RAM)', 'laptop', 'e.g. 16GB'],
+  ['t_screen', 'Screen size', 'laptop tablet', 'e.g. 13 inch'],
+  ['i_colour', 'Colour', 'phone tablet laptop console watch', ''],
+  ['i_net', 'Network lock', 'phone tablet', sel('Unlocked', 'Locked to network', 'Wi-Fi only (no SIM)')],
+  ['t_batt', 'Battery health (%)', 'phone tablet laptop', 'num'],
+  ['c_ctrl', 'Controllers included', 'console', 'num'],
+  ['t_charger', 'Charger / power lead included', 'phone tablet laptop console tools', 'chk'],
+  ['tl_power', 'Power type', 'tools', sel('Cordless (battery)', 'Corded (mains)', 'Petrol', 'Air', 'Hand tool')],
+  ['tl_batt', 'Batteries included', 'tools', 'num'],
+  ['v_fuel', 'Fuel', 'car van bike motorhome', sel('Petrol', 'Diesel', 'Hybrid', 'Plug-in hybrid', 'Electric', 'Other'), 'veh'],
+  ['v_trans', 'Gearbox', 'car van motorhome', sel('Manual', 'Automatic'), 'veh'],
+  ['v_engine', 'Engine size (cc)', 'car van bike motorhome', 'num', 'veh'],
+  ['v_owners', 'Previous owners', 'car van bike motorhome', 'num', 'veh'],
+  ['v_cris', 'CRiS number (caravans)', 'motorhome', '', 'veh'],
+  ['i_unlocked', '<span class="acctxt">Accounts removed</span>, passcode removed and the device has been reset', 'phone tablet laptop console', 'chk'],
+  ['i_imeichk', '<span class="chktxt">Serial</span> checked against lost and stolen registers (e.g. CheckMEND)', 'phone tablet laptop console watch tools', 'chk'],
+];
+const xfHtml = ([id, label, c, t]) => Array.isArray(t)
+  ? `<label class="f" data-c="${c}">${label}<select id="${id}">${t.map(o => `<option value="${o}">${o || 'Choose…'}</option>`).join('')}</select></label>`
+  : t === 'chk' ? `<label class="chk wide" data-c="${c}"><input type="checkbox" id="${id}">${label}</label>`
+  : `<label class="f" data-c="${c}">${label}<input type="${t === 'num' ? 'number' : 'text'}" id="${id}"${t === 'num' ? ' min="0" step="any" inputmode="decimal"' : t ? ` placeholder="${t}"` : ''}></label>`;
+$('g-extra').innerHTML = XF.filter(x => !x[4]).map(xfHtml).join('');
+$('g-extra2').innerHTML = XF.filter(x => x[4]).map(xfHtml).join('');
+function catFields(cat){ // show only the fields that fit the category
+  const k = CATKEY[cat] || '';
+  document.querySelectorAll('#f [data-c]').forEach(el => { el.hidden = !k || !el.dataset.c.split(' ').includes(k); });
+  const ser = !['gold', 'car', 'van', 'bike', 'motorhome', 'trailer', ''].includes(k);
+  $('ser-l').hidden = $('ser-ph').hidden = !ser;
+  $('makelab').classList.toggle('req', k !== 'gold'); $('i_make').required = k !== 'gold';
+  $('makelab').textContent = k === 'gold' ? 'Make / maker (if known)' : 'Make / brand';
+  document.querySelectorAll('.acctxt').forEach(e => e.textContent = k === 'console' ? 'Console accounts (PlayStation / Xbox / Nintendo) removed' : k === 'laptop' ? 'Accounts removed (Microsoft / Apple ID / Google)' : 'Accounts removed (Apple ID / Google / Samsung)');
+  document.querySelectorAll('.chktxt').forEach(e => e.textContent = k === 'phone' ? 'IMEI' : 'Serial number');
+}
 const VEH = ['Car', 'Van', 'Motorbike', 'Motorhome or caravan', 'Trailer'];
 const TECH = ['Mobile phone', 'Laptop or computer', 'Tablet', 'Games console'];
 const type = () => (document.querySelector('input[name=type]:checked') || {}).value || '';
@@ -1154,8 +1195,7 @@ function renderTerms(){
 /* ================= live UI ================= */
 function refresh(){
   const cat = $('i_cat').value, t = type();
-  $('g-gold').hidden = !(cat === 'Gold and jewellery' || cat === 'Watch');
-  $('g-tech').hidden = !TECH.includes(cat);
+  catFields(cat);
   $('g-veh').hidden = !VEH.includes(cat);
   $('serlab').textContent = cat === 'Mobile phone' ? 'IMEI number' : cat === 'Watch' ? 'Serial / reference number' : 'Serial number';
   $('serlab2').textContent = cat === 'Mobile phone' ? 'IMEI number' : 'serial number';
@@ -1348,9 +1388,10 @@ async function buildPdf(d){
   heading('Item');
   const isVeh = VEH.includes(d.i_cat), isTech = TECH.includes(d.i_cat), isGold = d.i_cat === 'Gold and jewellery' || d.i_cat === 'Watch';
   const yn = v => v ? 'Yes' : 'No';
-  const itemRows = [['Category', d.i_cat], ['Make / brand', d.i_make], ['Model', d.i_model], [d.i_cat === 'Mobile phone' ? 'IMEI' : 'Serial number', d.i_serial], ['Condition', d.i_cond], ['Quantity', d.i_qty]];
-  if (isGold) itemRows.push(['Metal / purity', d.i_carat], ['Weight', d.i_weight ? d.i_weight + ' g' : ''], ['Hallmark', d.i_hallmark], ['Stones', d.i_stones]);
-  if (isTech) itemRows.push(['Storage / spec', d.i_spec], ['Colour', d.i_colour], ['Network', d.i_net], ['Accounts removed, reset', yn(d.i_unlocked)], ['Stolen register check', yn(d.i_imeichk)]);
+  const itemRows = [['Category', d.i_cat], ['Make / brand', d.i_make], ['Model', d.i_model], ...(['gold', 'car', 'van', 'bike', 'motorhome', 'trailer'].includes(CATKEY[d.i_cat]) ? [] : [[d.i_cat === 'Mobile phone' ? 'IMEI' : 'Serial number', d.i_serial]]), ['Condition', d.i_cond], ...(VEH.includes(d.i_cat) ? [] : [['Quantity', d.i_qty]])];
+  { const k = CATKEY[d.i_cat] || '';
+    for (const [id, label, c, t] of XF) if (c.split(' ').includes(k) && d[id] !== undefined && d[id] !== '' && !(t === 'chk' && id !== 'i_unlocked' && id !== 'i_imeichk' && !d[id]))
+      itemRows.push([label.replace(/<[^>]+>/g, '').replace(/,.*$/, '').replace(/^.* checked against.*$/, 'Stolen register check').replace(/^Accounts removed.*$/, 'Accounts removed, reset'), t === 'chk' ? yn(d[id]) : id === 'i_weight' ? d[id] + ' g' : d[id]]); }
   if (isVeh) itemRows.push(['Registration', d.v_reg.toUpperCase()], ['VIN', d.v_vin.toUpperCase()], ['Mileage', d.v_miles ? (+d.v_miles).toLocaleString('en-GB') : ''], ['Year', d.v_year], ['Colour', d.v_colour], ['Keys', d.v_keys], ['MOT expiry', ukDate(d.v_mot)], ['Service history', d.v_sh], ['V5C seen, is keeper', yn(d.v_v5c)], ['History check done', yn(d.v_hpi)]);
   itemRows.push(['Description', d.i_desc], ['Accessories included', d.i_acc]);
   table(itemRows);
