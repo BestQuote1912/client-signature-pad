@@ -68,7 +68,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 .filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:2px dashed var(--gold);color:var(--gold);cursor:pointer;font-weight:600}
 .filebtn:focus-within{outline:3px solid var(--gold)}
 .phbtns{display:flex;gap:10px;flex-wrap:wrap}
-.ocr{margin:0;font-size:14px;color:var(--mute);border-radius:10px}.ocr.ok{color:var(--ok);font-weight:600}.ocr.bad{color:#fff;background:var(--err);padding:8px 12px;font-weight:600}.ocr.warn{color:var(--err);font-weight:600}
+.dbg{font-size:12px;color:var(--mute)}.dbg pre{white-space:pre-wrap;font-size:11px;margin:4px 0}.dbg img{max-width:100%;border:1px solid var(--rule);margin-top:4px}.ocr{margin:0;font-size:14px;color:var(--mute);border-radius:10px}.ocr.ok{color:var(--ok);font-weight:600}.ocr.bad{color:#fff;background:var(--err);padding:8px 12px;font-weight:600}.ocr.warn{color:var(--err);font-weight:600}
 .fillid{background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:12px 14px}.fillid b{font-size:16px}
 .sh{font-size:17px;margin:10px 0 0}.sh small{font-weight:400;color:var(--mute);font-size:14px}
 .doc{border:1px solid var(--rule);border-radius:12px;padding:4px 14px}.doc:has(.doct input:checked){border-color:var(--gold);background:var(--panel)}
@@ -122,7 +122,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14b</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -147,7 +147,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <section class="card"><h2><i>2</i>Seller details</h2><div class="body grid">
   <label class="chk wide fillid"><input type="checkbox" id="fill_id" checked><span><b>Fill in seller details from ID</b><br><small>Tap Scan ID and photograph the passport or driving licence. The app works out which it is, ticks the right box and fills in the name, date of birth and (from a licence) address.</small></span></label>
   <div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="scan">Scan ID</button><label class="filebtn"><input type="file" id="scanfile" data-k="scan" accept="image/*" class="vh pfile" multiple>Choose ID photo</label></div><div class="photos" id="scanphotos"></div></div>
-  <p class="ocr wide" id="fillmsg" hidden></p>
+  <p class="ocr wide" id="fillmsg" hidden></p><details class="wide dbg" id="iddbg" hidden><summary>Reading details (for support)</summary><pre id="iddbgtxt"></pre><div id="iddbgimg"></div></details>
   <h3 class="wide sh">Photo ID <small>(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><p class="ocr wide" id="ocr_pp">Take a photo of the photo page, including the two lines of letters and &lt;&lt;&lt; at the bottom. The app reads the number and expiry date from it.</p><label class="f">Passport number <small>read from photo</small><input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="pp_exp"></label><label class="chk wide" id="chkl_pp" hidden><input type="checkbox" id="chk_pp">I have checked the passport on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><p class="ocr wide" id="ocr_dl">Take a clear photo of the front of the licence. The app reads the licence number and the 4b expiry date from it.</p><label class="f">Licence number <small>read from photo</small><input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date (4b) <small>read from photo</small><input type="date" id="dl_exp"></label><label class="chk wide" id="chkl_dl" hidden><input type="checkbox" id="chk_dl">I have checked the licence on the photo is in date</label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the seller's address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><p class="ocr wide" id="ocr_id">Take a photo of the ID. The app tries to read the number and expiry date from it.</p><label class="f">ID number <small>read from photo</small><input type="text" id="ot_num"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="id_exp"></label><label class="chk wide" id="chkl_id" hidden><input type="checkbox" id="chk_id">I have checked the ID on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh">Seller</h3>
   <label class="f"><span class="req">Full name</span><input type="text" id="s_name" required autocomplete="off"></label>
   <label class="f"><span class="req">Date of birth</span><input type="date" id="s_dob" required><small id="dobnote">The seller must be 18 or over.</small></label>
@@ -283,7 +283,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14 (20 Dec 2026, 13:55)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14b (20 Dec 2026, 14:05)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <video id="camv" playsinline muted autoplay></video>
@@ -681,8 +681,21 @@ async function readId(k){
   const say = t => el.textContent = t;
   say('Reading the photo… (the first time takes a few seconds)');
   const scan = k === 'scan';
+  // a short log of what the reader did, shown under "Reading details" so a failure can be diagnosed from a screenshot
+  const t0 = performance.now(), log = [], ms = () => ((performance.now() - t0) / 1000).toFixed(1) + 's';
+  const showLog = () => { $('iddbg').hidden = false; $('iddbgtxt').textContent = log.join('\n'); };
+  $('iddbgimg').innerHTML = '';
   try {
-    const w = await getWorker();
+    const im0 = await loadImg(src);
+    log.push(`v14b · ${k} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    const w = await getWorker(); log.push(`${ms()} reader ready`);
+    const rec0 = w.recognize.bind(w);
+    w.recognize = async (c, ...a) => {
+      const t = performance.now(), res = await rec0(c, ...a);
+      log.push(`${ms()} read ${c.width}×${c.height} in ${((performance.now() - t) / 1000).toFixed(1)}s: ${res.data.text.trim().split('\n').length} lines, ${res.data.text.replace(/\s/g, '').length} chars, ${/[<«]{3,}/.test(res.data.text) ? '<<< seen' : 'no <<<'}, conf ${Math.round(res.data.confidence)}`);
+      if ($('iddbgimg').childElementCount < 2){ const i = document.createElement('img'); i.src = c.toDataURL('image/jpeg', .6); $('iddbgimg').append(i); }
+      showLog(); return res;
+    };
     let r = null, texts = [];
     const lookForLicence = async () => { // a general read of the whole photo: is it a driving licence?
       say('Reading the photo…');
@@ -761,7 +774,11 @@ async function readId(k){
     fm.hidden = !fill && !scan;
     fm.textContent = kind + (filled.length ? `Filled in the seller's ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the seller's details from the ${from} photo. Type them in, or try a sharper photo.`);
     if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
-  } catch (e){ ocrRes[k] = false; if (k === 'scan'){ el.className = 'ocr wide warn'; el.textContent = 'The app couldn\'t read the photo (no internet?). Tick the ID type below and add the photo there.'; } }
+    log.push(`${ms()} result: ${r.type || 'unknown'}; number ${r.num ? 'yes' : 'no'}${r.numOk ? ' (checked)' : ''}, expiry ${r.exp ? 'yes' : 'no'}, birth date ${r.dob ? 'yes' : 'no'}, name ${r.name ? 'yes' : 'no'}${r.addr ? ', address yes' : ''}`); showLog();
+  } catch (e){
+    ocrRes[k] = false; log.push(`${ms()} ERROR: ${e && (e.message || e.type || e) || 'unknown'}`); showLog();
+    if (k === 'scan'){ el.className = 'ocr wide warn'; el.textContent = `The app couldn't read the photo (${navigator.onLine ? 'error: ' + (e && e.message || 'unknown') : 'no internet?'}). Tick the ID type below and add the photo there.`; }
+  }
   ocrBusy[k] = false; refresh();
 }
 const BANKS = ['Barclays', 'HSBC', 'Lloyds', 'NatWest', 'Santander', 'Halifax', 'Nationwide', 'Monzo', 'Starling', 'TSB', 'Metro Bank', 'Co-operative Bank', 'Royal Bank of Scotland', 'Bank of Scotland', 'Virgin Money', 'First Direct', 'Chase', 'Revolut', 'Ulster Bank', 'Danske', 'Coutts', 'Clydesdale', 'Yorkshire Bank', 'Tide', 'Kroo', 'Zopa'];
