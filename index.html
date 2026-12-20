@@ -56,6 +56,8 @@ input[type=text],input[type=search],input[type=email],input[type=date]{min-heigh
 .empty{border:2px dashed var(--rule);border-radius:12px;padding:48px 16px;text-align:center;color:var(--mute)}
 .pg{position:relative;background:#fff;box-shadow:0 2px 12px rgba(0,0,0,.18);margin:0 auto;max-width:900px;width:100%;touch-action:pan-y}
 .pg.adding{cursor:crosshair;outline:3px solid var(--slate)}
+.box .del,.box .rs{display:none}.pg.adding .box .del,.pg.adding .box .rs{display:block}
+.box{touch-action:pan-y}.pg.adding .box{touch-action:none;cursor:move}
 .pg canvas{display:block;width:100%;height:auto}
 .pg .no{position:absolute;top:6px;left:8px;font-size:13px;color:#55606a;background:#fffd;padding:2px 8px;border-radius:6px;pointer-events:none}
 .box{position:absolute;border:2px dashed var(--red);background:#fff3d0cc;cursor:pointer;touch-action:none;display:grid;place-items:center;color:#8a1c12;font-size:12px;overflow:visible;white-space:nowrap;font-weight:600;text-align:center;line-height:1.2;user-select:none;-webkit-user-select:none}
@@ -448,7 +450,7 @@ function steps(){
 function setAdding(on){
   adding = on; $('addbox').setAttribute('aria-pressed', on);
   for (const p of pages) p.el.classList.toggle('adding', on);
-  if (on) pmsg('Tap the page where the client should sign.');
+  pmsg(on ? 'Tap the page to add a box, or drag a box to move it. Tap + Box again to lock them.' : boxes.length ? 'Boxes locked in place.' : '');
 }
 $('addbox').onclick = () => setAdding(!adding);
 {
@@ -495,14 +497,13 @@ async function openPdf(bytes, fname){
         if (!adding || ev.target.closest('.box')) return;
         const r = el.getBoundingClientRect();
         addBox(pi, (ev.clientX - r.left)/r.width, (ev.clientY - r.top)/r.height);
-        setAdding(false);
       });
     }
     const found = $('autodetect').checked ? await detectFields() : 0;
     $('oneclient').checked = false; photos = [];
     const what = `${fname} is open (${doc.numPages} page${doc.numPages > 1 ? 's' : ''}).`;
     if (found){
-      pmsg(`Found ${found} signature place${found > 1 ? 's' : ''}. Drag a box to adjust it or tap × to remove it.`);
+      pmsg(`Found ${found} signature place${found > 1 ? 's' : ''}. The boxes are locked in place. To move or remove one, tap + Box first.`);
       toPages();
     } else {
       setAdding(true);
@@ -750,7 +751,7 @@ function addBox(pi, cx, cy, rect){
   b.el = document.createElement('div'); b.el.className = 'box';
   b.el.innerHTML = '<span class="lab"></span><button type="button" class="del" aria-label="Remove signature box">×</button><span class="rs" aria-hidden="true"></span>';
   pg.el.append(b.el); boxes.push(b); boxView(b); place(b); wireBox(b); steps();
-  if (!rect) pmsg('Box added. Drag it into place, use the red corner to resize, then hand over the pen. The client taps the box to sign.');
+  if (!rect) pmsg('Box added. Drag it into place and use the red corner to resize. Tap + Box again when done to lock the boxes.');
 }
 function boxView(b){
   const n = boxes.indexOf(b) + 1;
@@ -775,7 +776,8 @@ function wireBox(b){
   });
   b.el.addEventListener('pointerdown', e => {
     if (e.target.closest('.del')) return;
-    e.preventDefault(); e.stopPropagation(); b.el.setPointerCapture(e.pointerId);
+    e.stopPropagation();
+    if (adding){ e.preventDefault(); b.el.setPointerCapture(e.pointerId); }
     const r = pages[b.pi].el.getBoundingClientRect();
     d = {id: e.pointerId, sx: e.clientX, sy: e.clientY, x: b.x, y: b.y, w: b.w, h: b.h, pw: r.width, ph: r.height, rs: !!e.target.closest('.rs'), moved: false};
   });
@@ -783,7 +785,7 @@ function wireBox(b){
     if (!d || e.pointerId !== d.id) return;
     const dx = (e.clientX - d.sx)/d.pw, dy = (e.clientY - d.sy)/d.ph;
     if (Math.hypot(e.clientX - d.sx, e.clientY - d.sy) > 6) d.moved = true;
-    if (!d.moved) return;
+    if (!d.moved || !adding) return;
     if (d.rs){ b.w = d.w + dx; b.h = d.h + dy; } else { b.x = d.x + dx; b.y = d.y + dy; }
     place(b);
   });
@@ -797,6 +799,7 @@ function wireBox(b){
 const SP = makePad($('spad'), $('shint'));
 let signing = null;
 function openSign(b){
+  if (adding) setAdding(false);
   signing = b;
   const pg = pages[b.pi], ar = Math.min(innerWidth < 640 ? 2.2 : 5, Math.max(2, (b.w * pg.w) / (b.h * pg.h)));
   $('spad').style.aspectRatio = ar; $('spad').dataset.ar = ar; $('spad').style.minHeight = '180px';
