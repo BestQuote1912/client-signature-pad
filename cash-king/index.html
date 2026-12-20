@@ -126,7 +126,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v17</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v18</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -215,8 +215,18 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
       <label class="f"><span class="req">Buy-back period (days)</span><input type="number" id="bb_days" min="1" max="365" value="28" inputmode="numeric"></label>
       <label class="f">Option ends<input type="date" id="bb_end"><small>Last day the seller can buy the item back.</small></label>
       <label class="f"><span class="req">Fixed buy-back price (£)</span><input type="number" id="bb_price" min="0" step="0.01" inputmode="decimal"><small id="bbdiff"></small></label>
+      <label class="f">Insured value while Cash King holds it (£)<input type="number" id="bb_ins" min="0" step="0.01" inputmode="decimal"><small>Leave blank to use the buy-back price.</small></label>
+      <label class="chk wide"><input type="checkbox" id="bb_renew">The seller can renew the option for a further period by paying a storage fee</label>
+      <div class="grid wide" id="g-renew" hidden>
+        <label class="f"><span class="req">Storage fee to renew (£)</span><input type="number" id="bb_fee" min="0" step="0.01" inputmode="decimal"><small id="feenote"></small></label>
+        <label class="chk wide"><input type="checkbox" id="bb_late" checked>After the end date, Cash King may (at its discretion) still allow buy-back, with a daily fee for each day late</label>
+      </div>
+      <label class="chk wide"><input type="checkbox" id="bb_post">The item may be returned to the seller by post</label>
+      <div class="grid wide" id="g-post" hidden>
+        <label class="f">Return postage the seller pays (£)<input type="number" id="bb_postage" min="0" step="0.01" inputmode="decimal" placeholder="e.g. 9.95"><small>Insured Royal Mail Special Delivery or similar.</small></label>
+      </div>
     </div>
-    <p class="note"><b>How the buy-back option works.</b> This is a sale, not a loan. Ownership passes to Cash King when the seller is paid. The seller owes Cash King nothing and is never asked to pay anything. If the seller wants the item back, they pay the fixed buy-back price in full on or before the end date. If they don't, the option simply ends and Cash King keeps the item. No interest, fees, part payments or extensions.</p>
+    <p class="note"><b>How the buy-back option works.</b> This is a sale, not a loan. Ownership passes to Cash King when the seller is paid. The seller owes Cash King nothing and is never asked to pay anything. If the seller wants the item back, they pay the fixed buy-back price in full on or before the end date. If they don't, the option simply ends and Cash King keeps the item. No interest and no part payments. If renewal is allowed, the seller can pay the storage fee to keep the option open for a further period; the fee is for storing and insuring the item, not for the use of money.</p>
   </div>
 </div></section>
 
@@ -287,7 +297,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 17 (20 Dec 2026, 16:45)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 18 (20 Dec 2026, 17:05)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -825,7 +835,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v17 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v18 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -1037,7 +1047,7 @@ function photoAdded(k){
 const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','chk_pp','d_dl','dl_num','dl_exp','dl_addr','chk_dl','d_id','ot_type','ot_num','id_exp','chk_id','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
   'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk',
   'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','v_hpi','i_desc','i_acc',
-  'bb_days','bb_end','bb_price','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
+  'bb_days','bb_end','bb_price','bb_ins','bb_renew','bb_fee','bb_late','bb_post','bb_postage','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
 const VEH = ['Car', 'Van', 'Motorbike', 'Motorhome or caravan', 'Trailer'];
 const TECH = ['Mobile phone', 'Laptop or computer', 'Tablet', 'Games console'];
 const type = () => (document.querySelector('input[name=type]:checked') || {}).value || '';
@@ -1064,7 +1074,7 @@ function declarations(d){
     'I am 18 or over, and the details and identification I have given are true and my own.',
     'I have read and understood the terms of sale, I have had the chance to ask questions, and I am selling of my own free will.',
   ];
-  if (d.type === 'buyback') L.push('I understand this is a sale and not a loan. I owe Cash King nothing. I can buy the item back only by paying the buy-back price in full by the end date, and if I don\'t, the item stays Cash King\'s.');
+  if (d.type === 'buyback') L.push('I understand this is a sale and not a loan. I owe Cash King nothing. I can buy the item back only by paying the buy-back price in full by the end date' + (d.bb_renew ? ' (or keep the option open by paying the storage fee to renew it)' : '') + ', and if I don\'t, the item stays Cash King\'s.');
   if (d.p_method === 'Bank transfer') L.push(`I ask Cash King to pay the purchase price by bank transfer to the account I have given${d.p_accname ? ` (${d.p_accname}, sort code ${d.p_sort || '…'}, account ${d.p_acc || '…'})` : ''}. The account is in my name, the details are correct, and payment to it settles the purchase price in full.`);
   if (VEH.includes(d.i_cat)) L.push('I am the registered keeper of the vehicle and I will hand over the V5C logbook and all keys.');
   return L;
@@ -1092,14 +1102,30 @@ function termsList(d){
     ]],
   ];
   if (d.type === 'buyback'){
+    const days = parseInt(d.bb_days, 10) || 28, fee = +d.bb_fee || 0, ins = gbp(+d.bb_ins > 0 ? d.bb_ins : d.bb_price);
     T.push(['Option to buy back', [
       `In addition to the sale, Cash King gives you an option to buy the item back. It is a right, not an obligation: you do not have to buy the item back, and Cash King will never ask you to.`,
-      `The buy-back price is fixed today at ${bb}. To use the option, you must pay the full buy-back price to Cash King on or before ${end} ("the end date"). Part payments are not accepted, and the price does not go up or down.`,
-      `No money is lent to you under this agreement. You do not owe Cash King any money, the item is not held as security for any debt, and no interest, fees or charges are added at any time. Cash King has no right to recover any sum from you.`,
-      `Cash King will keep the item and will not sell it before the end date. On receipt of the buy-back price in full, ownership passes back to you and the item is returned to you in the condition it was in when sold, allowing for fair wear.`,
-      `If you have not paid the buy-back price in full by the end date, the option ends automatically. Cash King keeps the item as its own and may keep, sell or dispose of it as it chooses. You will have no claim to the item or to any money from its sale.`,
-      `The option is personal to you and cannot be transferred. It can only be used by you in person, with photo ID. The end date cannot be extended. Any new arrangement would need a new written agreement.`,
+      `The buy-back price is fixed today at ${bb}. To use the option, you must pay the full buy-back price to Cash King on or before ${end} ("the end date"). You can buy back at any time up to and including the end date. Part payments are not accepted, and the price does not go up or down.`,
+      `No money is lent to you under this agreement. You do not owe Cash King any money, the item is not held as security for any debt, and no interest is charged. No fee is charged for the use of money. Cash King has no right to recover any sum from you.`,
+      `On receipt of the buy-back price in full, ownership passes back to you and the item is returned to you in the condition it was in when sold, allowing for fair wear. You must show photo ID when you buy back.`,
+      `If you have not paid the buy-back price in full by the end date${d.bb_renew ? ' and have not renewed the option' : ''}, the option ends automatically. The item becomes Cash King's to keep, sell or dispose of as it chooses, and you will have no further claim to the item or to any money from its sale.`,
+      `The option is personal to you and cannot be transferred.`,
       `This agreement is a sale with an option to repurchase. It is not a loan, pawn, pledge or credit agreement, and Cash King is not lending you money or taking the item as security.`,
+    ]]);
+    T.push(['Storage and insurance', [
+      `Cash King will hold the item securely and will not sell it before the end date.`,
+      `While the item is in Cash King's care it is insured against loss or damage up to ${ins}. If it is lost or damaged while Cash King holds it, Cash King's liability is limited to that amount.`,
+    ]]);
+    if (d.bb_renew) T.push(['Renewing the option', [
+      `Before the end date you may renew the option for a further ${days} days by paying a storage fee of ${gbp(fee)}. The fee covers storing and insuring the item for that period. It is not interest and is not a charge for the use of money. The buy-back price stays the same.`,
+      `You can renew more than once, each time for ${days} days from the current end date, by paying the storage fee before that end date. Cash King will give you a written note of each new end date.`,
+      d.bb_late ? `If the end date has passed, Cash King may, at its absolute discretion and without any obligation, still let you buy the item back or renew, as long as it still has the item. If it does, a late fee of ${gbp(fee / days)} (one ${days === 28 ? 'twenty-eighth' : `${days}th`} of the storage fee) is payable for each day after the end date, in addition to the buy-back price or storage fee.` : `The end date cannot be extended except by renewing before it passes.`,
+    ]]);
+    else T[T.length - 2][1].push(`The end date cannot be extended. Any new arrangement would need a new written agreement.`);
+    if (d.bb_post) T.push(['Buying back by post', [
+      `If you ask for the item to be returned by post, you must pay the buy-back price plus return postage${+d.bb_postage > 0 ? ` of ${gbp(d.bb_postage)}` : ''}. Cash King will send the item by an insured, tracked service to the address in this agreement.`,
+      `Cash King is not responsible for delay caused by the delivery service, but the item is insured in transit up to the insured value above.`,
+      `If you do not pay the return costs, Cash King may treat the item as unclaimed 90 days after the end date.`,
     ]]);
   } else {
     T.push(['No buy-back', [
@@ -1135,6 +1161,9 @@ function refresh(){
   $('serlab2').textContent = cat === 'Mobile phone' ? 'IMEI number' : 'serial number';
   $('g-bb').hidden = t !== 'buyback';
   $('bb_days').required = $('bb_price').required = t === 'buyback';
+  $('g-renew').hidden = !$('bb_renew').checked; $('g-post').hidden = !$('bb_post').checked;
+  $('bb_fee').required = t === 'buyback' && $('bb_renew').checked;
+  { const f = +$('bb_fee').value, n = parseInt($('bb_days').value, 10) || 28; $('feenote').textContent = f ? `Renews for ${n} more days. Daily late fee: ${gbp(f / n)} (1/${n} of the fee).` : ''; }
   const m = $('p_method').value;
   $('g-bank').hidden = m !== 'Bank transfer';
   for (const k of ['pp', 'dl', 'id', 'ub', 'bs']) $('g_' + k).hidden = !$('d_' + k).checked;
@@ -1193,6 +1222,7 @@ function problems(d){
   if (d.type === 'buyback'){
     if (!d.bb_end || d.bb_end <= d.date) out.push('Set a buy-back end date after the agreement date.');
     if (!(+d.bb_price > 0)) out.push('Enter the fixed buy-back price.');
+    if (d.bb_renew && !(+d.bb_fee > 0)) out.push('Enter the storage fee to renew the option, or untick renewal.');
   }
   if (d.p_method === 'Bank transfer' && (!d.p_accname || d.p_sort.replace(/\D/g, '').length !== 6 || d.p_acc.length !== 8)) out.push('Enter the seller\'s account name, 6-digit sort code and 8-digit account number for the bank transfer.');
   if (d.decl.some(v => !v)) out.push('The seller needs to tick every declaration.');
@@ -1295,12 +1325,12 @@ async function buildPdf(d){
 
   // key figures box
   const box = d.type === 'buyback'
-    ? [['Purchase price paid to seller', gbp(d.p_price)], ['Fixed buy-back price', gbp(d.bb_price)], ['Buy back on or before', ukDate(d.bb_end)]]
+    ? [['Purchase price paid to seller', gbp(d.p_price)], ['Fixed buy-back price', gbp(d.bb_price)], ['Buy back on or before', ukDate(d.bb_end)]].concat(d.bb_renew && +d.bb_fee ? [['Fee to renew ' + (parseInt(d.bb_days, 10) || 28) + ' days', gbp(d.bb_fee)]] : [])
     : [['Purchase price paid to seller', gbp(d.p_price)], ['Type of sale', 'Outright purchase'], ['Buy-back', 'None']];
   const bh = 50; need(bh + 10);
   page.drawRectangle({x: M, y: y - bh, width: CW, height: bh, color: hex('#eef3f9'), borderColor: GOLD, borderWidth: 1});
   box.forEach(([k, v], i) => {
-    const x = M + 12 + i * (CW / 3);
+    const x = M + 12 + i * (CW / box.length);
     page.drawText(clean(k), {x, y: y - 18, size: 8.5, font: F, color: GREY});
     page.drawText(clean(v), {x, y: y - 36, size: 13, font: B, color: DARK});
   });
@@ -1328,7 +1358,12 @@ async function buildPdf(d){
   heading('Price and payment');
   const pay = [['Agreed purchase price', gbp(d.p_price)], ['Payment method', d.p_method], ['Payment date', ukDate(d.p_date)]];
   if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref], ['Bank details checked against', d.p_verify ? d.p_verify + (d.p_verify === 'Bank statement' && d.d_bs && d.p_usebs ? ' (the proof of address statement)' : '') : 'Not checked']);
-  if (d.type === 'buyback') pay.push(['Type of sale', 'Purchase with option to buy back (not a loan)'], ['Buy-back period', `${d.bb_days} days`], ['Fixed buy-back price', gbp(d.bb_price)], ['Option ends', ukDate(d.bb_end)]);
+  if (d.type === 'buyback'){
+    pay.push(['Type of sale', 'Purchase with option to buy back (not a loan)'], ['Buy-back period', `${d.bb_days} days`], ['Fixed buy-back price', gbp(d.bb_price)], ['Option ends', ukDate(d.bb_end)], ['Insured value', gbp(+d.bb_ins > 0 ? d.bb_ins : d.bb_price)]);
+    if (d.bb_renew) pay.push(['Renewal', `${gbp(d.bb_fee)} storage fee for each further ${d.bb_days} days`]);
+    if (d.bb_post) pay.push(['Return by post', +d.bb_postage > 0 ? `Seller pays ${gbp(d.bb_postage)} postage` : 'Seller pays return postage']);
+    if ((d.renewals || []).length) pay.push(['Renewals', d.renewals.map(x => `${ukDate(x.paid)}: ${gbp(x.fee)} paid, now ends ${ukDate(x.to)}`).join('; ')]);
+  }
   else pay.push(['Type of sale', 'Outright purchase, no buy-back']);
   table(pay);
 
@@ -1482,6 +1517,7 @@ async function renderReg(){
     const btns = [`<button type="button" data-act="open" data-ref="${esc(d.ref)}">Open</button>`];
     if (d.status !== 'draft') btns.push(`<button type="button" data-act="pdf" data-ref="${esc(d.ref)}">PDF</button>`);
     if (s === 'open' || s === 'soon') btns.push(`<button type="button" data-act="bb" data-ref="${esc(d.ref)}">Bought back</button>`);
+    if (d.bb_renew && (s === 'open' || s === 'soon' || (s === 'lapsed' && d.bb_late))) btns.push(`<button type="button" data-act="renew" data-ref="${esc(d.ref)}">Renew</button>`);
     btns.push(`<button type="button" data-act="del" data-ref="${esc(d.ref)}" aria-label="Delete ${esc(d.ref)}">Delete</button>`);
     return `<tr><td>${esc(d.ref)}</td><td>${esc(shortDate(d.date))}</td><td>${esc(d.s_name)}<br><small>${esc(d.s_phone)}</small></td><td>${esc(item)}<br><small>${esc(d.i_cat)}</small></td>
       <td class="n">${d.p_price ? gbp(d.p_price) : ''}${d.type === 'buyback' && d.bb_price ? `<br><small>buy-back ${gbp(d.bb_price)}</small>` : ''}</td>
@@ -1507,6 +1543,19 @@ $('rows').addEventListener('click', async e => {
         if (dt > d.bb_end){ setMsg($('rmsg'), 'That date is after the option ended, so it can\'t be recorded as a buy-back under this agreement.', true); return; }
         d.bb_state = 'done'; d.bb_done = dt; d.bb_how = $('bbhow').value; d.updated = new Date().toISOString();
         await putRec(d); renderReg(); setMsg($('rmsg'), `${ref} recorded as bought back on ${ukDate(dt)}. Return the item to the seller after checking their photo ID.`);
+      }, true]]);
+  }
+  if (b.dataset.act === 'renew'){
+    const days = parseInt(d.bb_days, 10) || 28, fee = +d.bb_fee || 0, late = Math.max(0, daysBetween(d.bb_end, isoToday())), lateFee = d.bb_late ? late * fee / days : 0;
+    const to = addDays(late ? isoToday() : d.bb_end, days);
+    dialog(`Renew buy-back option ${ref}`, `<p>${esc(d.s_name)} is paying the storage fee to keep the option open for ${days} more days. The buy-back price stays at <b>${gbp(d.bb_price)}</b>.</p>
+      <p>Storage fee: <b>${gbp(fee)}</b>${late ? `<br>Late by ${late} day${late === 1 ? '' : 's'}: late fee <b>${gbp(lateFee)}</b> (renewal after the end date is at Cash King's discretion)` : ''}<br>Total to collect: <b>${gbp(fee + lateFee)}</b></p>
+      <p>New end date: <b>${esc(ukDate(to))}</b></p>
+      <label class="f">Paid by<select id="rnhow"><option>Bank transfer</option><option>Cash</option><option>Card</option></select></label>`,
+      [['Cancel', null], ['Fee received, renew', async () => {
+        (d.renewals = d.renewals || []).push({paid: isoToday(), fee: fee + lateFee, from: d.bb_end, to, how: $('rnhow').value});
+        d.bb_end = to; d.updated = new Date().toISOString();
+        await putRec(d); renderReg(); setMsg($('rmsg'), `${ref} renewed: the option now ends ${ukDate(to)}. Give the seller a note of the new end date (or re-save the PDF, which lists renewals).`);
       }, true]]);
   }
   if (b.dataset.act === 'del'){
