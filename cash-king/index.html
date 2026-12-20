@@ -122,7 +122,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v14d</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v15</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -283,7 +283,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 14d (20 Dec 2026, 14:20)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 15 (20 Dec 2026, 14:25)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <video id="camv" playsinline muted autoplay></video>
@@ -612,6 +612,23 @@ function mrzLine1Name(l1, texts){
   }
   return [...best.giv, ...best.sur].join(' ');
 }
+// The printed page of a passport: "Surname/Nom (1)" then the surname on the next line, and so on.
+function parseVizPassport(text){
+  const T = text.toUpperCase(), L = T.split('\n').map(l => l.trim());
+  if (!/PASSPORT|PASSEPORT|P<[A-Z]{3}/.test(T) || !/SURNAME|GIVEN\s*NAMES|DATE\s*OF\s*BIRTH|DATE\s*OF\s*EXPIRY/.test(T)) return null;
+  const after = (re, two) => { const i = L.findIndex(l => re.test(l)); if (i < 0) return ''; for (let j = i + 1; j < Math.min(L.length, i + 3); j++) if (/[A-Z0-9]{2}/.test(L[j])) return two ? L[j] + ' ' + (L[j + 1] || '') : L[j]; return ''; };
+  const words = l => l.replace(/[^A-Z' -]/g, ' ').split(/\s+/).filter(w => w.length >= 2);
+  const big = l => { const ws = words(l); return ws.slice(0, Math.max(1, ws.findIndex((w, i) => i > 0 && w.length <= 2) < 0 ? ws.length : ws.findIndex((w, i) => i > 0 && w.length <= 2))); };
+  const LABEL = /^(SURNAME|NOM|GIVEN|NAMES?|PRENOMS|PRÉNOMS|DATE|OF|BIRTH|NATIONALITY|NATIONALITE|BRITISH|CITIZEN|PASSPORT|PASSEPORT|SEX|TYPE|CODE|PLACE|AUTHORITY|ISSUE|EXPIRY)$/;
+  const nm = l => { const ws = big(l); return ws.some(w => LABEL.test(w)) ? '' : ws.join(' '); };
+  const sur = nm(after(/SURNAME|\bNOM\s*\(1/)), giv = nm(after(/GIVEN\s*NAMES|PR[EÉ]NOMS/));
+  const MON = {JAN: '01', FEB: '02', MAR: '03', APR: '04', MAY: '05', JUN: '06', JUL: '07', AUG: '08', SEP: '09', OCT: '10', NOV: '11', DEC: '12'};
+  const vdate = (l, future) => { const m = l.replace(/\s+/g, '').match(/(\d{1,2})([A-Z]{3})[^0-9]{0,6}?(\d{2})(?!\d)/); if (!m || !MON[m[2]]) return ''; return yymmdd(m[3] + MON[m[2]] + m[1].padStart(2, '0'), future); };
+  const dob = vdate(after(/DATE\s*OF\s*BIRTH|NAISSANCE\s*\(4/, 1), false), exp = vdate(after(/DATE\s*OF\s*EXPIRY|EXPIRATION/, 1), true);
+  const num = ((after(/PASSPORT\s*NO|PASSEPORT\s*NO/).match(/\b\d{9}\b/) || T.match(/\b\d{9}\b/) || [])[0]) || '';
+  if (!exp && !num && !sur) return null;
+  return {type: 'passport', viz: true, num, numOk: false, exp, expOk: false, dob, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', country: /GBR|UNITED\s*KINGDOM/.test(T) ? 'GBR' : ''};
+}
 function parseMRZ(text){
   const up = text.toUpperCase().replace(/«/g, '<').replace(/[\u2039\u2329]/g, '<');
   const lines0 = up.split('\n').map(l => l.replace(/\s/g, ''));
@@ -638,7 +655,7 @@ function parseMRZ(text){
       return {type: 'passport', num: num.replace(/</g, ''), numOk: check(num, digits(nc)), dob: yymmdd(dob), dobOk: check(dob, dc), exp: yymmdd(exp, true), expOk: check(exp, ec), country: l1.slice(2, 5).replace(/</g, ''), name};
     }
     // ID card (TD1): 3 lines of 30
-    if (/^[AIC]/.test(l1) && l2.length >= 28){
+    if (/^[AIC]/.test(l1) && /</.test(l1) && l2.length >= 28 && (check(digits(l2.slice(8, 14)), digits(l2[14] || '')) || check(digits(l2.slice(0, 6)), digits(l2[6] || ''))) && /^\d{6}$/.test(digits(l2.slice(8, 14)))){
       const num = l1.slice(5, 14), nc = digits(l1[14] || ''), dob = digits(l2.slice(0, 6)), dc = digits(l2[6] || ''), exp = digits(l2.slice(8, 14)), ec = digits(l2[14] || '');
       return {type: 'id', num: num.replace(/</g, ''), numOk: check(num, nc), dob: yymmdd(dob), dobOk: check(dob, dc), exp: yymmdd(exp, true), expOk: check(exp, ec), country: l1.slice(2, 5).replace(/</g, '')};
     }
@@ -704,7 +721,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v14d · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v15 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -719,7 +736,8 @@ async function readId(k){
       const {data} = await w.recognize(await prep(src, {target: 1400}));
       texts.push(data.text);
       const l = parseLicence(data.text);
-      if (l.num || /DRIVING\s*LICEN[CS]E/i.test(data.text)){ r = l; r.uncertain = !l.expOk; }
+      if (scan && (l.num || /DRIVING\s*LICEN[CS]E/i.test(data.text))){ r = l; r.uncertain = !l.expOk; }
+      return data.text;
     };
     if (k !== 'dl'){
       // the <<< lines: read only letters, digits and <, trying the bottom of the photo first, then other ways round
@@ -732,10 +750,18 @@ async function readId(k){
         texts.push(data.text);
         const got = parseMRZ(data.text);
         if (got && (!r || got.name)){ if (r && !got.dob) got.dob = r.dob; r = got; r.rot = tries[i][0]; }
-        if (scan && i === 0 && !r){ // no passport lines at the bottom: check for a licence before turning the photo round
+        if (i === 0 && !r){ // no passport lines at the bottom: read the whole page normally before turning the photo round
           await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
-          await lookForLicence();
+          await lookForLicence(); // a licence?
           if (r) break;
+          const v = parseVizPassport(texts.join('\n')); // or the printed page of a passport (the <<< lines cut off or unreadable)
+          if (v && (!v.exp || !v.dob || !v.num || !v.name)){ // something missing: one closer read of the page
+            say('Reading the printed details…');
+            const {data} = await w.recognize(await prep(src, {target: 2000})); texts.push(data.text);
+            const v2 = parseVizPassport(data.text);
+            if (v2) for (const f of ['exp', 'dob', 'num', 'name']) if (!v[f] && v2[f]) v[f] = v2[f];
+          }
+          if (v){ r = v; r.rot = 0; if (v.name) r.vizName = v.name; const n = texts.flatMap(t => t.split('\n')).map(l => mrzLine1Name(l, texts)).find(n => n && n.includes(' ')); if (!r.name && n) r.name = n; break; }
           await w.setParameters({tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6'});
         }
       }
@@ -748,10 +774,23 @@ async function readId(k){
         else r.name = mrzName(data.text);
       }
       await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
-      if (r && r.type !== 'licence'){ // tidy the name using the printed name on the page
+      if (r && r.type === 'passport' && !r.viz){ // check the name and fill gaps from the printed page
+        const words = new Set(texts.join(' ').toUpperCase().split(/[^A-Z]+/));
+        const sure = r.name && r.name.toUpperCase().split(' ').every(x => words.has(x));
+        if (!sure || !r.dob || !r.numOk || !r.expOk){ say('Reading the printed details…'); await lookForLicence(); }
+        const v = parseVizPassport(texts.join('\n'));
+        if (v){
+          if (v.name && !sure) r.vizName = v.name; // keep a name already confirmed by the page
+          if (!r.dob && v.dob) r.dob = v.dob;
+          if (!r.numOk && v.num){ r.num = v.num; }
+          if (!r.expOk && v.exp){ r.exp = v.exp; }
+        }
+      }
+      if (r && r.type !== 'licence' && !r.vizName){ // tidy the name using the printed name on the page
         const l1s = [r.l1, ...texts.flatMap(t => t.split('\n'))].filter(l => l && /^\s*P.?\s?[A-Z0O]{3}/i.test(l) && l.replace(/\s/g, '').length > 20 && /[<«|]|[CKL]{3,}/.test(l.toUpperCase()));
         for (const l of l1s){ const n = mrzLine1Name(l, texts); if (n && n.includes(' ')){ r.name = n; break; } }
       }
+      if (r && r.vizName) r.name = r.vizName; // the printed name is clearer than the <<< line
     }
     if (r) r.uncertain = !(r.expOk && r.numOk);
     if (!r){
