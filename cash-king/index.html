@@ -77,6 +77,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 #cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
 #cam .bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:14px;flex-wrap:wrap}
 #cam .bar button{background:#fff;color:#16203a;border-color:#fff}
+#cam #camtorch[aria-pressed=true]{background:#ffd84d;border-color:#ffd84d}
 #cam .snap{width:72px;height:72px;border-radius:50%;padding:0;border:5px solid #6cb4ee}
 #cam .cnt{color:#fff;font-size:14px;min-width:80px;text-align:center}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
@@ -281,7 +282,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <video id="camv" playsinline muted autoplay></video>
-  <div class="bar"><button type="button" id="camflip">Switch camera</button><button type="button" class="snap" id="camsnap" aria-label="Take photo"></button><span class="cnt" id="camcnt"></span><button type="button" id="camdone">Done</button></div>
+  <div class="bar"><button type="button" id="camtorch" hidden aria-pressed="false">Flash off</button><button type="button" id="camflip">Switch camera</button><button type="button" class="snap" id="camsnap" aria-label="Take photo"></button><span class="cnt" id="camcnt"></span><button type="button" id="camdone">Done</button><button type="button" id="camnative">Phone camera app</button></div>
 </div>
 <input type="file" id="camfile" accept="image/*" capture="environment" class="vh">
 <dialog id="dlg"><div class="body">
@@ -429,13 +430,20 @@ for (const [inp, kind] of PK.map(k => [k + 'file', k])){
 }
 
 /* ================= camera ================= */
-const cam = {kind: null, stream: null, facing: 'environment', n: 0};
+const cam = {kind: null, stream: null, facing: 'environment', n: 0, torch: false, ic: null};
 async function camStart(){
   if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
-  cam.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: cam.facing, width: {ideal: 1920}, height: {ideal: 1440}}, audio: false});
+  cam.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: cam.facing, width: {ideal: 3840}, height: {ideal: 2160}}, audio: false});
   $('camv').srcObject = cam.stream; await $('camv').play().catch(() => {});
+  const track = cam.stream.getVideoTracks()[0], caps = track.getCapabilities ? track.getCapabilities() : {};
+  try { if (caps.focusMode && caps.focusMode.includes('continuous')) await track.applyConstraints({advanced: [{focusMode: 'continuous'}]}); } catch {}
+  cam.ic = window.ImageCapture ? new ImageCapture(track) : null;
+  cam.torchOk = !!caps.torch;
+  if (!cam.torchOk && cam.ic){ try { const pc = await cam.ic.getPhotoCapabilities(); cam.flashOk = (pc.fillLightMode || []).includes('flash'); } catch {} }
+  $('camtorch').hidden = !(cam.torchOk || cam.flashOk);
+  cam.torch = false; setTorch(false);
 }
-function camStop(){ if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; $('camv').srcObject = null; $('cam').hidden = true; document.body.style.overflow = ''; }
+function camStop(){ if (cam.torch) setTorch(false); if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; $('camv').srcObject = null; $('cam').hidden = true; document.body.style.overflow = ''; }
 document.querySelectorAll('.cambtn').forEach(b => b.onclick = async () => {
   cam.kind = b.dataset.k; cam.n = 0; $('camcnt').textContent = '';
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
@@ -444,17 +452,36 @@ document.querySelectorAll('.cambtn').forEach(b => b.onclick = async () => {
   }
   $('camfile').click(); // fall back to the phone's own camera app
 });
+async function setTorch(on){
+  cam.torch = on; $('camtorch').setAttribute('aria-pressed', on); $('camtorch').textContent = on ? 'Flash on' : 'Flash off';
+  if (cam.torchOk && cam.stream){ try { await cam.stream.getVideoTracks()[0].applyConstraints({advanced: [{torch: on}]}); } catch {} }
+}
+$('camtorch').onclick = () => setTorch(!cam.torch);
+$('camnative').onclick = () => { const k = cam.kind; camStop(); cam.kind = k; $('camfile').click(); };
 $('camflip').onclick = async () => { cam.facing = cam.facing === 'environment' ? 'user' : 'environment'; try { await camStart(); } catch {} };
-$('camsnap').onclick = () => {
-  const v = $('camv'); if (!v.videoWidth) return;
-  const k = Math.min(1, 1400 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
-  c.width = Math.round(v.videoWidth*k); c.height = Math.round(v.videoHeight*k);
-  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-  photos[cam.kind].push(c.toDataURL('image/jpeg', 0.82));
-  if (OCRK.includes(cam.kind)){ const h = document.createElement('canvas'), q = Math.min(1, 2600 / Math.max(v.videoWidth, v.videoHeight)); h.width = Math.round(v.videoWidth*q); h.height = Math.round(v.videoHeight*q); h.getContext('2d').drawImage(v, 0, 0, h.width, h.height); hiRes[cam.kind] = h.toDataURL('image/jpeg', 0.92); }
-  renderPhotos(cam.kind); photoAdded(cam.kind);
+function addShot(kind, src, w, h){ // src: image or video element
+  const k = Math.min(1, 1400 / Math.max(w, h)), c = document.createElement('canvas');
+  c.width = Math.round(w*k); c.height = Math.round(h*k); c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
+  photos[kind].push(c.toDataURL('image/jpeg', 0.82));
+  if (OCRK.includes(kind)){ const hh = document.createElement('canvas'), q = Math.min(1, 2600 / Math.max(w, h)); hh.width = Math.round(w*q); hh.height = Math.round(h*q); hh.getContext('2d').drawImage(src, 0, 0, hh.width, hh.height); hiRes[kind] = hh.toDataURL('image/jpeg', 0.92); }
+  renderPhotos(kind); photoAdded(kind);
   cam.n++; $('camcnt').textContent = cam.n + ' taken';
-  v.style.opacity = .3; setTimeout(() => v.style.opacity = '', 120);
+}
+$('camsnap').onclick = async () => {
+  const v = $('camv'); if (!v.videoWidth || $('camsnap').disabled) return;
+  $('camsnap').disabled = true; v.style.opacity = .3;
+  try {
+    let done = false;
+    if (cam.ic){ // full-resolution photo from the camera, with flash if it's on
+      try {
+        const blob = await cam.ic.takePhoto(cam.flashOk && !cam.torchOk ? {fillLightMode: cam.torch ? 'flash' : 'off'} : {});
+        const bmp = await createImageBitmap(blob);
+        addShot(cam.kind, bmp, bmp.width, bmp.height); done = true;
+        if (cam.torchOk && cam.torch) setTorch(true); // some phones switch the light off after a photo
+      } catch {}
+    }
+    if (!done) addShot(cam.kind, v, v.videoWidth, v.videoHeight);
+  } finally { v.style.opacity = ''; $('camsnap').disabled = false; }
 };
 $('camdone').onclick = camStop;
 $('camfile').onchange = async e => {
