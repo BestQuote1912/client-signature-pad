@@ -174,7 +174,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
   <button class="sw" id="c-blue" type="button" style="background:#1a3d9c" aria-label="Blue ink" aria-pressed="false"></button>
   <span class="chk">Pen size <span class="wsel"></span></span>
   <input id="weight" type="range" min="0.5" max="14" step="0.5" value="3" aria-label="Pen size" style="width:160px">
-  <label class="chk"><input id="finger" type="checkbox"> Allow finger signing (palm rejection off)</label>
+  <label class="chk"><input id="finger" type="checkbox"> Allow finger or any stylus (for basic styluses that work like a finger)</label>
   <label class="chk"><input id="autodetect" type="checkbox" checked> Find signature fields when a document opens</label>
   <label class="chk"><input id="datestamp" type="checkbox" checked> Print the date under signatures</label>
 </div>
@@ -189,7 +189,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
     <div class="bar">
       <button type="button" id="sundo">Undo</button>
       <button type="button" id="sclear">Clear</button>
-      <label class="chk"><input id="sfinger" type="checkbox"> Sign with finger</label>
+      <label class="chk"><input id="sfinger" type="checkbox"> Finger or any stylus</label>
       <span class="chk">Pen <span class="wsel"></span></span>
       <span class="grow"></span>
       <button type="button" id="scancel">Cancel</button>
@@ -229,7 +229,7 @@ section.quick{margin-top:36px;background:var(--panel);border-radius:12px;padding
 {
 const $ = id => document.getElementById(id);
 const S = {color: '#111', weight: 3, finger: false, datestamp: true, qname: '', qdate: '', qcap: false, qstrokes: []};
-let dl = null, mcp = null, penSeen = 0;
+let dl = null, mcp = null, penSeen = -1e9;
 const M365 = 'Microsoft 365';
 
 /* ================= ink ================= */
@@ -282,11 +282,21 @@ function makePad(cv, hint, onChange){
     P.strokes = P.strokes.filter(s => !s.pts.some(p => Math.hypot(p[0]-x, p[1]-y) < 0.012 + widthOf(p[2], s.w)));
     if (P.strokes.length !== n) P.redraw();
   };
+  // Basic styluses (rubber or disc tips) and fingers both arrive as touch. Ignore wide contacts (a resting palm),
+  // and when a second contact lands just after the first, treat the first as the palm and switch to the new one.
+  const PALM = 42, big = e => Math.max(e.width || 0, e.height || 0) > PALM;
+  let t0 = 0;
+  const drop = () => { if (cur && cur !== 'erase'){ const i = P.strokes.indexOf(cur); if (i >= 0) P.strokes.splice(i, 1); } try { cv.releasePointerCapture(id); } catch {} id = null; cur = null; P.redraw(); };
   cv.addEventListener('pointerdown', e => {
     if (e.pointerType === 'pen') penSeen = performance.now();
     if (e.pointerType === 'touch' && !S.finger) fingerHint();
-    if (!allowed(e) || id !== null) return;
-    e.preventDefault(); cv.setPointerCapture(e.pointerId); id = e.pointerId;
+    if (!allowed(e)) return;
+    if (e.pointerType === 'touch' && big(e)){ e.preventDefault(); return; }
+    if (id !== null){
+      if (e.pointerType !== 'touch' || !cur || cur === 'erase' || performance.now() - t0 > 400 || cur.pts.length > 12) return;
+      drop();
+    }
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); id = e.pointerId; t0 = performance.now();
     if (e.pointerType === 'pen' && ((e.buttons & 32) || e.button === 5)){ cur = 'erase'; eraseAt(e); return; }
     cur = {color: S.color, w: S.weight, pts: [pt(e)]}; P.strokes.push(cur); P.redraw();
   });
@@ -294,6 +304,7 @@ function makePad(cv, hint, onChange){
     if (e.pointerType === 'pen') penSeen = performance.now();
     if (e.pointerId !== id || !cur) return;
     e.preventDefault();
+    if (e.pointerType === 'touch' && big(e)){ drop(); return; }
     if (cur === 'erase'){ eraseAt(e); return; }
     const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
     for (const ev of (evs.length ? evs : [e])){
@@ -382,11 +393,11 @@ $('weight').oninput = e => setWeight(+e.target.value);
 function setFinger(on){
   S.finger = on; $('finger').checked = on; $('sfinger').checked = on;
   try { localStorage.setItem('sigpad-finger', on ? '1' : '0'); } catch {}
-  for (const h of [$('shint'), $('qhint')]) h.textContent = on ? 'Sign above the line' : 'Sign above the line with the pen';
+  for (const h of [$('shint'), $('qhint')]) h.textContent = on ? 'Sign above the line with a stylus or finger' : 'Sign above the line with the pen';
 }
 let fhTimer = 0;
 function fingerHint(){
-  for (const h of [$('shint'), $('qhint')]){ h.textContent = 'Finger signing is off. Tick Sign with finger to use a finger.'; h.style.color = '#e3120b'; h.style.display = ''; }
+  for (const h of [$('shint'), $('qhint')]){ h.textContent = 'Using a finger or a basic stylus? Tick Finger or any stylus.'; h.style.color = '#e3120b'; h.style.display = ''; }
   clearTimeout(fhTimer);
   fhTimer = setTimeout(() => { for (const h of [$('shint'), $('qhint')]) h.style.color = ''; setFinger(S.finger); SP.redraw(); Q.redraw(); }, 3000);
 }
@@ -765,7 +776,7 @@ const SP = makePad($('spad'), $('shint'));
 let signing = null;
 function openSign(b){
   signing = b;
-  const pg = pages[b.pi], ar = Math.min(5, Math.max(2, (b.w * pg.w) / (b.h * pg.h)));
+  const pg = pages[b.pi], ar = Math.min(innerWidth < 640 ? 2.2 : 5, Math.max(2, (b.w * pg.w) / (b.h * pg.h)));
   $('spad').style.aspectRatio = ar; $('spad').dataset.ar = ar; $('spad').style.minHeight = '180px';
   $('signsub').textContent = `Signature ${boxes.indexOf(b) + 1} on page ${b.pi + 1} of ${pdfName}.pdf`;
   SP.strokes = JSON.parse(JSON.stringify(b.strokes));
