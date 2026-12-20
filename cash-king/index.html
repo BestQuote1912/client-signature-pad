@@ -64,6 +64,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 .filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:2px dashed var(--gold);color:var(--gold);cursor:pointer;font-weight:600}
 .filebtn:focus-within{outline:3px solid var(--gold)}
 .phbtns{display:flex;gap:10px;flex-wrap:wrap}
+.ocr{margin:0;font-size:14px;color:var(--mute);border-radius:10px}.ocr.ok{color:var(--ok);font-weight:600}.ocr.bad{color:#fff;background:var(--err);padding:8px 12px;font-weight:600}.ocr.warn{color:var(--err);font-weight:600}
 .sh{font-size:17px;margin:10px 0 0}.sh small{font-weight:400;color:var(--mute);font-size:14px}
 .doc{border:1px solid var(--rule);border-radius:12px;padding:4px 14px}.doc:has(.doct input:checked){border-color:var(--gold);background:var(--panel)}
 .doct{font-size:16px;min-height:44px;align-items:center}.docb{padding:4px 0 14px}
@@ -144,7 +145,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   <label class="f">Email<input type="email" id="s_email"></label>
   <label class="f wide"><span class="req">Address</span><textarea id="s_addr" required rows="2" style="min-height:64px"></textarea></label>
   <label class="f"><span class="req">Postcode</span><input type="text" id="s_pc" required style="text-transform:uppercase"></label>
-  <h3 class="wide sh">Photo ID <small>(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><label class="f">Passport number<input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date<input type="date" id="pp_exp"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><label class="f">Licence number<input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date<input type="date" id="dl_exp"></label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the seller's address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><label class="f">ID number<input type="text" id="ot_num"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh">Proof of address <small>(dated in the last 3 months)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_ub"><b>Utility bill</b></label><div class="grid docb" id="g_ub" hidden><label class="f">Supplier<input type="text" id="ub_sup" placeholder="e.g. British Gas, Thames Water"></label><label class="f">Bill date<input type="date" id="ub_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="ub">Take photo of utility bill</button><label class="filebtn"><input type="file" id="ubfile" data-k="ub" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ubphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_bs"><b>Bank statement</b></label><div class="grid docb" id="g_bs" hidden><label class="f">Bank<input type="text" id="bs_bank"></label><label class="f">Statement date<input type="date" id="bs_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="bs">Take photo of bank statement</button><label class="filebtn"><input type="file" id="bsfile" data-k="bs" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="bsphotos"></div></div></div></div><h3 class="wide sh">Photo of the seller</h3><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" data-k="seller" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="sellerphotos"></div></div>
+  <h3 class="wide sh">Photo ID <small>(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><p class="ocr wide" id="ocr_pp">Take a photo of the photo page, including the two lines of letters and &lt;&lt;&lt; at the bottom. The app reads the number and expiry date from it.</p><label class="f">Passport number <small>read from photo</small><input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="pp_exp"></label><label class="chk wide" id="chkl_pp" hidden><input type="checkbox" id="chk_pp">I have checked the passport on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><p class="ocr wide" id="ocr_dl">Take a clear photo of the front of the licence. The app reads the licence number and the 4b expiry date from it.</p><label class="f">Licence number <small>read from photo</small><input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date (4b) <small>read from photo</small><input type="date" id="dl_exp"></label><label class="chk wide" id="chkl_dl" hidden><input type="checkbox" id="chk_dl">I have checked the licence on the photo is in date</label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the seller's address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><p class="ocr wide" id="ocr_id">Take a photo of the ID. The app tries to read the number and expiry date from it.</p><label class="f">ID number <small>read from photo</small><input type="text" id="ot_num"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="id_exp"></label><label class="chk wide" id="chkl_id" hidden><input type="checkbox" id="chk_id">I have checked the ID on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh">Proof of address <small>(dated in the last 3 months)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_ub"><b>Utility bill</b></label><div class="grid docb" id="g_ub" hidden><label class="f">Supplier<input type="text" id="ub_sup" placeholder="e.g. British Gas, Thames Water"></label><label class="f">Bill date<input type="date" id="ub_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="ub">Take photo of utility bill</button><label class="filebtn"><input type="file" id="ubfile" data-k="ub" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ubphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_bs"><b>Bank statement</b></label><div class="grid docb" id="g_bs" hidden><p class="ocr wide" id="ocr_bs">Take a photo of the top of the statement. The app reads the bank, sort code and account number for the payment.</p><label class="f">Bank<input type="text" id="bs_bank"></label><label class="f">Statement date<input type="date" id="bs_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="bs">Take photo of bank statement</button><label class="filebtn"><input type="file" id="bsfile" data-k="bs" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="bsphotos"></div></div></div></div><h3 class="wide sh">Photo of the seller</h3><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" data-k="seller" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="sellerphotos"></div></div>
 </div></section>
 
 <section class="card"><h2><i>3</i>Item details</h2><div class="body grid">
@@ -217,7 +218,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
     <label class="f">Bank details checked against<select id="p_verify"><option value="">Not checked</option><option>Bank statement</option><option>Bank card</option><option>Banking app</option></select></label>
     <div class="wide" id="g-paybs" hidden>
       <label class="chk" id="usebs-l"><input type="checkbox" id="p_usebs">Use the bank statement taken as proof of address</label>
-      <div id="g-payphoto"><div><div class="phbtns"><button type="button" class="cambtn" data-k="pay">Take photo of bank statement</button><label class="filebtn"><input type="file" id="payfile" data-k="pay" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="payphotos"></div></div></div>
+      <div id="g-payphoto"><p class="ocr" id="ocr_pay">The app reads the sort code and account number from the photo.</p><div><div class="phbtns"><button type="button" class="cambtn" data-k="pay">Take photo of bank statement</button><label class="filebtn"><input type="file" id="payfile" data-k="pay" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="payphotos"></div></div></div>
     </div>
   </div>
   <p class="wide sub" style="margin:0" id="cashnote" hidden>For cash payments over £1,000, keep the seller's ID and proof of address on file.</p>
@@ -413,12 +414,12 @@ function renderPhotos(kind){
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.ph button'); if (!b) return;
-  photos[b.dataset.k].splice(+b.dataset.i, 1); renderPhotos(b.dataset.k);
+  photos[b.dataset.k].splice(+b.dataset.i, 1); renderPhotos(b.dataset.k); refresh();
 });
 for (const [inp, kind] of PK.map(k => [k + 'file', k])){
   $(inp).onchange = async e => {
     for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
-    e.target.value = ''; renderPhotos(kind);
+    e.target.value = ''; renderPhotos(kind); photoAdded(kind);
   };
 }
 
@@ -444,18 +445,167 @@ $('camsnap').onclick = () => {
   const k = Math.min(1, 1400 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
   c.width = Math.round(v.videoWidth*k); c.height = Math.round(v.videoHeight*k);
   c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
-  photos[cam.kind].push(c.toDataURL('image/jpeg', 0.82)); renderPhotos(cam.kind);
+  photos[cam.kind].push(c.toDataURL('image/jpeg', 0.82)); renderPhotos(cam.kind); photoAdded(cam.kind);
   cam.n++; $('camcnt').textContent = cam.n + ' taken';
   v.style.opacity = .3; setTimeout(() => v.style.opacity = '', 120);
 };
 $('camdone').onclick = camStop;
 $('camfile').onchange = async e => {
   for (const f of e.target.files){ try { photos[cam.kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
-  e.target.value = ''; renderPhotos(cam.kind);
+  e.target.value = ''; renderPhotos(cam.kind); photoAdded(cam.kind);
 };
 
+
+/* ================= read ID photos (OCR) ================= */
+// Reads the machine-readable zone (the <<< lines) on passports and ID cards, and the
+// numbered fields on UK driving licences, using Tesseract.js loaded on first use.
+const OCR_JS = 'https://cdn.jsdelivr.net/npm/tesseract.js@6.0.1/dist/tesseract.min.js';
+const ocrBusy = {}, ocrRes = {};
+let ocrWorker = null;
+function loadScript(src){ return new Promise((res, rej) => { const el = document.createElement('script'); el.src = src; el.onload = res; el.onerror = () => rej(new Error('load')); document.head.append(el); }); }
+async function getWorker(){
+  if (ocrWorker) return ocrWorker;
+  if (!window.Tesseract) await loadScript(OCR_JS);
+  ocrWorker = await Tesseract.createWorker('eng');
+  return ocrWorker;
+}
+function prep(src, scale){ // greyscale, stretch contrast, upscale small photos
+  return new Promise(res => {
+    const img = new Image(); img.onload = () => {
+      const k = scale || Math.max(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement('canvas'); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      const g = c.getContext('2d'); g.drawImage(img, 0, 0, c.width, c.height);
+      const im = g.getImageData(0, 0, c.width, c.height), a = im.data;
+      let lo = 255, hi = 0; for (let i = 0; i < a.length; i += 4){ const v = a[i]*.3 + a[i+1]*.59 + a[i+2]*.11; a[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
+      const r = 255 / Math.max(1, hi - lo); for (let i = 0; i < a.length; i += 4){ const v = (a[i] - lo) * r; a[i] = a[i+1] = a[i+2] = v; }
+      g.putImageData(im, 0, 0); res(c);
+    }; img.src = src;
+  });
+}
+const W8 = [7, 3, 1];
+const cval = ch => ch === '<' ? 0 : /\d/.test(ch) ? +ch : ch.charCodeAt(0) - 55;
+const check = (str, d) => { let t = 0; for (let i = 0; i < str.length; i++) t += cval(str[i]) * W8[i % 3]; return String(t % 10) === d; };
+const digits = s => s.replace(/[OQD]/g, '0').replace(/[IL|]/g, '1').replace(/Z/g, '2').replace(/S/g, '5').replace(/B/g, '8').replace(/G/g, '6');
+function yymmdd(s, future){
+  if (!/^\d{6}$/.test(s)) return '';
+  let y = +s.slice(0, 2); const m = s.slice(2, 4), d = s.slice(4, 6), now = new Date().getFullYear() % 100;
+  y = future ? 2000 + y : (y > now ? 1900 + y : 2000 + y);
+  if (+m < 1 || +m > 12 || +d < 1 || +d > 31) return '';
+  return `${y}-${m}-${d}`;
+}
+function parseMRZ(text){
+  const lines = text.toUpperCase().split('\n').map(l => l.replace(/[\s«]/g, c => c === '«' ? '<' : '').replace(/[^A-Z0-9<]/g, '')).filter(l => l.length >= 28 && /<</.test(l + '<<'));
+  for (let i = 0; i < lines.length; i++){
+    const l1 = lines[i], l2 = lines[i+1] || '';
+    // passport (TD3): 2 lines of 44
+    if (/^P/.test(l1) && l2.length >= 42){
+      const L = (l2 + '<<').slice(0, 44);
+      const num = L.slice(0, 9), nc = L[9], dob = digits(L.slice(13, 19)), dc = digits(L[19]), exp = digits(L.slice(21, 27)), ec = digits(L[27]);
+      const names = l1.slice(5).split('<<'), name = [ (names[1] || '').replace(/<+/g, ' ').trim(), (names[0] || '').replace(/<+/g, ' ').trim() ].filter(Boolean).join(' ');
+      return {type: 'passport', num: num.replace(/</g, ''), numOk: check(num, digits(nc)), dob: yymmdd(dob), dobOk: check(dob, dc), exp: yymmdd(exp, true), expOk: check(exp, ec), country: l1.slice(2, 5).replace(/</g, ''), name};
+    }
+    // ID card (TD1): 3 lines of 30
+    if (/^[AIC]/.test(l1) && l2.length >= 28){
+      const num = l1.slice(5, 14), nc = digits(l1[14] || ''), dob = digits(l2.slice(0, 6)), dc = digits(l2[6] || ''), exp = digits(l2.slice(8, 14)), ec = digits(l2[14] || '');
+      return {type: 'id', num: num.replace(/</g, ''), numOk: check(num, nc), dob: yymmdd(dob), dobOk: check(dob, dc), exp: yymmdd(exp, true), expOk: check(exp, ec), country: l1.slice(2, 5).replace(/</g, '')};
+    }
+  }
+  return null;
+}
+function parseDates(text){
+  const out = [], re = /(\d{2})[.\/\- ](\d{2})[.\/\- ](\d{4})/g; let m;
+  while ((m = re.exec(text))){ if (+m[2] >= 1 && +m[2] <= 12 && +m[1] >= 1 && +m[1] <= 31) out.push({iso: `${m[3]}-${m[2]}-${m[1]}`, at: m.index}); }
+  return out;
+}
+function parseLicence(text){
+  const T = text.toUpperCase(), flat = T.replace(/\s+/g, '');
+  const num = (flat.match(/[A-Z9]{5}\d{6}[A-Z9]{2}\d[A-Z]{2}/) || [])[0] || '';
+  const dates = parseDates(T);
+  let exp = '';
+  const m = T.match(/4B[.,:]?\s*(\d{2}[.\/\- ]\d{2}[.\/\- ]\d{4})/);
+  if (m) exp = parseDates(m[1])[0]?.iso || '';
+  if (!exp && dates.length >= 2) exp = dates.map(d => d.iso).sort().pop(); // expiry is the latest date on the card
+  let dob = '';
+  const b = T.match(/(?:^|\s)3[.,:]?\s*(\d{2}[.\/\- ]\d{2}[.\/\- ]\d{4})/);
+  if (b) dob = parseDates(b[1])[0]?.iso || '';
+  return {type: 'licence', num, exp, dob, expOk: !!m};
+}
+function idStatus(k){
+  const el = $('ocr_' + k); if (!el || ocrBusy[k]) return;
+  const r = ocrRes[k], ex = $(k + '_exp').value, today = $('date').value || isoToday();
+  const name = {pp: 'passport', dl: 'licence', id: 'ID'}[k];
+  if (!photos[k].length){ el.className = 'ocr wide'; return; }
+  if (ex && ex < today){ el.className = 'ocr wide bad'; el.textContent = `EXPIRED: this ${name} expired on ${ukDate(ex)}. Ask the seller for a different, in-date ID.`; return; }
+  const extra = [];
+  if (r && r.dob && $('s_dob').value && r.dob !== $('s_dob').value) extra.push(`The date of birth on the ${name} (${ukDate(r.dob)}) doesn't match the seller's date of birth.`);
+  if (ex){
+    el.className = 'ocr wide ' + (extra.length ? 'warn' : 'ok');
+    el.textContent = (r && r.exp === ex ? `Read from photo: ${name}${r.num ? ' ' + r.num : ''}, ` : `${name[0].toUpperCase() + name.slice(1)} `) + `in date, expires ${ukDate(ex)}.` + (r && r.exp === ex && r.uncertain ? ' Check this against the photo.' : '') + (extra.length ? ' ' + extra.join(' ') : '');
+    return;
+  }
+  el.className = 'ocr wide warn';
+  el.textContent = (r === false ? 'The app couldn\'t read the photo (no internet?). ' : `Couldn't read the expiry date from the photo. `) + 'Try a sharper, straight-on photo, or check the expiry date yourself and tick the box below.' + (extra.length ? ' ' + extra.join(' ') : '');
+}
+async function readId(k){
+  const src = photos[k][photos[k].length - 1]; if (!src) return;
+  ocrBusy[k] = true; const el = $('ocr_' + k); el.className = 'ocr wide'; el.textContent = 'Reading the photo… (the first time takes a few seconds)';
+  try {
+    const w = await getWorker();
+    const {data} = await w.recognize(await prep(src));
+    let r = parseMRZ(data.text);
+    if (r) r.uncertain = !(r.expOk && r.numOk);
+    if (!r && k === 'dl') r = parseLicence(data.text), r.uncertain = !r.expOk;
+    if (!r){ const ds = parseDates(data.text).map(d => d.iso).sort(); r = {exp: ds.length ? ds.pop() : '', uncertain: true}; }
+    ocrRes[k] = r;
+    const set = (id, v) => { if (v && !$(id).value) $(id).value = v; };
+    if (r.exp && (!r.uncertain || !$(k + '_exp').value)) $(k + '_exp').value = r.exp;
+    set(k === 'pp' ? 'pp_num' : k === 'dl' ? 'dl_num' : 'ot_num', r.num);
+    if (r.dob) set('s_dob', r.dob);
+    if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
+  } catch (e){ ocrRes[k] = false; }
+  ocrBusy[k] = false; refresh();
+}
+const BANKS = ['Barclays', 'HSBC', 'Lloyds', 'NatWest', 'Santander', 'Halifax', 'Nationwide', 'Monzo', 'Starling', 'TSB', 'Metro Bank', 'Co-operative Bank', 'Royal Bank of Scotland', 'Bank of Scotland', 'Virgin Money', 'First Direct', 'Chase', 'Revolut', 'Ulster Bank', 'Danske', 'Coutts', 'Clydesdale', 'Yorkshire Bank', 'Tide', 'Kroo', 'Zopa'];
+function parseStatement(text){
+  const T = text.replace(/[|]/g, ' '), U = T.toUpperCase();
+  const near = (re, label) => { const i = U.search(label); const zone = i >= 0 ? T.slice(i, i + 80) : ''; return (zone.match(re) || T.match(re) || [])[0] || ''; };
+  let sort = near(/\b\d{2}\s?[-–.]\s?\d{2}\s?[-–.]\s?\d{2}\b/, /SORT\s*CODE/);
+  sort = sort.replace(/\D/g, '').replace(/(\d{2})(\d{2})(\d{2})/, '$1-$2-$3');
+  const ai = U.search(/ACCOUNT\s*(NO|NUMBER|NUM)/);
+  let acc = ((ai >= 0 ? T.slice(ai, ai + 60) : '').match(/\b\d{8}\b/) || [])[0] || '';
+  if (!acc){ const all = (T.match(/\b\d{8}\b/g) || []).filter(n => !/^(19|20)\d{6}$/.test(n)); if (all.length) acc = all[0]; }
+  const nm = T.match(/ACCOUNT\s*NAME[:\s]*([A-Z][A-Za-z .'-]{2,40})/i);
+  const bank = BANKS.find(b => U.includes(b.toUpperCase())) || '';
+  const ds = parseDates(T).map(d => d.iso).sort();
+  return {sort: sort.length === 8 ? sort : '', acc, name: nm ? nm[1].trim().replace(/\s+(SORT|ACCOUNT).*$/i, '') : '', bank, date: ds.pop() || ''};
+}
+async function readStatement(k){
+  const src = photos[k][photos[k].length - 1]; if (!src) return;
+  const el = $('ocr_' + k); ocrBusy[k] = true; el.className = 'ocr wide'; el.textContent = 'Reading the bank details from the statement…';
+  try {
+    const w = await getWorker();
+    const {data} = await w.recognize(await prep(src));
+    const r = parseStatement(data.text), got = [];
+    const set = (id, v, label) => { if (v && !$(id).value){ $(id).value = v; got.push(label); } };
+    if (k === 'bs'){ set('bs_bank', r.bank, 'bank'); set('bs_date', r.date, 'statement date'); }
+    const forPay = k === 'pay' || (k === 'bs' && $('p_method').value !== 'Cash');
+    if (forPay){ set('p_sort', r.sort, 'sort code'); set('p_acc', r.acc, 'account number'); set('p_accname', r.name || (r.sort || r.acc ? $('s_name').value.trim() : ''), 'account name'); }
+    const found = [r.sort && 'sort code ' + r.sort, r.acc && 'account ' + r.acc].filter(Boolean);
+    el.className = 'ocr wide ' + (found.length ? 'ok' : 'warn');
+    el.textContent = found.length ? `Read from statement: ${found.join(', ')}${r.bank ? ' (' + r.bank + ')' : ''}. ${got.length ? 'Filled in the payment details. ' : ''}Check them against the photo.` : 'Couldn\'t read the sort code or account number. Try a sharper photo of the top of the statement, or type them in.';
+    if (k === 'bs' && r.date){ const old = daysBetween(r.date, $('date').value || isoToday()); if (old > 92){ el.className = 'ocr wide warn'; el.textContent += ` The statement looks to be dated ${ukDate(r.date)}, more than 3 months ago.`; } }
+  } catch (e){ el.className = 'ocr wide warn'; el.textContent = 'The app couldn\'t read the photo (no internet?). Type the bank details in.'; }
+  ocrBusy[k] = false; refresh();
+}
+function photoAdded(k){
+  if (ocrBusy[k]) return;
+  if (['pp', 'dl', 'id'].includes(k)) readId(k);
+  else if (k === 'bs' || k === 'pay') readStatement(k);
+  else refresh();
+}
+
 /* ================= form fields ================= */
-const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','d_dl','dl_num','dl_exp','dl_addr','d_id','ot_type','ot_num','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
+const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','chk_pp','d_dl','dl_num','dl_exp','dl_addr','chk_dl','d_id','ot_type','ot_num','id_exp','chk_id','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
   'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk',
   'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','v_hpi','i_desc','i_acc',
   'bb_days','bb_end','bb_price','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
@@ -558,6 +708,7 @@ function refresh(){
   const m = $('p_method').value;
   $('g-bank').hidden = m !== 'Bank transfer';
   for (const k of ['pp', 'dl', 'id', 'ub', 'bs']) $('g_' + k).hidden = !$('d_' + k).checked;
+  for (const k of ['pp', 'dl', 'id']){ const ex = $(k + '_exp').value; $('chkl_' + k).hidden = !!ex || !photos[k].length || ocrBusy[k]; idStatus(k); }
   $('g-paybs').hidden = $('p_verify').value !== 'Bank statement';
   $('usebs-l').hidden = !$('d_bs').checked;
   $('g-payphoto').hidden = $('d_bs').checked && $('p_usebs').checked;
@@ -602,9 +753,10 @@ function problems(d){
   const ids = [['pp', 'pp_num', 'passport'], ['dl', 'dl_num', 'driving licence'], ['id', 'ot_num', 'photo ID']].filter(([k]) => d['d_' + k]);
   if (!ids.length) out.push('Record at least one photo ID: passport, driving licence or other photo ID.');
   for (const [k, n, name] of ids){
-    if (!d[n]) out.push(`Enter the ${name} number.`);
     if (!photos[k].length) out.push(`Take a photo of the ${name}.`);
-    const ex = d[k === 'id' ? '' : k + '_exp']; if (ex && ex < d.date) out.push(`The ${name} has expired.`);
+    const ex = d[k + '_exp'];
+    if (ex && ex < d.date) out.push(`The ${name} expired on ${ukDate(ex)}. Ask for a different, in-date ID.`);
+    else if (!ex && photos[k].length && !d['chk_' + k]) out.push(`The app couldn't read the ${name} expiry date. Check it on the photo and tick the box to confirm it's in date.`);
   }
   for (const [k, name] of [['ub', 'utility bill'], ['bs', 'bank statement']]) if (d['d_' + k] && !photos[k].length) out.push(`Take a photo of the ${name}.`);
   if (d.p_verify === 'Bank statement' && !(d.d_bs && d.p_usebs) && !photos.pay.length) out.push('Take a photo of the bank statement used for the payment details.');
@@ -727,9 +879,9 @@ async function buildPdf(d){
   heading('Seller');
   table([['Full name', d.s_name], ['Date of birth', ukDate(d.s_dob)], ['Address', `${d.s_addr}\n${d.s_pc.toUpperCase()}`], ['Mobile', d.s_phone], ['Email', d.s_email],
     ['Photo ID', d.s_idtype ? `${d.s_idtype}, number ${d.s_idnum}` : ''], ['Proof of address', d.s_poa],
-    ['Passport', d.d_pp ? `${d.pp_country ? d.pp_country + ', ' : ''}number ${d.pp_num.toUpperCase()}${d.pp_exp ? ', expires ' + ukDate(d.pp_exp) : ''}` : ''],
-    ['Driving licence', d.d_dl ? `Number ${d.dl_num.toUpperCase()}${d.dl_exp ? ', expires ' + ukDate(d.dl_exp) : ''}${d.dl_addr ? ', address matches' : ''}` : ''],
-    ['Other photo ID', d.d_id ? `${d.ot_type || 'Photo ID'}, number ${d.ot_num}` : ''],
+    ['Passport', d.d_pp ? `${d.pp_country ? d.pp_country + ', ' : ''}${d.pp_num ? 'number ' + d.pp_num.toUpperCase() : 'number on photo'}${d.pp_exp ? ', expires ' + ukDate(d.pp_exp) : d.chk_pp ? ', checked in date by staff' : ''}` : ''],
+    ['Driving licence', d.d_dl ? `${d.dl_num ? 'Number ' + d.dl_num.toUpperCase() : 'Number on photo'}${d.dl_exp ? ', expires ' + ukDate(d.dl_exp) : d.chk_dl ? ', checked in date by staff' : ''}${d.dl_addr ? ', address matches' : ''}` : ''],
+    ['Other photo ID', d.d_id ? `${d.ot_type || 'Photo ID'}${d.ot_num ? ', number ' + d.ot_num : ''}${d.id_exp ? ', expires ' + ukDate(d.id_exp) : d.chk_id ? ', checked in date by staff' : ''}` : ''],
     ['Utility bill', d.d_ub ? `${d.ub_sup || 'Utility bill'}${d.ub_date ? ', dated ' + ukDate(d.ub_date) : ''}` : ''],
     ['Bank statement', d.d_bs ? `${d.bs_bank || 'Bank statement'}${d.bs_date ? ', dated ' + ukDate(d.bs_date) : ''}` : '']]);
 
