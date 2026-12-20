@@ -126,7 +126,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v16c</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v17</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -167,7 +167,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
     <option value="">Choose…</option><option>Gold and jewellery</option><option>Watch</option><option>Mobile phone</option><option>Laptop or computer</option><option>Tablet</option><option>Games console</option><option>Car</option><option>Van</option><option>Motorbike</option><option>Motorhome or caravan</option><option>Trailer</option><option>Tools</option><option>Other</option></select></label>
   <label class="f"><span class="req">Make / brand</span><input type="text" id="i_make" required></label>
   <label class="f">Model<input type="text" id="i_model"></label>
-  <label class="f"><span id="serlab">Serial number</span><input type="text" id="i_serial"></label>
+  <label class="f"><span id="serlab">Serial number</span><input type="text" id="i_serial"></label><div class="wide codeph"><div class="phbtns"><button type="button" class="cambtn" data-k="ser">Take photo of <span id="serlab2">serial number</span></button><label class="filebtn"><input type="file" id="serfile" data-k="ser" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><p class="ocr wide" id="ocr_ser" hidden></p><div class="photos" id="serphotos"></div></div>
   <label class="f"><span class="req">Condition</span><select id="i_cond" required><option value="">Choose…</option><option>New / sealed</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option><option>Faulty / for parts</option></select></label>
   <label class="f">Quantity<input type="number" id="i_qty" min="1" value="1" inputmode="numeric"></label>
 
@@ -186,7 +186,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   </div>
   <div class="wide grid" id="g-veh" hidden>
     <label class="f">Registration<input type="text" id="v_reg" style="text-transform:uppercase"></label>
-    <label class="f">VIN / chassis number<input type="text" id="v_vin" style="text-transform:uppercase"></label>
+    <label class="f">VIN / chassis number<input type="text" id="v_vin" style="text-transform:uppercase"></label><div class="wide codeph"><div class="phbtns"><button type="button" class="cambtn" data-k="vin">Take photo of VIN</button><label class="filebtn"><input type="file" id="vinfile" data-k="vin" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><p class="ocr wide" id="ocr_vin" hidden></p><div class="photos" id="vinphotos"></div></div>
     <label class="f">Mileage<input type="number" id="v_miles" min="0" inputmode="numeric"></label>
     <label class="f">Year<input type="number" id="v_year" min="1900" max="2100" inputmode="numeric"></label>
     <label class="f">Colour<input type="text" id="v_colour"></label>
@@ -287,7 +287,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 16c (20 Dec 2026, 16:35)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 17 (20 Dec 2026, 16:45)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -407,8 +407,8 @@ $('undo-s').onclick = () => padS.undo(); $('clear-s').onclick = () => padS.clear
 $('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear();
 
 /* ================= photos ================= */
-const OCRK = ['pp', 'dl', 'id', 'bs', 'pay', 'scan'];
-const PK = ['scan', 'id', 'item', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
+const OCRK = ['pp', 'dl', 'id', 'bs', 'pay', 'scan', 'ser', 'vin'];
+const PK = ['scan', 'id', 'item', 'ser', 'vin', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
 const photos = Object.fromEntries(PK.map(k => [k, []]));
 function shrink(file, max = 1400){
   return new Promise((res, rej) => {
@@ -825,7 +825,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v16c · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v17 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -972,6 +972,41 @@ function parseStatement(text){
   const ds = parseDates(T).map(d => d.iso).sort();
   return {sort: sort.length === 8 ? sort : '', acc, name: nm ? nm[1].trim().replace(/\s+(SORT|ACCOUNT).*$/i, '') : '', bank, date: ds.pop() || ''};
 }
+// Serial number, IMEI or VIN from a photo of the label or plate
+function parseCode(text, kind){
+  const U = text.toUpperCase(), toks = U.split(/[\s|:;,]+/).map(t => t.replace(/^[^A-Z0-9]+|[^A-Z0-9-/]+$/g, '')).filter(Boolean);
+  if (kind === 'vin'){ // 17 characters, never I, O or Q
+    const flat = U.replace(/[^A-Z0-9\n ]/g, '');
+    const cands = [...toks, ...flat.split('\n').map(l => l.replace(/\s+/g, ''))].map(t => t.replace(/[OQ]/g, '0').replace(/I/g, '1'));
+    for (const t of cands){ const m = t.match(/[A-HJ-NPR-Z0-9]{17}/); if (m && /\d/.test(m[0]) && /[A-Z]/.test(m[0])) return m[0]; }
+    return '';
+  }
+  const luhn = n => { let t = 0; for (let i = 0; i < n.length; i++){ let d = +n[n.length - 1 - i]; if (i % 2){ d *= 2; if (d > 9) d -= 9; } t += d; } return t % 10 === 0; };
+  const imei = (U.replace(/[\s-]/g, '').match(/\d{15}/g) || []).find(luhn); // IMEI: 15 digits with a check digit
+  if (kind === 'imei' || imei) return imei || '';
+  const lab = U.match(/(?:S\/?N|SERIAL(?:\s*(?:NO|NUMBER|NUM))?|SER\.?\s*NO)[\s.:#]*([A-Z0-9][A-Z0-9-\/]{3,24})/);
+  if (lab) return lab[1];
+  const good = toks.filter(t => t.length >= 6 && t.length <= 25 && /\d/.test(t) && /^[A-Z0-9-\/]+$/.test(t) && !/^\d{1,2}[-\/]\d{1,2}[-\/]\d{2,4}$/.test(t));
+  return good.sort((a, b) => b.length - a.length)[0] || '';
+}
+async function readCode(k){
+  const src = hiRes[k] || photos[k][photos[k].length - 1]; if (!src) return;
+  const el = $('ocr_' + k), field = k === 'vin' ? 'v_vin' : 'i_serial', kind = k === 'vin' ? 'vin' : $('i_cat').value === 'Mobile phone' ? 'imei' : 'serial';
+  const name = {vin: 'VIN', imei: 'IMEI number', serial: 'serial number'}[kind];
+  ocrBusy[k] = true; el.hidden = false; el.className = 'ocr wide'; el.textContent = `Reading the ${name} from the photo…`;
+  try {
+    const w = await getWorker(); let got = '';
+    for (const psm of ['6', '11']){
+      await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: psm});
+      const {data} = await w.recognize(await prep(src, {target: 2000}));
+      got = parseCode(data.text, kind); if (got) break;
+    }
+    await w.setParameters({tessedit_pageseg_mode: '3'});
+    if (got){ $(field).value = got; el.className = 'ocr wide ok'; el.textContent = `Read from photo: ${name} ${got}. Check it against the photo.`; }
+    else { el.className = 'ocr wide warn'; el.textContent = `Couldn't read the ${name}. Type it in; the photo is kept with the agreement.`; }
+  } catch (e){ el.className = 'ocr wide warn'; el.textContent = `Couldn't read the photo. Type the ${name} in; the photo is kept with the agreement.`; }
+  ocrBusy[k] = false; refresh();
+}
 async function readStatement(k){
   const src = hiRes[k] || photos[k][photos[k].length - 1]; if (!src) return;
   const el = $('ocr_' + k); ocrBusy[k] = true; el.className = 'ocr wide'; el.textContent = 'Reading the bank details from the statement…';
@@ -994,6 +1029,7 @@ function photoAdded(k){
   if (ocrBusy[k]) return;
   if (['pp', 'dl', 'id', 'scan'].includes(k)) readId(k);
   else if (k === 'bs' || k === 'pay') readStatement(k);
+  else if (k === 'ser' || k === 'vin') readCode(k);
   else refresh();
 }
 
@@ -1096,6 +1132,7 @@ function refresh(){
   $('g-tech').hidden = !TECH.includes(cat);
   $('g-veh').hidden = !VEH.includes(cat);
   $('serlab').textContent = cat === 'Mobile phone' ? 'IMEI number' : cat === 'Watch' ? 'Serial / reference number' : 'Serial number';
+  $('serlab2').textContent = cat === 'Mobile phone' ? 'IMEI number' : 'serial number';
   $('g-bb').hidden = t !== 'buyback';
   $('bb_days').required = $('bb_price').required = t === 'buyback';
   const m = $('p_method').value;
@@ -1335,6 +1372,8 @@ async function buildPdf(d){
   y -= 16 + sw/3 + 34;
 
   await images(d.photos_item || [], 'Photographs of the item');
+  await images(d.photos_ser || [], d.i_cat === 'Mobile phone' ? 'IMEI number' : 'Serial number');
+  await images(d.photos_vin || [], 'VIN / chassis number');
   await images(d.photos_seller || [], 'Photograph of the seller');
   await images(d.photos_pp || [], 'Passport');
   await images(d.photos_dl || [], 'Driving licence');
