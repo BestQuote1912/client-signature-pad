@@ -145,7 +145,8 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 </div></section>
 
 <section class="card"><h2><i>2</i>Seller details</h2><div class="body grid">
-  <label class="chk wide fillid"><input type="checkbox" id="fill_id" checked><span><b>Fill in seller details from ID</b><br><small>Take the passport or driving licence photo first. The name, date of birth and (from a licence) address are filled in from it.</small></span></label>
+  <label class="chk wide fillid"><input type="checkbox" id="fill_id" checked><span><b>Fill in seller details from ID</b><br><small>Tap Scan ID and photograph the passport or driving licence. The app works out which it is, ticks the right box and fills in the name, date of birth and (from a licence) address.</small></span></label>
+  <div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="scan">Scan ID</button><label class="filebtn"><input type="file" id="scanfile" data-k="scan" accept="image/*" class="vh pfile" multiple>Choose ID photo</label></div><div class="photos" id="scanphotos"></div></div>
   <p class="ocr wide" id="fillmsg" hidden></p>
   <h3 class="wide sh">Photo ID <small>(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><p class="ocr wide" id="ocr_pp">Take a photo of the photo page, including the two lines of letters and &lt;&lt;&lt; at the bottom. The app reads the number and expiry date from it.</p><label class="f">Passport number <small>read from photo</small><input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="pp_exp"></label><label class="chk wide" id="chkl_pp" hidden><input type="checkbox" id="chk_pp">I have checked the passport on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><p class="ocr wide" id="ocr_dl">Take a clear photo of the front of the licence. The app reads the licence number and the 4b expiry date from it.</p><label class="f">Licence number <small>read from photo</small><input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date (4b) <small>read from photo</small><input type="date" id="dl_exp"></label><label class="chk wide" id="chkl_dl" hidden><input type="checkbox" id="chk_dl">I have checked the licence on the photo is in date</label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the seller's address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><p class="ocr wide" id="ocr_id">Take a photo of the ID. The app tries to read the number and expiry date from it.</p><label class="f">ID number <small>read from photo</small><input type="text" id="ot_num"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="id_exp"></label><label class="chk wide" id="chkl_id" hidden><input type="checkbox" id="chk_id">I have checked the ID on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh">Seller</h3>
   <label class="f"><span class="req">Full name</span><input type="text" id="s_name" required autocomplete="off"></label>
@@ -402,8 +403,8 @@ $('undo-s').onclick = () => padS.undo(); $('clear-s').onclick = () => padS.clear
 $('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear();
 
 /* ================= photos ================= */
-const OCRK = ['pp', 'dl', 'id', 'bs', 'pay'];
-const PK = ['id', 'item', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
+const OCRK = ['pp', 'dl', 'id', 'bs', 'pay', 'scan'];
+const PK = ['scan', 'id', 'item', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
 const photos = Object.fromEntries(PK.map(k => [k, []]));
 function shrink(file, max = 1400){
   return new Promise((res, rej) => {
@@ -470,6 +471,7 @@ function addShot(kind, src, w, h){ // src: image or video element
   if (OCRK.includes(kind)){ const hh = document.createElement('canvas'), q = Math.min(1, 2600 / Math.max(w, h)); hh.width = Math.round(w*q); hh.height = Math.round(h*q); hh.getContext('2d').drawImage(src, 0, 0, hh.width, hh.height); hiRes[kind] = hh.toDataURL('image/jpeg', 0.92); }
   renderPhotos(kind); photoAdded(kind);
   cam.n++; $('camcnt').textContent = cam.n + ' taken';
+  if (kind === 'scan') camStop();
 }
 $('camsnap').onclick = async () => {
   const v = $('camv'); if (!v.videoWidth || $('camsnap').disabled) return;
@@ -542,8 +544,8 @@ function yymmdd(s, future){
 }
 function parseTD3(lines){
   // passport line 2: number(9) check nationality(3) dob(6) check sex expiry(6) check ...
-  for (const raw of lines){
-    const L = raw.replace(/[^A-Z0-9<]/g, '');
+  for (let li = 0; li < lines.length; li++){
+    const raw = lines[li], L = raw.replace(/[^A-Z0-9<]/g, '');
     for (let i = 0; i + 28 <= L.length; i++){
       const seg = L.slice(i, i + 28);
       const nat = seg.slice(10, 13), dob = digits(seg.slice(13, 19)), dc = digits(seg[19]), sex = seg[20], exp = digits(seg.slice(21, 27)), ec = digits(seg[27]);
@@ -552,6 +554,7 @@ function parseTD3(lines){
       const num = seg.slice(0, 9).replace(/O/g, '0');
       const r = {type: 'passport', num: num.replace(/</g, ''), numOk: check(num, digits(seg[9])), dob: yymmdd(dob), dobOk: check(dob, dc), exp: yymmdd(exp, true), expOk: true, country: nat.replace(/0/g, 'O').replace(/</g, '')};
       if (!r.dobOk) r.dob = '';
+      r.line = li;
       if (r.exp) return r;
     }
   }
@@ -563,7 +566,7 @@ function parseMRZ(text){
   const td3 = parseTD3(lines0);
   if (td3){
     // line 1: P<GBRSURNAME<<GIVEN<NAMES<<<<
-    const l1 = lines0.find(l => /^P[A-Z<0][A-Z<0]{3}[A-Z]+<<?[A-Z]/.test(l.replace(/[^A-Z0-9<]/g, '')));
+    const l1 = lines0.find(l => /^P[A-Z<0][A-Z<0]{3}[A-Z]+<<?[A-Z]/.test(l.replace(/[^A-Z0-9<]/g, ''))) || [lines0[td3.line - 1], lines0[td3.line - 2]].find(l => l && /<</.test(l) && /^[A-Z0-9<]{30,}$/.test(l.replace(/[^A-Z0-9<]/g, '')));
     if (l1){
       const parts = l1.replace(/[^A-Z0-9<]/g, '').slice(5).replace(/0/g, 'O').replace(/[^A-Z<]/g, '').split(/<<+/).filter(Boolean);
       const sur = (parts[0] || '').replace(/</g, ' ').trim(), giv = (parts[1] || '').replace(/</g, ' ').replace(/(\s[KC]+)+$/, '').trim();
@@ -627,9 +630,10 @@ function idStatus(k){
 }
 async function readId(k){
   const src = hiRes[k] || photos[k][photos[k].length - 1]; if (!src) return;
-  ocrBusy[k] = true; const el = $('ocr_' + k); el.className = 'ocr wide';
+  ocrBusy[k] = true; let el = $(k === 'scan' ? 'fillmsg' : 'ocr_' + k); el.hidden = false; el.className = 'ocr wide';
   const say = t => el.textContent = t;
   say('Reading the photo… (the first time takes a few seconds)');
+  const scan = k === 'scan';
   try {
     const w = await getWorker();
     let r = null, texts = [];
@@ -637,10 +641,25 @@ async function readId(k){
       // the <<< lines: read only letters, digits and <, trying the bottom of the photo first, then other ways round
       await w.setParameters({tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6'});
       const tries = [[0, .45], [0, 1], [90, .45], [270, .45], [180, .45]];
-      for (let i = 0; i < tries.length && !r; i++){
+      for (let i = 0; i < tries.length && !(r && r.name); i++){
+        if (r && r.rot !== undefined && tries[i][0] !== r.rot) continue; // found it this way up: only retry that way for the name
         say(`Reading the photo… (${i + 1} of ${tries.length})`);
         const {data} = await w.recognize(await prep(src, {rot: tries[i][0], bottom: tries[i][1], target: 2000}));
-        r = parseMRZ(data.text);
+        const got = parseMRZ(data.text);
+        if (got && (!r || got.name)){ if (r && !got.dob) got.dob = r.dob; r = got; r.rot = tries[i][0]; }
+      }
+      if (r && !r.name){ // one more go at the name line: normal reading (no character limit), tighter crop
+        await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
+        const {data} = await w.recognize(await prep(src, {rot: r.rot, bottom: .32, target: 2400}));
+        const got = parseMRZ(data.text);
+        if (got && got.name) r.name = got.name;
+        else {
+          const l = data.text.toUpperCase().split('\n').map(x => x.replace(/[«‹]/g, '<').trim()).find(x => /^P\s?[<KC(\[]\s?[A-Z]{3}/.test(x) && x.length > 20);
+          if (l){
+            const parts = l.replace(/\s+/g, '').slice(5).replace(/(KK+|CC+|<+|\(+)/g, m => m.length >= 2 ? '|' : m === '<' ? ' ' : m).split('|').map(x => x.replace(/[^A-Z ]/g, '').trim()).filter(Boolean);
+            if (parts[0]) r.name = [parts[1] || '', parts[0]].filter(Boolean).join(' ');
+          }
+        }
       }
       await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
     }
@@ -650,10 +669,18 @@ async function readId(k){
         say('Reading the printed details…');
         const {data} = await w.recognize(await prep(src, {rot}));
         texts.push(data.text);
-        if (k === 'dl'){ const l = parseLicence(data.text); if (l.exp || l.num){ r = l; r.uncertain = !l.expOk; break; } }
+        if (k === 'dl' || scan){ const l = parseLicence(data.text); if (l.num || (k === 'dl' && l.exp) || /DRIVING\s*LICEN[CS]E/i.test(data.text)){ r = l; r.uncertain = !l.expOk; break; } }
         else if (parseDates(data.text).length >= 2) break;
       }
       if (!r){ const ds = parseDates(texts.join('\n')).map(d => d.iso).sort(); r = {exp: ds.length ? ds.pop() : '', uncertain: true}; }
+    }
+    if (scan){ // work out which ID it is, tick that box and move the photo there
+      const t = r.type === 'passport' ? 'pp' : r.type === 'licence' ? 'dl' : 'id';
+      photos[t].push(photos.scan.pop()); hiRes[t] = hiRes.scan; photos.scan = []; delete hiRes.scan;
+      renderPhotos('scan'); renderPhotos(t);
+      $('d_' + t).checked = true; $('g_' + t).hidden = false;
+      ocrBusy.scan = false; k = t;
+      if (!r.type){ $('ot_type').value = $('ot_type').value || 'Photo ID'; }
     }
     ocrRes[k] = r;
     const set = (id, v) => { if (v && !$(id).value) $(id).value = v; };
@@ -673,9 +700,11 @@ async function readId(k){
     const fm = $('fillmsg'), from = {pp: 'passport', dl: 'driving licence', id: 'ID'}[k];
     fm.hidden = !fill;
     fm.className = 'ocr wide ' + (filled.length ? 'ok' : 'warn');
-    fm.textContent = filled.length ? `Filled in the seller's ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the seller's details from the ${from} photo. Type them in, or try a sharper photo.`;
+    const kind = scan ? `Recognised as ${k === 'pp' ? 'a passport' : k === 'dl' ? 'a driving licence' : 'photo ID (type not recognised, so it\'s under Other photo ID)'} and ticked it. ` : '';
+    fm.hidden = !fill && !scan;
+    fm.textContent = kind + (filled.length ? `Filled in the seller's ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the seller's details from the ${from} photo. Type them in, or try a sharper photo.`);
     if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
-  } catch (e){ ocrRes[k] = false; }
+  } catch (e){ ocrRes[k] = false; if (k === 'scan'){ el.className = 'ocr wide warn'; el.textContent = 'The app couldn\'t read the photo (no internet?). Tick the ID type below and add the photo there.'; } }
   ocrBusy[k] = false; refresh();
 }
 const BANKS = ['Barclays', 'HSBC', 'Lloyds', 'NatWest', 'Santander', 'Halifax', 'Nationwide', 'Monzo', 'Starling', 'TSB', 'Metro Bank', 'Co-operative Bank', 'Royal Bank of Scotland', 'Bank of Scotland', 'Virgin Money', 'First Direct', 'Chase', 'Revolut', 'Ulster Bank', 'Danske', 'Coutts', 'Clydesdale', 'Yorkshire Bank', 'Tide', 'Kroo', 'Zopa'];
@@ -712,7 +741,7 @@ async function readStatement(k){
 }
 function photoAdded(k){
   if (ocrBusy[k]) return;
-  if (['pp', 'dl', 'id'].includes(k)) readId(k);
+  if (['pp', 'dl', 'id', 'scan'].includes(k)) readId(k);
   else if (k === 'bs' || k === 'pay') readStatement(k);
   else refresh();
 }
