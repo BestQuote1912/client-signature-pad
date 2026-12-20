@@ -126,7 +126,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v16</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v16b</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -287,7 +287,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 16 (20 Dec 2026, 16:15)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 16b (20 Dec 2026, 16:30)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -803,7 +803,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v16 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v16b · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -931,6 +931,7 @@ async function readId(k){
     const kind = scan ? `Recognised as ${k === 'pp' ? 'a passport' : k === 'dl' ? 'a driving licence' : 'photo ID (type not recognised, so it\'s under Other photo ID)'} and ticked it. ` : '';
     fm.hidden = !fill && !scan;
     fm.textContent = kind + (filled.length ? `Filled in the seller's ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the seller's details from the ${from} photo. Type them in, or try a sharper photo.`);
+    if (filled.length && !filled.includes('address')) fm.textContent += k === 'dl' ? ' Couldn\'t read the address (field 8): type it in, or try a sharper photo of the licence.' : ` A ${k === 'pp' ? 'passport' : 'photo ID'} doesn't show an address: tap Scan ID again for the driving licence to fill the address and postcode, or type them in.`;
     if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
     log.push(`${ms()} result: ${r.type || 'unknown'}; number ${r.num ? 'yes' : 'no'}${r.numOk ? ' (checked)' : ''}, expiry ${r.exp ? 'yes' : 'no'}, birth date ${r.dob ? 'yes' : 'no'}, name ${r.name ? 'yes' : 'no'}${r.addr ? ', address yes' : ''}`); showLog();
   } catch (e){
