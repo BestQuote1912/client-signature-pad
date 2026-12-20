@@ -63,6 +63,14 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 .ph button{position:absolute;top:4px;right:4px;min-height:0;width:28px;height:28px;padding:0;border-radius:50%;background:#000c;color:#fff;border:0;font-size:16px;line-height:1}
 .filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:2px dashed var(--gold);color:var(--gold);cursor:pointer;font-weight:600}
 .filebtn:focus-within{outline:3px solid var(--gold)}
+.phbtns{display:flex;gap:10px;flex-wrap:wrap}
+.cambtn{background:var(--gold);border-color:transparent;color:#fff}
+#cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
+#cam video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+#cam .bar{display:flex;gap:10px;justify-content:center;align-items:center;padding:14px;flex-wrap:wrap}
+#cam .bar button{background:#fff;color:#16203a;border-color:#fff}
+#cam .snap{width:72px;height:72px;border-radius:50%;padding:0;border:5px solid #6cb4ee}
+#cam .cnt{color:#fff;font-size:14px;min-width:80px;text-align:center}
 .vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
 .sigs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
 .sig{border:1px solid var(--rule);border-radius:10px;padding:12px}
@@ -138,7 +146,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   <label class="f"><span class="req">ID number</span><input type="text" id="s_idnum" required></label>
   <label class="f">Proof of address<select id="s_poa"><option value="">Not taken</option><option>Utility bill (last 3 months)</option><option>Bank statement (last 3 months)</option><option>Council tax bill</option><option>Driving licence address</option><option>Other</option></select></label>
   <div class="wide">
-    <label class="filebtn"><input type="file" id="idfile" accept="image/*" capture="environment" class="vh" multiple>Add photo of ID</label>
+    <div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
     <div class="photos" id="idphotos"></div>
   </div>
 </div></section>
@@ -181,7 +189,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   <label class="f wide"><span class="req">Description of the item</span><textarea id="i_desc" required placeholder="What it is, distinguishing marks, faults, scratches, anything missing"></textarea></label>
   <label class="f wide">Accessories and paperwork included<input type="text" id="i_acc" placeholder="e.g. box, charger, receipt, warranty card, spare key"></label>
   <div class="wide">
-    <label class="filebtn"><input type="file" id="itemfile" accept="image/*" capture="environment" class="vh" multiple>Add photos of the item</label>
+    <div class="phbtns"><button type="button" class="cambtn" data-k="item">Take photo of item</button><label class="filebtn"><input type="file" id="itemfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
     <div class="photos" id="itemphotos"></div>
   </div>
 </div></section>
@@ -265,6 +273,11 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 </main>
 <footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p></div></footer>
 
+<div id="cam" hidden role="dialog" aria-label="Camera">
+  <video id="camv" playsinline muted autoplay></video>
+  <div class="bar"><button type="button" id="camflip">Switch camera</button><button type="button" class="snap" id="camsnap" aria-label="Take photo"></button><span class="cnt" id="camcnt"></span><button type="button" id="camdone">Done</button></div>
+</div>
+<input type="file" id="camfile" accept="image/*" capture="environment" class="vh">
 <dialog id="dlg"><div class="body">
   <h2 id="dlg-t"></h2><div id="dlg-b"></div>
   <div class="row" id="dlg-r"></div>
@@ -406,6 +419,38 @@ for (const [inp, kind] of [['idfile', 'id'], ['itemfile', 'item']]){
     e.target.value = ''; renderPhotos(kind);
   };
 }
+
+/* ================= camera ================= */
+const cam = {kind: null, stream: null, facing: 'environment', n: 0};
+async function camStart(){
+  if (cam.stream) cam.stream.getTracks().forEach(t => t.stop());
+  cam.stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: cam.facing, width: {ideal: 1920}, height: {ideal: 1440}}, audio: false});
+  $('camv').srcObject = cam.stream; await $('camv').play().catch(() => {});
+}
+function camStop(){ if (cam.stream) cam.stream.getTracks().forEach(t => t.stop()); cam.stream = null; $('camv').srcObject = null; $('cam').hidden = true; document.body.style.overflow = ''; }
+document.querySelectorAll('.cambtn').forEach(b => b.onclick = async () => {
+  cam.kind = b.dataset.k; cam.n = 0; $('camcnt').textContent = '';
+  if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia){
+    try { $('cam').hidden = false; document.body.style.overflow = 'hidden'; await camStart(); return; }
+    catch (e){ camStop(); }
+  }
+  $('camfile').click(); // fall back to the phone's own camera app
+});
+$('camflip').onclick = async () => { cam.facing = cam.facing === 'environment' ? 'user' : 'environment'; try { await camStart(); } catch {} };
+$('camsnap').onclick = () => {
+  const v = $('camv'); if (!v.videoWidth) return;
+  const k = Math.min(1, 1400 / Math.max(v.videoWidth, v.videoHeight)), c = document.createElement('canvas');
+  c.width = Math.round(v.videoWidth*k); c.height = Math.round(v.videoHeight*k);
+  c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+  photos[cam.kind].push(c.toDataURL('image/jpeg', 0.82)); renderPhotos(cam.kind);
+  cam.n++; $('camcnt').textContent = cam.n + ' taken';
+  v.style.opacity = .3; setTimeout(() => v.style.opacity = '', 120);
+};
+$('camdone').onclick = camStop;
+$('camfile').onchange = async e => {
+  for (const f of e.target.files){ try { photos[cam.kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
+  e.target.value = ''; renderPhotos(cam.kind);
+};
 
 /* ================= form fields ================= */
 const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','s_idtype','s_idnum','s_poa',
