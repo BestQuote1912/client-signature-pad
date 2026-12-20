@@ -1,0 +1,903 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cash King purchase agreement</title>
+<meta name="claude:search" content="Cash King item purchase agreement. Records Cash King buying an item from a seller: seller details and ID, item details and photos, description, agreed price and payment, and the terms of sale. Choose an outright purchase or a purchase with an option for the seller to buy the item back (a sale with a repurchase option, not a loan or pawn). Seller and Cash King sign on screen, the app makes a PDF agreement and keeps a register of agreements with buy-back expiry dates. Black and gold.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#141414;--mute:#5b6168;--gold:#c99a2e;--gold2:#a77b17;--dark:#141414;--panel:#f6f2e8;--rule:#d9d3c4;--err:#b3261e;--ok:#2d6a3e}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#121212);--ink:light-dark(#141414,#f1eee6);--mute:light-dark(#5b6168,#a9a69c);--panel:light-dark(#f6f2e8,#1d1b16);--rule:light-dark(#d9d3c4,#3a362c);--err:light-dark(#b3261e,#ff8a80);--ok:light-dark(#2d6a3e,#8fd19e)}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+header.top{background:var(--dark);color:#fff;border-bottom:4px solid var(--gold)}
+header.top .in{max-width:1080px;margin:0 auto;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:40px;height:40px;flex:none}
+.brand b{font-family:"Source Serif 4",Georgia,serif;font-size:28px;letter-spacing:.3px;color:var(--gold)}
+.brand span{display:block;font-size:13px;color:#d8d2c2}
+nav{display:flex;gap:8px;flex-wrap:wrap}
+nav button{background:transparent;color:#fff;border-color:#555}
+nav button[aria-current=page]{background:var(--gold);border-color:var(--gold);color:#141414}
+main{max-width:1080px;margin:0 auto;padding:8px 16px 64px}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:700;line-height:1.1;margin:0}
+h1{font-size:clamp(26px,4vw,36px);margin:18px 0 4px}
+.sub{color:var(--mute);margin:0 0 8px;max-width:70ch}
+section.card{border:1px solid var(--rule);border-radius:12px;margin:18px 0;overflow:hidden}
+section.card>h2{font-size:21px;padding:12px 16px;background:var(--panel);border-bottom:1px solid var(--rule);display:flex;align-items:center;gap:10px}
+section.card>h2 i{font-style:normal;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--dark);color:var(--gold);font:600 14px Inter,sans-serif}
+.body{padding:14px 16px}
+.grid{display:grid;gap:12px 16px;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr))}
+.grid .wide{grid-column:1/-1}
+label.f{display:flex;flex-direction:column;gap:4px;font-weight:500;font-size:14px}
+label.f small{font-weight:400;color:var(--mute)}
+.req::after{content:" *";color:var(--err)}
+input,select,textarea,button{font:inherit;font-size:16px;color:inherit}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],input[type=search],select,textarea{min-height:44px;padding:8px 12px;border:1px solid var(--rule);border-radius:8px;background:var(--bg);width:100%}
+textarea{min-height:96px;resize:vertical}
+input:invalid.touched,select:invalid.touched,textarea:invalid.touched,.bad{border-color:var(--err)!important;box-shadow:0 0 0 1px var(--err)}
+button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);cursor:pointer;font-weight:500}
+button:hover{border-color:var(--gold)}
+button.primary{background:var(--gold);border-color:var(--gold);color:#141414;font-weight:600}
+button.primary:hover{background:var(--gold2);border-color:var(--gold2)}
+button.dark{background:var(--dark);border-color:var(--dark);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.choice{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.choice label{display:flex;gap:12px;align-items:flex-start;border:2px solid var(--rule);border-radius:10px;padding:14px;cursor:pointer}
+.choice label:has(input:checked){border-color:var(--gold);background:var(--panel)}
+.choice input{width:22px;height:22px;margin-top:2px;accent-color:var(--gold2);flex:none}
+.choice b{display:block;font-size:17px}
+.choice span{color:var(--mute);font-size:14px}
+label.chk{display:flex;gap:10px;align-items:flex-start;padding:6px 0;cursor:pointer}
+label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margin-top:1px}
+.note{background:var(--panel);border-left:4px solid var(--gold);padding:10px 14px;border-radius:0 8px 8px 0;font-size:14px;margin:12px 0 0}
+.terms{max-height:340px;overflow:auto;border:1px solid var(--rule);border-radius:8px;padding:12px 16px;font-size:14px;background:var(--bg)}
+.terms h3{font-size:15px;margin:10px 0 4px}
+.terms ol{margin:0;padding-left:22px}.terms li{margin:4px 0}
+.photos{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.ph{position:relative;width:120px;height:120px;border-radius:8px;overflow:hidden;border:1px solid var(--rule);background:var(--panel)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph button{position:absolute;top:4px;right:4px;min-height:0;width:28px;height:28px;padding:0;border-radius:50%;background:#000c;color:#fff;border:0;font-size:16px;line-height:1}
+.filebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:8px;border:1px dashed var(--gold2);cursor:pointer;font-weight:500}
+.filebtn:focus-within{outline:3px solid var(--gold)}
+.vh{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden;clip:rect(0 0 0 0)}
+.sigs{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.sig{border:1px solid var(--rule);border-radius:10px;padding:12px}
+.sig h3{margin:0 0 6px;font-size:16px}
+.pad{position:relative;border-radius:8px;background:#fff;border:1px solid var(--rule)}
+.pad canvas{display:block;width:100%;aspect-ratio:3/1;touch-action:none;cursor:crosshair}
+.pad .line{position:absolute;left:6%;right:6%;bottom:24%;border-bottom:1px solid #b9b2a2;pointer-events:none}
+.pad .hint{position:absolute;inset:0;display:grid;place-items:center;color:#8d8778;pointer-events:none;font-size:15px}
+.sig .row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.sig .row .grow{flex:1;color:var(--mute);font-size:13px}
+.actions{position:sticky;bottom:0;background:var(--bg);border-top:1px solid var(--rule);padding:10px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;z-index:5}
+.actions .grow{flex:1}
+.msg{font-weight:500;color:var(--ok);min-height:24px}
+.msg.err{color:var(--err)}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.sum dt{color:var(--mute)}.sum dd{margin:0;font-weight:600}
+.money{font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{background:var(--panel);font-weight:600;position:sticky;top:0}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600;border:1px solid currentColor;white-space:nowrap}
+.tag.open{color:var(--gold2)}.tag.lapsed{color:var(--err)}.tag.done{color:var(--ok)}.tag.out{color:var(--mute)}
+.tablewrap{overflow:auto;border:1px solid var(--rule);border-radius:10px;max-height:70vh}
+.empty{padding:40px 16px;text-align:center;color:var(--mute)}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:12px 0}
+.toolbar input{max-width:320px}
+[hidden]{display:none!important}
+dialog{border:1px solid var(--rule);border-radius:12px;padding:0;max-width:520px;width:calc(100% - 32px);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0008}
+dialog .body h2{font-size:22px;margin-bottom:8px}
+dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+@media print{header.top,nav,.actions,.noprint{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+  <div class="brand">
+    <svg viewBox="0 0 40 40" aria-hidden="true"><path d="M5 30 L8 12 L15 20 L20 8 L25 20 L32 12 L35 30 Z" fill="#c99a2e"/><rect x="5" y="31" width="30" height="4" rx="1" fill="#c99a2e"/><circle cx="8" cy="11" r="2.2" fill="#f1d27a"/><circle cx="20" cy="7" r="2.2" fill="#f1d27a"/><circle cx="32" cy="11" r="2.2" fill="#f1d27a"/></svg>
+    <div><b>Cash King</b><span>Item purchase agreement</span></div>
+  </div>
+  <nav>
+    <button id="nav-new" aria-current="page">New agreement</button>
+    <button id="nav-reg">Agreements register</button>
+  </nav>
+</div></header>
+
+<main>
+<!-- ================= FORM ================= -->
+<div id="view-form">
+<h1 id="ftitle">New purchase agreement</h1>
+<p class="sub">Record Cash King buying an item from a seller. Fill in each section, let the seller read the terms and sign, then save the PDF agreement. Fields marked <span class="req"></span> are needed.</p>
+
+<form id="f" novalidate autocomplete="off">
+<section class="card"><h2><i>1</i>Agreement</h2><div class="body grid">
+  <label class="f">Agreement number<input type="text" id="ref" readonly></label>
+  <label class="f"><span class="req">Date of agreement</span><input type="date" id="date" required></label>
+  <label class="f"><span class="req">Cash King representative</span><input type="text" id="staff" required placeholder="Full name"></label>
+  <label class="f">Location of sale<input type="text" id="location" placeholder="Branch, or seller's address for a collection"></label>
+</div></section>
+
+<section class="card"><h2><i>2</i>Seller details</h2><div class="body grid">
+  <label class="f"><span class="req">Full name</span><input type="text" id="s_name" required autocomplete="off"></label>
+  <label class="f"><span class="req">Date of birth</span><input type="date" id="s_dob" required><small id="dobnote">The seller must be 18 or over.</small></label>
+  <label class="f"><span class="req">Mobile phone</span><input type="tel" id="s_phone" required></label>
+  <label class="f">Email<input type="email" id="s_email"></label>
+  <label class="f wide"><span class="req">Address</span><textarea id="s_addr" required rows="2" style="min-height:64px"></textarea></label>
+  <label class="f"><span class="req">Postcode</span><input type="text" id="s_pc" required style="text-transform:uppercase"></label>
+  <label class="f"><span class="req">Photo ID type</span><select id="s_idtype" required>
+    <option value="">Choose…</option><option>UK passport</option><option>Non-UK passport</option><option>UK photocard driving licence</option><option>EU national ID card</option><option>Biometric residence permit</option><option>Other photo ID</option></select></label>
+  <label class="f"><span class="req">ID number</span><input type="text" id="s_idnum" required></label>
+  <label class="f">Proof of address<select id="s_poa"><option value="">Not taken</option><option>Utility bill (last 3 months)</option><option>Bank statement (last 3 months)</option><option>Council tax bill</option><option>Driving licence address</option><option>Other</option></select></label>
+  <div class="wide">
+    <label class="filebtn"><input type="file" id="idfile" accept="image/*" capture="environment" class="vh" multiple>📷 Add photo of ID</label>
+    <div class="photos" id="idphotos"></div>
+  </div>
+</div></section>
+
+<section class="card"><h2><i>3</i>Item details</h2><div class="body grid">
+  <label class="f"><span class="req">Category</span><select id="i_cat" required>
+    <option value="">Choose…</option><option>Gold and jewellery</option><option>Watch</option><option>Mobile phone</option><option>Laptop or computer</option><option>Tablet</option><option>Games console</option><option>Car</option><option>Van</option><option>Motorbike</option><option>Motorhome or caravan</option><option>Trailer</option><option>Tools</option><option>Other</option></select></label>
+  <label class="f"><span class="req">Make / brand</span><input type="text" id="i_make" required></label>
+  <label class="f">Model<input type="text" id="i_model"></label>
+  <label class="f"><span id="serlab">Serial number</span><input type="text" id="i_serial"></label>
+  <label class="f"><span class="req">Condition</span><select id="i_cond" required><option value="">Choose…</option><option>New / sealed</option><option>Excellent</option><option>Good</option><option>Fair</option><option>Poor</option><option>Faulty / for parts</option></select></label>
+  <label class="f">Quantity<input type="number" id="i_qty" min="1" value="1" inputmode="numeric"></label>
+
+  <div class="wide grid" id="g-gold" hidden>
+    <label class="f">Metal / purity<select id="i_carat"><option value="">Choose…</option><option>9ct gold</option><option>14ct gold</option><option>18ct gold</option><option>22ct gold</option><option>24ct gold</option><option>Platinum</option><option>Silver (925)</option><option>Mixed / unknown</option></select></label>
+    <label class="f">Weight (grams)<input type="number" id="i_weight" min="0" step="0.01" inputmode="decimal"></label>
+    <label class="f">Hallmark<input type="text" id="i_hallmark" placeholder="e.g. 375, anchor, date letter"></label>
+    <label class="f">Stones<input type="text" id="i_stones" placeholder="e.g. 0.5ct diamond solitaire"></label>
+  </div>
+  <div class="wide grid" id="g-tech" hidden>
+    <label class="f">Storage / spec<input type="text" id="i_spec" placeholder="e.g. 256GB, i7, 16GB RAM"></label>
+    <label class="f">Colour<input type="text" id="i_colour"></label>
+    <label class="f">Network lock<select id="i_net"><option value="">n/a</option><option>Unlocked</option><option>Locked to network</option></select></label>
+    <label class="chk wide"><input type="checkbox" id="i_unlocked">Accounts removed (Apple ID / Google / Microsoft), passcode removed and the device has been reset</label>
+    <label class="chk wide"><input type="checkbox" id="i_imeichk">IMEI / serial checked against lost and stolen registers (e.g. CheckMEND)</label>
+  </div>
+  <div class="wide grid" id="g-veh" hidden>
+    <label class="f">Registration<input type="text" id="v_reg" style="text-transform:uppercase"></label>
+    <label class="f">VIN / chassis number<input type="text" id="v_vin" style="text-transform:uppercase"></label>
+    <label class="f">Mileage<input type="number" id="v_miles" min="0" inputmode="numeric"></label>
+    <label class="f">Year<input type="number" id="v_year" min="1900" max="2100" inputmode="numeric"></label>
+    <label class="f">Colour<input type="text" id="v_colour"></label>
+    <label class="f">Number of keys<input type="number" id="v_keys" min="0" inputmode="numeric"></label>
+    <label class="f">MOT expiry<input type="date" id="v_mot"></label>
+    <label class="f">Service history<select id="v_sh"><option value="">Not stated</option><option>Full</option><option>Part</option><option>None</option></select></label>
+    <label class="chk wide"><input type="checkbox" id="v_v5c">V5C logbook seen, seller is the registered keeper, and the V5C will be handed to Cash King</label>
+    <label class="chk wide"><input type="checkbox" id="v_hpi">History check done (outstanding finance, stolen, write-off)</label>
+  </div>
+
+  <label class="f wide"><span class="req">Description of the item</span><textarea id="i_desc" required placeholder="What it is, distinguishing marks, faults, scratches, anything missing"></textarea></label>
+  <label class="f wide">Accessories and paperwork included<input type="text" id="i_acc" placeholder="e.g. box, charger, receipt, warranty card, spare key"></label>
+  <div class="wide">
+    <label class="filebtn"><input type="file" id="itemfile" accept="image/*" capture="environment" class="vh" multiple>📷 Add photos of the item</label>
+    <div class="photos" id="itemphotos"></div>
+  </div>
+</div></section>
+
+<section class="card"><h2><i>4</i>Type of sale</h2><div class="body">
+  <div class="choice" role="radiogroup" aria-label="Type of sale">
+    <label><input type="radio" name="type" value="purchase" required><div><b>Outright purchase</b><span>The seller sells the item to Cash King for good. There is no right to buy it back.</span></div></label>
+    <label><input type="radio" name="type" value="buyback"><div><b>Purchase with option to buy back</b><span>The seller sells the item to Cash King for good, and Cash King gives the seller the option, but not the obligation, to buy it back for a fixed price before a set date.</span></div></label>
+  </div>
+  <div id="g-bb" hidden>
+    <div class="grid" style="margin-top:14px">
+      <label class="f"><span class="req">Buy-back period (days)</span><input type="number" id="bb_days" min="1" max="365" value="28" inputmode="numeric"></label>
+      <label class="f">Option ends<input type="date" id="bb_end"><small>Last day the seller can buy the item back.</small></label>
+      <label class="f"><span class="req">Fixed buy-back price (£)</span><input type="number" id="bb_price" min="0" step="0.01" inputmode="decimal"><small id="bbdiff"></small></label>
+    </div>
+    <p class="note"><b>How the buy-back option works.</b> This is a sale, not a loan. Ownership passes to Cash King when the seller is paid. The seller owes Cash King nothing and is never asked to pay anything. If the seller wants the item back, they pay the fixed buy-back price in full on or before the end date. If they don't, the option simply ends and Cash King keeps the item. No interest, fees, part payments or extensions.</p>
+  </div>
+</div></section>
+
+<section class="card"><h2><i>5</i>Price and payment</h2><div class="body grid">
+  <label class="f"><span class="req">Agreed purchase price (£)</span><input type="number" id="p_price" required min="0.01" step="0.01" inputmode="decimal"></label>
+  <label class="f"><span class="req">Payment method</span><select id="p_method" required><option value="">Choose…</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option></select></label>
+  <label class="f">Payment date<input type="date" id="p_date"></label>
+  <div class="wide grid" id="g-bank" hidden>
+    <label class="f">Account name<input type="text" id="p_accname"></label>
+    <label class="f">Sort code<input type="text" id="p_sort" inputmode="numeric" placeholder="00-00-00" maxlength="8"></label>
+    <label class="f">Account number<input type="text" id="p_acc" inputmode="numeric" maxlength="8"></label>
+    <label class="f">Payment reference<input type="text" id="p_payref"></label>
+  </div>
+  <p class="wide sub" style="margin:0" id="cashnote" hidden>For cash payments over £1,000, keep the seller's ID and proof of address on file.</p>
+</div></section>
+
+<section class="card"><h2><i>6</i>Terms and conditions of sale</h2><div class="body">
+  <div class="terms" id="terms" tabindex="0" aria-label="Terms and conditions of sale"></div>
+  <label class="f" style="margin-top:12px">Additional terms agreed (optional)<textarea id="extra" rows="2" style="min-height:64px" placeholder="Anything else agreed with the seller. Leave blank if none."></textarea></label>
+  <h3 style="margin:14px 0 4px;font-size:16px">Seller's declarations</h3>
+  <div id="decls"></div>
+</div></section>
+
+<section class="card"><h2><i>7</i>Signatures</h2><div class="body">
+  <div class="sum" id="summary"></div>
+  <div class="sigs" style="margin-top:14px">
+    <div class="sig"><h3>Seller</h3>
+      <div class="pad"><canvas id="pad-s"></canvas><div class="line"></div><div class="hint" id="hint-s">Seller signs here</div></div>
+      <div class="row"><span class="grow" id="sname-s">Signed by the seller</span><button type="button" id="undo-s">Undo</button><button type="button" id="clear-s">Clear</button></div>
+    </div>
+    <div class="sig"><h3>For and on behalf of Cash King</h3>
+      <div class="pad"><canvas id="pad-c"></canvas><div class="line"></div><div class="hint" id="hint-c">Cash King representative signs here</div></div>
+      <div class="row"><span class="grow" id="sname-c">Signed for Cash King</span><button type="button" id="undo-c">Undo</button><button type="button" id="clear-c">Clear</button></div>
+    </div>
+  </div>
+</div></section>
+
+<div class="actions">
+  <button type="button" id="b-new">Start new</button>
+  <button type="button" id="b-draft">Save draft</button>
+  <span class="grow msg" id="msg" role="status"></span>
+  <button type="button" class="primary" id="b-pdf">Complete and save PDF</button>
+</div>
+</form>
+</div>
+
+<!-- ================= REGISTER ================= -->
+<div id="view-reg" hidden>
+<h1>Agreements register</h1>
+<p class="sub">Every agreement saved on this device. Buy-back options show when they end. Data stays in this browser until you export or delete it.</p>
+<div class="toolbar">
+  <input type="search" id="q" placeholder="Search name, item, reference, reg">
+  <select id="qf" style="max-width:220px"><option value="">All agreements</option><option value="open">Buy-back open</option><option value="soon">Buy-back ending in 7 days</option><option value="lapsed">Buy-back lapsed</option><option value="done">Bought back</option><option value="purchase">Outright purchases</option><option value="draft">Drafts</option></select>
+  <span style="flex:1"></span>
+  <button type="button" id="b-csv">Export CSV</button>
+  <button type="button" id="b-backup">Back up all</button>
+  <label class="filebtn" style="border-style:solid"><input type="file" id="restore" accept="application/json,.json" class="vh">Restore backup</label>
+</div>
+<div class="tablewrap"><table>
+  <thead><tr><th>Ref</th><th>Date</th><th>Seller</th><th>Item</th><th class="n">Paid</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <tbody id="rows"></tbody>
+</table><div class="empty" id="noRows" hidden>No agreements yet.</div></div>
+<p class="msg" id="rmsg" role="status"></p>
+</div>
+</main>
+
+<dialog id="dlg"><div class="body">
+  <h2 id="dlg-t"></h2><div id="dlg-b"></div>
+  <div class="row" id="dlg-r"></div>
+</div></dialog>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const DB_NAME = 'cash-king-agreements';
+let dl = null;
+if (window.claude && window.claude.use) window.claude.use('downloads').then(n => { dl = n; }).catch(() => {});
+
+/* ================= helpers ================= */
+const isoToday = () => new Date().toLocaleDateString('en-CA');
+const ukDate = v => { if (!v) return ''; const [y, m, d] = v.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}); };
+const shortDate = v => { if (!v) return ''; const [y, m, d] = v.split('-'); return `${d}/${m}/${y}`; };
+const addDays = (v, n) => { const [y, m, d] = v.split('-').map(Number); const t = new Date(y, m-1, d + n); return t.toLocaleDateString('en-CA'); };
+const daysBetween = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); }; return Math.round((p(b) - p(a)) / 864e5); };
+const gbp = n => '£' + (+n || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
+function setMsg(el, t, err){ el.textContent = t; el.className = (el.className.replace(/\b(msg|err)\b/g, '').trim() + ' msg' + (err ? ' err' : '')).trim(); }
+function newRef(){ const d = new Date(); const p = n => String(n).padStart(2, '0'); return `CK-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${String(Math.floor(Math.random()*90)+10)}`; }
+function age(dob, on){ if (!dob) return null; const [y, m, d] = dob.split('-').map(Number), [Y, M, D] = (on || isoToday()).split('-').map(Number); return Y - y - ((M < m || (M === m && D < d)) ? 1 : 0); }
+
+async function saveFile(filename, blob){
+  if (dl){
+    try { await dl.save({filename, data: blob}); return 'saved'; }
+    catch (err){ return err && err.code === 'declined' ? 'declined' : 'failed'; }
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = filename; document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  return 'saved';
+}
+
+/* ================= storage ================= */
+function db(){
+  return new Promise((res, rej) => {
+    const q = indexedDB.open(DB_NAME, 1);
+    q.onupgradeneeded = () => q.result.createObjectStore('agreements', {keyPath: 'ref'});
+    q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error);
+  });
+}
+async function store(mode, fn){
+  const d = await db();
+  return new Promise((res, rej) => {
+    const t = d.transaction('agreements', mode), s = t.objectStore('agreements');
+    const r = fn(s); t.oncomplete = () => res(r && r.result); t.onerror = () => rej(t.error);
+  });
+}
+const putRec = rec => store('readwrite', s => s.put(rec));
+const getRec = ref => store('readonly', s => s.get(ref));
+const allRecs = () => store('readonly', s => s.getAll());
+const delRec = ref => store('readwrite', s => s.delete(ref));
+
+/* ================= signature pads ================= */
+function makePad(cv, hint){
+  const ctx = cv.getContext('2d'), P = {strokes: []};
+  let cur = null, id = null;
+  const w = p => (0.0016 + 0.0034 * p);
+  function draw(s, g, W){
+    g.strokeStyle = '#111'; g.fillStyle = '#111'; g.lineCap = 'round'; g.lineJoin = 'round';
+    const pts = s;
+    if (pts.length === 1){ g.beginPath(); g.arc(pts[0][0]*W, pts[0][1]*W, w(pts[0][2])*W/2, 0, 7); g.fill(); return; }
+    for (let i = 1; i < pts.length; i++){
+      const a = pts[i-1], b = pts[i], z = pts[i-2] || a;
+      const m0 = i === 1 ? a : [(z[0]+a[0])/2, (z[1]+a[1])/2], m1 = [(a[0]+b[0])/2, (a[1]+b[1])/2];
+      g.lineWidth = w((a[2]+b[2])/2) * W;
+      g.beginPath(); g.moveTo(m0[0]*W, m0[1]*W); g.quadraticCurveTo(a[0]*W, a[1]*W, m1[0]*W, m1[1]*W); g.stroke();
+      if (i === pts.length-1){ g.beginPath(); g.moveTo(m1[0]*W, m1[1]*W); g.lineTo(b[0]*W, b[1]*W); g.stroke(); }
+    }
+  }
+  P.redraw = () => { ctx.clearRect(0, 0, cv.width, cv.height); for (const s of P.strokes) draw(s, ctx, cv.width); hint.style.display = P.strokes.length ? 'none' : ''; };
+  P.size = () => { const r = cv.getBoundingClientRect(), d = devicePixelRatio || 1; if (!r.width) return; cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); P.redraw(); };
+  new ResizeObserver(P.size).observe(cv);
+  const pt = e => { const r = cv.getBoundingClientRect(); const p = e.pointerType === 'pen' && e.pressure ? e.pressure : 0.5; return [(e.clientX-r.left)/r.width, (e.clientY-r.top)/r.width, Math.max(0.1, p)]; };
+  cv.addEventListener('pointerdown', e => {
+    if (id !== null) return;
+    if (e.pointerType === 'touch' && Math.max(e.width || 0, e.height || 0) > 42) return; // resting palm
+    e.preventDefault(); cv.setPointerCapture(e.pointerId); id = e.pointerId;
+    cur = [pt(e)]; P.strokes.push(cur); P.redraw();
+  });
+  cv.addEventListener('pointermove', e => {
+    if (e.pointerId !== id || !cur) return; e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    for (const ev of (evs.length ? evs : [e])){
+      const p = pt(ev), l = cur[cur.length-1];
+      if (Math.hypot(p[0]-l[0], p[1]-l[1]) < 0.001) continue;
+      p[2] = l[2]*0.55 + p[2]*0.45; cur.push(p);
+      draw(cur.slice(-3), ctx, cv.width);
+    }
+  });
+  const end = e => { if (e.pointerId !== id) return; id = null; cur = null; P.redraw(); };
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+  cv.addEventListener('touchstart', e => e.preventDefault(), {passive: false});
+  P.undo = () => { P.strokes.pop(); P.redraw(); };
+  P.clear = () => { P.strokes = []; P.redraw(); };
+  P.set = s => { P.strokes = s ? JSON.parse(JSON.stringify(s)) : []; P.redraw(); };
+  P.png = () => {
+    if (!P.strokes.length) return null;
+    const W = 1500, c = document.createElement('canvas'); c.width = W; c.height = W/3;
+    const g = c.getContext('2d'); for (const s of P.strokes) draw(s, g, W);
+    return c.toDataURL('image/png');
+  };
+  return P;
+}
+const padS = makePad($('pad-s'), $('hint-s')), padC = makePad($('pad-c'), $('hint-c'));
+$('undo-s').onclick = () => padS.undo(); $('clear-s').onclick = () => padS.clear();
+$('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear();
+
+/* ================= photos ================= */
+const photos = {id: [], item: []};
+function shrink(file, max = 1400){
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      res(c.toDataURL('image/jpeg', 0.82));
+    };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error('That file isn\'t an image this browser can open.')); };
+    img.src = u;
+  });
+}
+function renderPhotos(kind){
+  const el = $(kind === 'id' ? 'idphotos' : 'itemphotos');
+  el.innerHTML = photos[kind].map((p, i) => `<div class="ph"><img src="${p}" alt="${kind === 'id' ? 'ID' : 'Item'} photo ${i+1}"><button type="button" data-k="${kind}" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('.ph button'); if (!b) return;
+  photos[b.dataset.k].splice(+b.dataset.i, 1); renderPhotos(b.dataset.k);
+});
+for (const [inp, kind] of [['idfile', 'id'], ['itemfile', 'item']]){
+  $(inp).onchange = async e => {
+    for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
+    e.target.value = ''; renderPhotos(kind);
+  };
+}
+
+/* ================= form fields ================= */
+const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','s_idtype','s_idnum','s_poa',
+  'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk',
+  'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','v_hpi','i_desc','i_acc',
+  'bb_days','bb_end','bb_price','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','extra'];
+const VEH = ['Car', 'Van', 'Motorbike', 'Motorhome or caravan', 'Trailer'];
+const TECH = ['Mobile phone', 'Laptop or computer', 'Tablet', 'Games console'];
+const type = () => (document.querySelector('input[name=type]:checked') || {}).value || '';
+
+function collect(){
+  const d = {};
+  for (const k of FIELDS){ const el = $(k); d[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }
+  d.type = type();
+  d.decl = [...document.querySelectorAll('#decls input')].map(c => c.checked);
+  return d;
+}
+function fill(d){
+  for (const k of FIELDS){ const el = $(k); if (!(k in d)) continue; if (el.type === 'checkbox') el.checked = !!d[k]; else el.value = d[k] ?? ''; }
+  document.querySelectorAll('input[name=type]').forEach(r => r.checked = r.value === d.type);
+  refresh();
+  (d.decl || []).forEach((v, i) => { const c = document.querySelectorAll('#decls input')[i]; if (c) c.checked = v; });
+}
+
+/* ================= terms ================= */
+function declarations(d){
+  const L = [
+    'I am the legal owner of the item, or I am fully entitled to sell it, and nobody else has any interest in it.',
+    'The item is not stolen, lost, counterfeit or the subject of any dispute, and it is not under any hire purchase, finance, lease or other agreement.',
+    'I am 18 or over, and the details and identification I have given are true and my own.',
+    'I have read and understood the terms of sale, I have had the chance to ask questions, and I am selling of my own free will.',
+  ];
+  if (d.type === 'buyback') L.push('I understand this is a sale and not a loan. I owe Cash King nothing. I can buy the item back only by paying the buy-back price in full by the end date, and if I don\'t, the item stays Cash King\'s.');
+  if (VEH.includes(d.i_cat)) L.push('I am the registered keeper of the vehicle and I will hand over the V5C logbook and all keys.');
+  return L;
+}
+function termsList(d){
+  const price = gbp(d.p_price), bb = gbp(d.bb_price), end = ukDate(d.bb_end) || '[end date]';
+  const T = [
+    ['The parties', [
+      `This agreement is between Cash King ("Cash King", "we") and the seller named in it ("the seller", "you"). Cash King is buying the item described ("the item") from you.`,
+    ]],
+    ['The sale', [
+      `You sell the item to Cash King outright for the agreed purchase price of ${price}. Ownership of the item passes to Cash King in full as soon as the purchase price is paid to you.`,
+      `The purchase price is paid by ${(d.p_method || 'the payment method shown').toLowerCase()}. Once paid, Cash King owes you nothing further for the item.`,
+      `You are selling to a business, so you have no right to cancel once the price has been paid, except as set out in these terms.`,
+    ]],
+    ['Your promises', [
+      `You promise that you own the item, or are fully entitled to sell it, and that it is free of any finance, hire purchase, lien, charge or claim by anyone else.`,
+      `You promise the item is not stolen, counterfeit or obtained illegally, and that the description you have given is accurate.`,
+      `If any of these promises turns out to be untrue, you must repay the purchase price to Cash King on demand, together with any reasonable costs Cash King has to pay as a result, and Cash King may report the matter to the police.`,
+    ]],
+    ['Checks and records', [
+      `Cash King may check the item and your identity, including against police, lost and stolen, finance and vehicle history databases, and may withhold or reverse payment if those checks fail.`,
+      `Cash King keeps a record of this sale, your identification and photographs of the item. Cash King may share these with the police or other authorities when asked or when required by law.`,
+      `Your personal information is used to complete and record this sale, meet legal obligations and prevent crime, in line with UK data protection law (UK GDPR). It is kept for 6 years and then deleted.`,
+    ]],
+  ];
+  if (d.type === 'buyback'){
+    T.push(['Option to buy back', [
+      `In addition to the sale, Cash King gives you an option to buy the item back. It is a right, not an obligation: you do not have to buy the item back, and Cash King will never ask you to.`,
+      `The buy-back price is fixed today at ${bb}. To use the option, you must pay the full buy-back price to Cash King on or before ${end} ("the end date"). Part payments are not accepted, and the price does not go up or down.`,
+      `No money is lent to you under this agreement. You do not owe Cash King any money, the item is not held as security for any debt, and no interest, fees or charges are added at any time. Cash King has no right to recover any sum from you.`,
+      `Cash King will keep the item and will not sell it before the end date. On receipt of the buy-back price in full, ownership passes back to you and the item is returned to you in the condition it was in when sold, allowing for fair wear.`,
+      `If you have not paid the buy-back price in full by the end date, the option ends automatically. Cash King keeps the item as its own and may keep, sell or dispose of it as it chooses. You will have no claim to the item or to any money from its sale.`,
+      `The option is personal to you and cannot be transferred. It can only be used by you in person, with photo ID. The end date cannot be extended. Any new arrangement would need a new written agreement.`,
+      `This agreement is a sale with an option to repurchase. It is not a loan, pawn, pledge or credit agreement, and Cash King is not lending you money or taking the item as security.`,
+    ]]);
+  } else {
+    T.push(['No buy-back', [
+      `This is an outright sale. You have no right to buy the item back. If Cash King agrees to sell the item back to you later, that would be a new, separate sale at a price set by Cash King at the time.`,
+    ]]);
+  }
+  T.push(['General', [
+    `This document, including any additional terms written into it, is the whole agreement between you and Cash King about the item. Any change must be in writing and signed by both of you.`,
+    `Nothing in these terms affects any rights you have under law that cannot be excluded.`,
+    `This agreement is governed by the law of England and Wales, and the courts of England and Wales have jurisdiction.`,
+  ]]);
+  if (d.extra) T.push(['Additional terms agreed', [d.extra]]);
+  return T;
+}
+function renderTerms(){
+  const d = collect();
+  let n = 0;
+  $('terms').innerHTML = termsList(d).map(([h, items]) => `<h3>${esc(h)}</h3><ol start="${n+1}">${items.map(t => (n++, `<li>${esc(t)}</li>`)).join('')}</ol>`).join('');
+  const want = declarations(d), cur = [...document.querySelectorAll('#decls input')];
+  if (cur.length === want.length && cur.every((c, i) => c.dataset.t === want[i])) return;
+  const had = cur.map(c => [c.dataset.t, c.checked]);
+  const keep = Object.fromEntries(had);
+  $('decls').innerHTML = want.map((t, i) => `<label class="chk"><input type="checkbox" data-t="${esc(t)}" ${keep[t] ? 'checked' : ''}><span>${esc(t)}</span></label>`).join('');
+}
+
+/* ================= live UI ================= */
+function refresh(){
+  const cat = $('i_cat').value, t = type();
+  $('g-gold').hidden = !(cat === 'Gold and jewellery' || cat === 'Watch');
+  $('g-tech').hidden = !TECH.includes(cat);
+  $('g-veh').hidden = !VEH.includes(cat);
+  $('serlab').textContent = cat === 'Mobile phone' ? 'IMEI number' : cat === 'Watch' ? 'Serial / reference number' : 'Serial number';
+  $('g-bb').hidden = t !== 'buyback';
+  $('bb_days').required = $('bb_price').required = t === 'buyback';
+  const m = $('p_method').value;
+  $('g-bank').hidden = m !== 'Bank transfer';
+  $('cashnote').hidden = !(m === 'Cash' && +$('p_price').value > 1000);
+  const p = +$('p_price').value, b = +$('bb_price').value;
+  $('bbdiff').textContent = p && b ? `Difference from purchase price: ${gbp(b - p)}` : '';
+  const a = age($('s_dob').value, $('date').value);
+  $('dobnote').textContent = a === null ? 'The seller must be 18 or over.' : a < 18 ? `The seller is ${a}. Cash King can't buy from anyone under 18.` : `Age ${a}.`;
+  $('dobnote').style.color = a !== null && a < 18 ? 'var(--err)' : '';
+  $('sname-s').textContent = $('s_name').value.trim() ? `Signed by ${$('s_name').value.trim()}` : 'Signed by the seller';
+  $('sname-c').textContent = $('staff').value.trim() ? `Signed by ${$('staff').value.trim()}` : 'Signed for Cash King';
+  renderTerms(); renderSummary();
+}
+function renderSummary(){
+  const d = collect();
+  const item = [d.i_make, d.i_model].filter(Boolean).join(' ') || '—';
+  const rows = [['Seller', d.s_name || '—'], ['Item', item + (d.v_reg ? ` (${d.v_reg.toUpperCase()})` : '')], ['Purchase price', d.p_price ? gbp(d.p_price) : '—'],
+    ['Type', d.type === 'buyback' ? 'Purchase with option to buy back' : d.type === 'purchase' ? 'Outright purchase' : '—']];
+  if (d.type === 'buyback') rows.push(['Buy-back price', d.bb_price ? gbp(d.bb_price) : '—'], ['Buy back by', ukDate(d.bb_end) || '—']);
+  $('summary').innerHTML = rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="money">${esc(v)}</dd>`).join('');
+}
+$('f').addEventListener('input', e => {
+  const id = e.target.id;
+  if (id === 'bb_days' || id === 'date'){ const n = parseInt($('bb_days').value, 10); if ($('date').value && n > 0) $('bb_end').value = addDays($('date').value, n); }
+  if (id === 'bb_end' && $('date').value && $('bb_end').value){ const n = daysBetween($('date').value, $('bb_end').value); if (n > 0) $('bb_days').value = n; }
+  if (id === 'p_sort'){ const v = e.target.value.replace(/\D/g, '').slice(0, 6); e.target.value = v.replace(/(\d{2})(?=\d)/g, '$1-'); }
+  if (id === 'p_acc') e.target.value = e.target.value.replace(/\D/g, '').slice(0, 8);
+  if (e.target.closest('#decls')) return;
+  refresh();
+});
+$('f').addEventListener('change', e => { if (e.target.closest('#decls')) return; if (e.target.name === 'type' && type() === 'buyback' && !$('bb_end').value && $('date').value) $('bb_end').value = addDays($('date').value, parseInt($('bb_days').value, 10) || 28); refresh(); });
+$('f').addEventListener('focusout', e => { if (e.target.matches('input,select,textarea')) e.target.classList.add('touched'); });
+
+/* ================= validation ================= */
+function problems(d){
+  const P = [];
+  document.querySelectorAll('#f [required]').forEach(el => { if (!el.closest('[hidden]') && !el.checkValidity()) { el.classList.add('touched'); P.push(el); } });
+  const out = [];
+  if (P.length) out.push(`Fill in the ${P.length === 1 ? 'highlighted field' : P.length + ' highlighted fields'}.`);
+  if (!d.type) out.push('Choose outright purchase or purchase with buy-back option.');
+  const a = age(d.s_dob, d.date); if (a !== null && a < 18) out.push('The seller must be 18 or over.');
+  if (d.type === 'buyback'){
+    if (!d.bb_end || d.bb_end <= d.date) out.push('Set a buy-back end date after the agreement date.');
+    if (!(+d.bb_price > 0)) out.push('Enter the fixed buy-back price.');
+  }
+  if (d.p_method === 'Bank transfer' && (!d.p_accname || d.p_sort.replace(/\D/g, '').length !== 6 || d.p_acc.length !== 8)) out.push('Enter the seller\'s account name, 6-digit sort code and 8-digit account number for the bank transfer.');
+  if (d.decl.some(v => !v)) out.push('The seller needs to tick every declaration.');
+  if (!padS.strokes.length) out.push('The seller needs to sign.');
+  if (!padC.strokes.length) out.push('The Cash King representative needs to sign.');
+  return {fields: P, out};
+}
+
+/* ================= PDF ================= */
+const WINANSI = '€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ';
+const clean = s => String(s ?? '').replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, '"').replace(/\t/g, ' ').split('').map(c => (c.charCodeAt(0) < 256 && c.charCodeAt(0) !== 0x7f) || WINANSI.includes(c) || c === '\n' ? c : '?').join('');
+
+async function buildPdf(d){
+  if (!window.PDFLib) throw new Error('The PDF tools didn\'t load. Check the internet connection and reload.');
+  const {PDFDocument, StandardFonts, rgb} = PDFLib;
+  const doc = await PDFDocument.create();
+  doc.setTitle(`Cash King purchase agreement ${d.ref}`); doc.setAuthor('Cash King'); doc.setSubject(d.type === 'buyback' ? 'Purchase with option to buy back' : 'Outright purchase');
+  const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
+  const W = 595.28, H = 841.89, M = 46, CW = W - 2*M;
+  const GOLD = rgb(0.79, 0.6, 0.18), DARK = rgb(0.08, 0.08, 0.08), GREY = rgb(0.38, 0.38, 0.38), RULE = rgb(0.85, 0.82, 0.76);
+  let page, y;
+  const pages = [];
+  function newPage(){
+    page = doc.addPage([W, H]); pages.push(page);
+    page.drawRectangle({x: 0, y: H - 54, width: W, height: 54, color: DARK});
+    page.drawRectangle({x: 0, y: H - 58, width: W, height: 4, color: GOLD});
+    page.drawText('CASH KING', {x: M, y: H - 35, size: 20, font: B, color: GOLD});
+    const t = d.type === 'buyback' ? 'Purchase agreement with option to buy back' : 'Purchase agreement';
+    page.drawText(t, {x: W - M - F.widthOfTextAtSize(t, 11), y: H - 31, size: 11, font: F, color: rgb(1, 1, 1)});
+    y = H - 84;
+  }
+  const need = h => { if (y - h < 60) newPage(); };
+  function wrap(text, font, size, width){
+    const out = [];
+    for (const para of clean(text).split('\n')){
+      let line = '';
+      for (const word of para.split(/\s+/)){
+        if (!word) continue;
+        const t = line ? line + ' ' + word : word;
+        if (font.widthOfTextAtSize(t, size) <= width) { line = t; continue; }
+        if (line) out.push(line);
+        // break very long words
+        let w = word;
+        while (font.widthOfTextAtSize(w, size) > width){ let i = w.length; while (i > 1 && font.widthOfTextAtSize(w.slice(0, i), size) > width) i--; out.push(w.slice(0, i)); w = w.slice(i); }
+        line = w;
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  function para(text, {size = 9.5, font = F, color = DARK, indent = 0, gap = 3, lead = 1.35} = {}){
+    for (const l of wrap(text, font, size, CW - indent)){ need(size*lead); page.drawText(l, {x: M + indent, y: y - size, size, font, color}); y -= size*lead; }
+    y -= gap;
+  }
+  function heading(text){
+    need(34); y -= 6;
+    page.drawText(clean(text).toUpperCase(), {x: M, y: y - 11, size: 10.5, font: B, color: DARK});
+    y -= 16; page.drawLine({start: {x: M, y}, end: {x: W - M, y}, thickness: 1, color: GOLD}); y -= 8;
+  }
+  function table(rows){
+    const LW = 150, size = 9.5;
+    for (const [k, v] of rows){
+      if (v === '' || v === null || v === undefined) continue;
+      const lines = wrap(String(v), F, size, CW - LW);
+      const h = lines.length * size * 1.35 + 4;
+      need(h);
+      page.drawText(clean(k), {x: M, y: y - size, size, font: B, color: GREY});
+      lines.forEach((l, i) => page.drawText(l, {x: M + LW, y: y - size - i*size*1.35, size, font: F, color: DARK}));
+      y -= h;
+      page.drawLine({start: {x: M, y: y + 1.5}, end: {x: W - M, y: y + 1.5}, thickness: 0.4, color: RULE});
+    }
+    y -= 4;
+  }
+  async function images(list, label){
+    if (!list.length) return;
+    heading(label);
+    const gap = 8, cols = 3, cw = (CW - gap*(cols-1)) / cols, ch = cw * 0.75;
+    for (let i = 0; i < list.length; i += cols){
+      need(ch + gap);
+      for (let j = 0; j < cols && i + j < list.length; j++){
+        const img = await doc.embedJpg(list[i+j]);
+        const k = Math.min(cw / img.width, ch / img.height), w = img.width*k, h = img.height*k;
+        const x = M + j*(cw + gap);
+        page.drawRectangle({x, y: y - ch, width: cw, height: ch, borderColor: RULE, borderWidth: 0.6});
+        page.drawImage(img, {x: x + (cw - w)/2, y: y - ch + (ch - h)/2, width: w, height: h});
+      }
+      y -= ch + gap;
+    }
+  }
+
+  newPage();
+  page.drawText(clean(`Agreement ${d.ref}`), {x: M, y: y - 16, size: 16, font: B, color: DARK});
+  const dt = `Dated ${ukDate(d.date)}`;
+  page.drawText(clean(dt), {x: W - M - F.widthOfTextAtSize(dt, 10), y: y - 14, size: 10, font: F, color: GREY});
+  y -= 30;
+
+  // key figures box
+  const box = d.type === 'buyback'
+    ? [['Purchase price paid to seller', gbp(d.p_price)], ['Fixed buy-back price', gbp(d.bb_price)], ['Buy back on or before', ukDate(d.bb_end)]]
+    : [['Purchase price paid to seller', gbp(d.p_price)], ['Type of sale', 'Outright purchase'], ['Buy-back', 'None']];
+  const bh = 50; need(bh + 10);
+  page.drawRectangle({x: M, y: y - bh, width: CW, height: bh, color: rgb(0.965, 0.95, 0.91), borderColor: GOLD, borderWidth: 1});
+  box.forEach(([k, v], i) => {
+    const x = M + 12 + i * (CW / 3);
+    page.drawText(clean(k), {x, y: y - 18, size: 8.5, font: F, color: GREY});
+    page.drawText(clean(v), {x, y: y - 36, size: 13, font: B, color: DARK});
+  });
+  y -= bh + 12;
+
+  heading('Seller');
+  table([['Full name', d.s_name], ['Date of birth', ukDate(d.s_dob)], ['Address', `${d.s_addr}\n${d.s_pc.toUpperCase()}`], ['Mobile', d.s_phone], ['Email', d.s_email],
+    ['Photo ID', `${d.s_idtype}, number ${d.s_idnum}`], ['Proof of address', d.s_poa]]);
+
+  heading('Item');
+  const isVeh = VEH.includes(d.i_cat), isTech = TECH.includes(d.i_cat), isGold = d.i_cat === 'Gold and jewellery' || d.i_cat === 'Watch';
+  const yn = v => v ? 'Yes' : 'No';
+  const itemRows = [['Category', d.i_cat], ['Make / brand', d.i_make], ['Model', d.i_model], [d.i_cat === 'Mobile phone' ? 'IMEI' : 'Serial number', d.i_serial], ['Condition', d.i_cond], ['Quantity', d.i_qty]];
+  if (isGold) itemRows.push(['Metal / purity', d.i_carat], ['Weight', d.i_weight ? d.i_weight + ' g' : ''], ['Hallmark', d.i_hallmark], ['Stones', d.i_stones]);
+  if (isTech) itemRows.push(['Storage / spec', d.i_spec], ['Colour', d.i_colour], ['Network', d.i_net], ['Accounts removed, reset', yn(d.i_unlocked)], ['Stolen register check', yn(d.i_imeichk)]);
+  if (isVeh) itemRows.push(['Registration', d.v_reg.toUpperCase()], ['VIN', d.v_vin.toUpperCase()], ['Mileage', d.v_miles ? (+d.v_miles).toLocaleString('en-GB') : ''], ['Year', d.v_year], ['Colour', d.v_colour], ['Keys', d.v_keys], ['MOT expiry', ukDate(d.v_mot)], ['Service history', d.v_sh], ['V5C seen, is keeper', yn(d.v_v5c)], ['History check done', yn(d.v_hpi)]);
+  itemRows.push(['Description', d.i_desc], ['Accessories included', d.i_acc]);
+  table(itemRows);
+
+  heading('Price and payment');
+  const pay = [['Agreed purchase price', gbp(d.p_price)], ['Payment method', d.p_method], ['Payment date', ukDate(d.p_date)]];
+  if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref]);
+  if (d.type === 'buyback') pay.push(['Type of sale', 'Purchase with option to buy back (not a loan)'], ['Buy-back period', `${d.bb_days} days`], ['Fixed buy-back price', gbp(d.bb_price)], ['Option ends', ukDate(d.bb_end)]);
+  else pay.push(['Type of sale', 'Outright purchase, no buy-back']);
+  table(pay);
+
+  heading('Terms and conditions of sale');
+  let n = 0;
+  for (const [h, items] of termsList(d)){
+    need(30); para(h, {font: B, size: 9.5, gap: 1});
+    for (const t of items){
+      n++;
+      const lines = wrap(t, F, 9, CW - 18);
+      need(9*1.35);
+      page.drawText(`${n}.`, {x: M, y: y - 9, size: 9, font: F, color: GREY});
+      for (const l of lines){ need(9*1.35); page.drawText(l, {x: M + 18, y: y - 9, size: 9, font: F, color: DARK}); y -= 9*1.35; }
+      y -= 2.5;
+    }
+  }
+
+  heading('Seller\'s declarations');
+  for (const t of declarations(d)){
+    const lines = wrap(t, F, 9.5, CW - 18); need(lines.length*9.5*1.35 + 3);
+    page.drawRectangle({x: M, y: y - 9.5, width: 9, height: 9, borderColor: DARK, borderWidth: 0.8});
+    page.drawText('X', {x: M + 1.8, y: y - 8.2, size: 8, font: B, color: DARK});
+    for (const l of lines){ page.drawText(l, {x: M + 18, y: y - 9.5, size: 9.5, font: F, color: DARK}); y -= 9.5*1.35; }
+    y -= 3;
+  }
+
+  // signatures
+  need(34 + 130);
+  heading('Signatures');
+  const sw = (CW - 20) / 2;
+  const sigs = [['Seller', d.s_name, d.sig_s], ['For and on behalf of Cash King', d.staff, d.sig_c]];
+  for (let i = 0; i < 2; i++){
+    const [lab, name, png] = sigs[i], x = M + i*(sw + 20);
+    page.drawText(clean(lab), {x, y: y - 10, size: 9.5, font: B, color: GREY});
+    if (png){ const img = await doc.embedPng(png); const h = sw/3; page.drawImage(img, {x, y: y - 16 - h, width: sw, height: h}); }
+    const ly = y - 16 - sw/3 - 2;
+    page.drawLine({start: {x, y: ly}, end: {x: x + sw, y: ly}, thickness: 0.8, color: DARK});
+    page.drawText(clean(name), {x, y: ly - 13, size: 10, font: B, color: DARK});
+    page.drawText(clean(`Signed ${ukDate(d.date)}`), {x, y: ly - 26, size: 9, font: F, color: GREY});
+  }
+  y -= 16 + sw/3 + 34;
+
+  await images(d.photos_item || [], 'Photographs of the item');
+  await images(d.photos_id || [], 'Seller identification');
+
+  pages.forEach((p, i) => {
+    const t = clean(`Cash King  ·  Agreement ${d.ref}  ·  Page ${i+1} of ${pages.length}`);
+    p.drawLine({start: {x: M, y: 40}, end: {x: W - M, y: 40}, thickness: 0.4, color: RULE});
+    p.drawText(t, {x: M, y: 28, size: 8, font: F, color: GREY});
+    const s = 'Seller initials: ______';
+    p.drawText(s, {x: W - M - F.widthOfTextAtSize(s, 8), y: 28, size: 8, font: F, color: GREY});
+  });
+  return new Blob([await doc.save()], {type: 'application/pdf'});
+}
+const pdfName = d => `${d.ref} ${d.s_name || 'seller'} ${[d.i_make, d.i_model].filter(Boolean).join(' ')}`.replace(/[^\w\- ]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+
+/* ================= save / complete ================= */
+function record(status){
+  const d = collect();
+  d.photos_id = photos.id.slice(); d.photos_item = photos.item.slice();
+  d.strokes_s = padS.strokes; d.strokes_c = padC.strokes;
+  d.status = status; d.updated = new Date().toISOString();
+  return d;
+}
+$('b-draft').onclick = async () => {
+  const d = record('draft');
+  if (!d.s_name && !d.i_make && !d.p_price){ setMsg($('msg'), 'Add some details before saving a draft.', true); return; }
+  const old = await getRec(d.ref).catch(() => null);
+  if (old && old.status !== 'draft'){ setMsg($('msg'), 'This agreement is already complete. Start a new one to make changes.', true); return; }
+  try { await putRec(d); setMsg($('msg'), `Draft ${d.ref} saved on this device.`); } catch (e){ setMsg($('msg'), 'Couldn\'t save the draft: ' + (e.message || e), true); }
+};
+$('b-pdf').onclick = async () => {
+  const d = record('complete');
+  const {fields, out} = problems(d);
+  if (out.length){ setMsg($('msg'), out[0] + (out.length > 1 ? ` (${out.length - 1} more to fix)` : ''), true); (fields[0] || null)?.focus(); if (!fields.length) dialog('Not ready yet', `<ul>${out.map(t => `<li>${esc(t)}</li>`).join('')}</ul>`, [['OK', null, true]]); return; }
+  $('b-pdf').disabled = true; setMsg($('msg'), 'Making the PDF…');
+  try {
+    d.sig_s = padS.png(); d.sig_c = padC.png();
+    if (d.type === 'buyback') d.bb_state = 'open';
+    const blob = await buildPdf(d);
+    await putRec(d);
+    const r = await saveFile(pdfName(d), blob);
+    setMsg($('msg'), r === 'saved' ? `Agreement ${d.ref} completed and the PDF is saved. It's in the register too.` : r === 'declined' ? `Agreement ${d.ref} is in the register. The PDF save was cancelled; you can download it again from the register.` : `Agreement ${d.ref} is in the register, but the PDF couldn't be saved here. Download it from the register.`, r !== 'saved');
+    lock(true);
+  } catch (e){ setMsg($('msg'), 'Couldn\'t make the PDF: ' + (e.message || e), true); }
+  $('b-pdf').disabled = false;
+};
+function lock(on){
+  document.querySelectorAll('#f input, #f select, #f textarea').forEach(el => { if (el.id !== 'ref') el.disabled = on; });
+  $('b-pdf').hidden = $('b-draft').hidden = on;
+  for (const b of ['undo-s', 'clear-s', 'undo-c', 'clear-c']) $(b).disabled = on;
+  $('pad-s').style.pointerEvents = $('pad-c').style.pointerEvents = on ? 'none' : '';
+  $('ftitle').textContent = on ? `Agreement ${$('ref').value} (completed)` : 'New purchase agreement';
+}
+function reset(){
+  $('f').reset(); lock(false);
+  document.querySelectorAll('.touched').forEach(e => e.classList.remove('touched'));
+  $('ref').value = newRef(); $('date').value = isoToday(); $('p_date').value = isoToday();
+  $('staff').value = localStorage.getItem('ck-staff') || ''; $('location').value = localStorage.getItem('ck-location') || '';
+  photos.id = []; photos.item = []; renderPhotos('id'); renderPhotos('item');
+  padS.clear(); padC.clear(); setMsg($('msg'), ''); refresh();
+}
+$('staff').addEventListener('change', () => localStorage.setItem('ck-staff', $('staff').value.trim()));
+$('location').addEventListener('change', () => localStorage.setItem('ck-location', $('location').value.trim()));
+$('b-new').onclick = () => {
+  const d = collect();
+  if ($('b-pdf').hidden || !(d.s_name || d.i_make || d.p_price || padS.strokes.length)) { reset(); window.scrollTo(0, 0); return; }
+  dialog('Start a new agreement?', '<p>Anything not saved as a draft on this agreement will be lost.</p>', [['Keep editing', null], ['Start new', () => { reset(); window.scrollTo(0, 0); }, true]]);
+};
+async function openRec(ref){
+  const d = await getRec(ref); if (!d) return;
+  reset(); fill(d);
+  photos.id = d.photos_id || []; photos.item = d.photos_item || []; renderPhotos('id'); renderPhotos('item');
+  padS.set(d.strokes_s); padC.set(d.strokes_c);
+  if (d.status !== 'draft') lock(true);
+  show('form'); window.scrollTo(0, 0);
+}
+
+/* ================= register ================= */
+function state(d){
+  if (d.status === 'draft') return ['draft', 'Draft', 'out'];
+  if (d.type !== 'buyback') return ['purchase', 'Purchased', 'out'];
+  if (d.bb_state === 'done') return ['done', `Bought back ${shortDate(d.bb_done)}`, 'done'];
+  const left = daysBetween(isoToday(), d.bb_end);
+  if (left < 0) return ['lapsed', `Option lapsed ${shortDate(d.bb_end)}`, 'lapsed'];
+  return [left <= 7 ? 'soon' : 'open', left === 0 ? 'Ends today' : `Open, ${left} day${left === 1 ? '' : 's'} left`, 'open'];
+}
+async function renderReg(){
+  let list = await allRecs();
+  list.sort((a, b) => (b.date + b.ref).localeCompare(a.date + a.ref));
+  const q = $('q').value.trim().toLowerCase(), f = $('qf').value;
+  list = list.filter(d => {
+    const s = state(d)[0];
+    if (f === 'open' && !(s === 'open' || s === 'soon')) return false;
+    if (f && f !== 'open' && s !== f) return false;
+    if (!q) return true;
+    return [d.ref, d.s_name, d.i_make, d.i_model, d.i_serial, d.v_reg, d.s_pc, d.i_desc].join(' ').toLowerCase().includes(q);
+  });
+  $('noRows').hidden = !!list.length;
+  $('rows').innerHTML = list.map(d => {
+    const [s, label, cls] = state(d);
+    const item = [d.i_make, d.i_model].filter(Boolean).join(' ') + (d.v_reg ? ` · ${d.v_reg.toUpperCase()}` : '');
+    const btns = [`<button type="button" data-act="open" data-ref="${esc(d.ref)}">Open</button>`];
+    if (d.status !== 'draft') btns.push(`<button type="button" data-act="pdf" data-ref="${esc(d.ref)}">PDF</button>`);
+    if (s === 'open' || s === 'soon') btns.push(`<button type="button" data-act="bb" data-ref="${esc(d.ref)}">Bought back</button>`);
+    btns.push(`<button type="button" data-act="del" data-ref="${esc(d.ref)}" aria-label="Delete ${esc(d.ref)}">Delete</button>`);
+    return `<tr><td>${esc(d.ref)}</td><td>${esc(shortDate(d.date))}</td><td>${esc(d.s_name)}<br><small>${esc(d.s_phone)}</small></td><td>${esc(item)}<br><small>${esc(d.i_cat)}</small></td>
+      <td class="n">${d.p_price ? gbp(d.p_price) : ''}${d.type === 'buyback' && d.bb_price ? `<br><small>buy-back ${gbp(d.bb_price)}</small>` : ''}</td>
+      <td>${d.type === 'buyback' ? 'With buy-back option' : d.type === 'purchase' ? 'Outright' : ''}</td><td><span class="tag ${cls}">${esc(label)}</span></td>
+      <td><div style="display:flex;gap:6px;flex-wrap:wrap">${btns.join('')}</div></td></tr>`;
+  }).join('');
+}
+$('q').oninput = renderReg; $('qf').onchange = renderReg;
+$('rows').addEventListener('click', async e => {
+  const b = e.target.closest('button[data-act]'); if (!b) return;
+  const ref = b.dataset.ref, d = await getRec(ref); if (!d) return;
+  if (b.dataset.act === 'open') return openRec(ref);
+  if (b.dataset.act === 'pdf'){
+    try { const r = await saveFile(pdfName(d), await buildPdf(d)); setMsg($('rmsg'), r === 'saved' ? `PDF for ${ref} saved.` : 'PDF not saved.', r !== 'saved'); }
+    catch (err){ setMsg($('rmsg'), 'Couldn\'t make the PDF: ' + (err.message || err), true); }
+  }
+  if (b.dataset.act === 'bb'){
+    dialog(`Record buy-back for ${ref}`, `<p>${esc(d.s_name)} is buying back ${esc([d.i_make, d.i_model].filter(Boolean).join(' '))} for the fixed price of <b>${gbp(d.bb_price)}</b>. Only record this once the full amount has been received. The option ends ${esc(ukDate(d.bb_end))}.</p>
+      <label class="f">Date received<input type="date" id="bbdate" value="${isoToday()}" max="${esc(d.bb_end)}"></label>
+      <label class="f" style="margin-top:8px">Paid by<select id="bbhow"><option>Bank transfer</option><option>Cash</option><option>Card</option></select></label>`,
+      [['Cancel', null], ['Full price received', async () => {
+        const dt = $('bbdate').value || isoToday();
+        if (dt > d.bb_end){ setMsg($('rmsg'), 'That date is after the option ended, so it can\'t be recorded as a buy-back under this agreement.', true); return; }
+        d.bb_state = 'done'; d.bb_done = dt; d.bb_how = $('bbhow').value; d.updated = new Date().toISOString();
+        await putRec(d); renderReg(); setMsg($('rmsg'), `${ref} recorded as bought back on ${ukDate(dt)}. Return the item to the seller after checking their photo ID.`);
+      }, true]]);
+  }
+  if (b.dataset.act === 'del'){
+    dialog(`Delete ${ref}?`, '<p>This removes the agreement, photos and signatures from this device. Keep the PDF and a backup if you need the record.</p>', [['Cancel', null], ['Delete', async () => { await delRec(ref); renderReg(); setMsg($('rmsg'), `${ref} deleted.`); }, true]]);
+  }
+});
+const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+$('b-csv').onclick = async () => {
+  const list = (await allRecs()).filter(d => d.status !== 'draft');
+  if (!list.length){ setMsg($('rmsg'), 'No completed agreements to export.', true); return; }
+  const cols = [['Reference', 'ref'], ['Date', 'date'], ['Staff', 'staff'], ['Location', 'location'], ['Seller', 's_name'], ['DOB', 's_dob'], ['Phone', 's_phone'], ['Email', 's_email'], ['Address', 's_addr'], ['Postcode', 's_pc'], ['ID type', 's_idtype'], ['ID number', 's_idnum'],
+    ['Category', 'i_cat'], ['Make', 'i_make'], ['Model', 'i_model'], ['Serial/IMEI', 'i_serial'], ['Registration', 'v_reg'], ['VIN', 'v_vin'], ['Condition', 'i_cond'], ['Description', 'i_desc'],
+    ['Purchase price', 'p_price'], ['Payment method', 'p_method'], ['Type', 'type'], ['Buy-back price', 'bb_price'], ['Buy-back ends', 'bb_end'], ['Bought back on', 'bb_done']];
+  const lines = [cols.map(c => c[0]).join(',')].concat(list.map(d => cols.map(c => csvCell(c[1] === 'type' ? (d.type === 'buyback' ? 'Purchase with buy-back option' : 'Outright purchase') : d[c[1]])).join(',')));
+  const r = await saveFile(`cash-king-agreements-${isoToday()}.csv`, new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv'}));
+  setMsg($('rmsg'), r === 'saved' ? `Exported ${list.length} agreements.` : 'Export not saved.', r !== 'saved');
+};
+$('b-backup').onclick = async () => {
+  const list = await allRecs();
+  const r = await saveFile(`cash-king-backup-${isoToday()}.json`, new Blob([JSON.stringify({app: 'cash-king-agreements', v: 1, saved: new Date().toISOString(), agreements: list})], {type: 'application/json'}));
+  setMsg($('rmsg'), r === 'saved' ? `Backed up ${list.length} agreements, including photos and signatures.` : 'Backup not saved.', r !== 'saved');
+};
+$('restore').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const j = JSON.parse(await f.text());
+    if (j.app !== 'cash-king-agreements' || !Array.isArray(j.agreements)) throw new Error('That isn\'t a Cash King backup file.');
+    const have = new Set((await allRecs()).map(d => d.ref)); let added = 0;
+    for (const d of j.agreements){ if (d && d.ref && !have.has(d.ref)){ await putRec(d); added++; } }
+    renderReg(); setMsg($('rmsg'), `Restored ${added} agreement${added === 1 ? '' : 's'}. ${j.agreements.length - added} already on this device were left as they are.`);
+  } catch (err){ setMsg($('rmsg'), err.message || String(err), true); }
+};
+
+/* ================= dialog / nav ================= */
+function dialog(title, html, buttons){
+  const dlg = $('dlg'); $('dlg-t').textContent = title; $('dlg-b').innerHTML = html; $('dlg-r').innerHTML = '';
+  for (const [label, fn, primary] of buttons){
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (primary) b.className = 'primary';
+    b.onclick = async () => { if (fn) await fn(); dlg.close(); };
+    $('dlg-r').append(b);
+  }
+  dlg.showModal();
+}
+function show(v){
+  $('view-form').hidden = v !== 'form'; $('view-reg').hidden = v !== 'reg';
+  $('nav-new').toggleAttribute('aria-current', v === 'form'); $('nav-reg').toggleAttribute('aria-current', v === 'reg');
+  if (v === 'form') $('nav-new').setAttribute('aria-current', 'page'); else $('nav-reg').setAttribute('aria-current', 'page');
+  if (v === 'reg'){ setMsg($('rmsg'), ''); renderReg(); }
+}
+$('nav-new').onclick = () => show('form');
+$('nav-reg').onclick = () => show('reg');
+
+reset();
+}
+</script>
+</body>
+</html>
