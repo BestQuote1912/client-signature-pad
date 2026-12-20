@@ -74,6 +74,7 @@ label.chk input{width:22px;height:22px;accent-color:var(--gold2);flex:none;margi
 .doc{border:1px solid var(--rule);border-radius:12px;padding:4px 14px}.doc:has(.doct input:checked){border-color:var(--gold);background:var(--panel)}
 .doct{font-size:16px;min-height:44px;align-items:center}.docb{padding:4px 0 14px}
 .cambtn{background:var(--gold);border-color:transparent;color:#fff}
+.vchk{border:1px solid var(--rule);border-radius:12px;padding:12px 14px}.vchk .grid{margin-top:10px}
 #cam{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column}
 #cam .camwrap{flex:1;min-height:0;position:relative}
 #cam video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
@@ -126,7 +127,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v20</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v21</span>
   </div>
   <nav>
     <button id="nav-new" aria-current="page">New agreement</button>
@@ -182,11 +183,28 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
     <label class="f" data-c="car van bike motorhome">MOT expiry<input type="date" id="v_mot"></label>
     <label class="f" data-c="car van bike motorhome">Service history<select id="v_sh"><option value="">Not stated</option><option>Full</option><option>Part</option><option>None</option></select></label>
     <div class="wide grid" id="g-extra2"></div><label class="chk wide" data-c="car van bike motorhome"><input type="checkbox" id="v_v5c">V5C logbook seen, seller is the registered keeper, and the V5C will be handed to Cash King</label>
-    <label class="chk wide"><input type="checkbox" id="v_hpi">History check done (outstanding finance, stolen, write-off)</label>
+    <div class="wide vchk"><b>Vehicle history check</b> <small class="sub">(outstanding finance, stolen, write-off)</small>
+      <div class="phbtns" style="margin-top:6px"><button type="button" id="vc-run">Run vehicle history check</button><button type="button" id="vc-set">Check settings</button></div>
+      <p class="ocr" id="vc-out" hidden></p><input type="hidden" id="vc_res">
+      <div class="grid" id="vc-cfg" hidden>
+        <p class="wide sub" style="margin:0">Add the details from your vehicle check provider (for example HPI, UK Vehicle Data or Check Car Details). They're saved on this device only and never go in the agreement. In the web address, write {reg} where the registration goes, {vin} for the VIN and {key} for the API key.</p>
+        <label class="f">Provider name<input type="text" id="vc_name" placeholder="e.g. HPI"></label>
+        <label class="f">API key<input type="password" id="vc_key" autocomplete="off"></label>
+        <label class="f wide">Check web address<input type="url" id="vc_url" placeholder="https://api.example.com/check?vrm={reg}&amp;key={key}"></label>
+        <label class="f">Send the key<select id="vc_how"><option value="url">In the web address ({key})</option><option value="header">As an x-api-key header</option><option value="bearer">As a Bearer token</option></select></label>
+        <div class="wide phbtns"><button type="button" id="vc-save">Save</button><button type="button" id="vc-clear">Remove saved details</button></div>
+      </div>
+    </div>
   </div>
 
   <label class="f wide"><span class="req">Description of the item</span><textarea id="i_desc" required placeholder="What it is, distinguishing marks, faults, scratches, anything missing"></textarea></label>
   <label class="f wide">Accessories and paperwork included<input type="text" id="i_acc" placeholder="e.g. box, charger, receipt, warranty card, spare key"></label>
+  <h3 class="wide sh">Proof of ownership and stolen checks</h3>
+  <label class="f">Proof of ownership<select id="o_proof"><option value="">Choose…</option><option>Original receipt or invoice</option><option>Box with matching serial / IMEI</option><option>Box and papers</option><option>Warranty card or certificate</option><option>V5C logbook in the seller's name</option><option>Bank or card statement showing the purchase</option><option>Valuation or insurance document</option><option>None: seller's declaration only</option></select></label>
+  <label class="f">Lost and stolen register<select id="o_reg"><option value="">Choose…</option><option>CheckMEND</option><option>The Watch Register</option><option>Immobilise (NMPR)</option><option>Art Loss Register</option><option>Vehicle history check (HPI or similar)</option><option>Other</option><option>Not checked</option></select><small id="regnote"></small></label>
+  <label class="f">Check reference / certificate number<input type="text" id="o_ref"></label>
+  <label class="f">Register result<select id="o_res"><option value="">Choose…</option><option>Clear</option><option>Flagged: do not buy</option><option>Not checked</option></select></label>
+  <div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="own">Take photo of receipt or proof</button><label class="filebtn"><input type="file" id="ownfile" data-k="own" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ownphotos"></div></div>
   <div class="wide">
     <div class="phbtns"><button type="button" class="cambtn" data-k="item">Take photo of item</button><label class="filebtn"><input type="file" id="itemfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
     <div class="photos" id="itemphotos"></div>
@@ -227,6 +245,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
     <label class="f">Sort code<input type="text" id="p_sort" inputmode="numeric" placeholder="00-00-00" maxlength="8"></label>
     <label class="f">Account number<input type="text" id="p_acc" inputmode="numeric" maxlength="8"></label>
     <label class="f">Payment reference<input type="text" id="p_payref"></label>
+    <label class="chk wide"><input type="checkbox" id="p_own">The account is in the seller's own name (no payments to someone else's account)</label>
     <label class="f">Bank details checked against<select id="p_verify"><option value="">Not checked</option><option>Bank statement</option><option>Bank card</option><option>Banking app</option></select></label>
     <div class="wide" id="g-paybs" hidden>
       <label class="chk" id="usebs-l"><input type="checkbox" id="p_usebs">Use the bank statement taken as proof of address</label>
@@ -285,7 +304,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 20 (20 Dec 2026, 17:45)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 21 (20 Dec 2026, 18:30)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -310,6 +329,7 @@ const isoToday = () => new Date().toLocaleDateString('en-CA');
 const ukDate = v => { if (!v) return ''; const [y, m, d] = v.split('-').map(Number); return new Date(y, m-1, d).toLocaleDateString('en-GB', {day: 'numeric', month: 'long', year: 'numeric'}); };
 const shortDate = v => { if (!v) return ''; const [y, m, d] = v.split('-'); return `${d}/${m}/${y}`; };
 const addDays = (v, n) => { const [y, m, d] = v.split('-').map(Number); const t = new Date(y, m-1, d + n); return t.toLocaleDateString('en-CA'); };
+const addMonths = (v, n) => { const [y, m, d] = v.split('-').map(Number); const t = new Date(y, m-1+n, d); return t.toLocaleDateString('en-CA'); };
 const daysBetween = (a, b) => { const p = s => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m-1, d); }; return Math.round((p(b) - p(a)) / 864e5); };
 const gbp = n => '£' + (+n || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
@@ -406,7 +426,7 @@ $('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear
 
 /* ================= photos ================= */
 const OCRK = ['pp', 'dl', 'id', 'bs', 'pay', 'scan', 'ser', 'vin'];
-const PK = ['scan', 'id', 'item', 'ser', 'vin', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
+const PK = ['scan', 'id', 'item', 'ser', 'vin', 'own', 'seller', 'pp', 'dl', 'ub', 'bs', 'pay'];
 const photos = Object.fromEntries(PK.map(k => [k, []]));
 function shrink(file, max = 1400){
   return new Promise((res, rej) => {
@@ -823,7 +843,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v20 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v21 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -1033,8 +1053,8 @@ function photoAdded(k){
 
 /* ================= form fields ================= */
 const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','chk_pp','d_dl','dl_num','dl_exp','dl_addr','chk_dl','d_id','ot_type','ot_num','id_exp','chk_id','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
-  'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_imeichk','i_jtype','i_size','w_case','w_move','w_size','w_papers','w_year','w_serv','t_cpu','t_ram','t_screen','t_batt','c_ctrl','t_charger','tl_power','tl_batt','v_fuel','v_trans','v_engine','v_owners','v_cris',
-  'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','v_hpi','i_desc','i_acc',
+  'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_jtype','i_size','w_case','w_move','w_size','w_papers','w_year','w_serv','t_cpu','t_ram','t_screen','t_batt','c_ctrl','t_charger','tl_power','tl_batt','v_fuel','v_trans','v_engine','v_owners','v_cris',
+  'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','vc_res','i_desc','i_acc','o_proof','o_reg','o_ref','o_res','p_own',
   'bb_days','bb_end','bb_price','bb_ins','bb_renew','bb_fee','bb_late','bb_post','bb_postage','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
 
 /* ================= item fields for each category ================= */
@@ -1071,7 +1091,6 @@ const XF = [
   ['v_owners', 'Previous owners', 'car van bike motorhome', 'num', 'veh'],
   ['v_cris', 'CRiS number (caravans)', 'motorhome', '', 'veh'],
   ['i_unlocked', '<span class="acctxt">Accounts removed</span>, passcode removed and the device has been reset', 'phone tablet laptop console', 'chk'],
-  ['i_imeichk', '<span class="chktxt">Serial</span> checked against lost and stolen registers (e.g. CheckMEND)', 'phone tablet laptop console watch tools', 'chk'],
 ];
 const xfHtml = ([id, label, c, t]) => Array.isArray(t)
   ? `<label class="f" data-c="${c}">${label}<select id="${id}">${t.map(o => `<option value="${o}">${o || 'Choose…'}</option>`).join('')}</select></label>`
@@ -1087,8 +1106,82 @@ function catFields(cat){ // show only the fields that fit the category
   $('makelab').classList.toggle('req', k !== 'gold'); $('i_make').required = k !== 'gold';
   $('makelab').textContent = k === 'gold' ? 'Make / maker (if known)' : 'Make / brand';
   document.querySelectorAll('.acctxt').forEach(e => e.textContent = k === 'console' ? 'Console accounts (PlayStation / Xbox / Nintendo) removed' : k === 'laptop' ? 'Accounts removed (Microsoft / Apple ID / Google)' : 'Accounts removed (Apple ID / Google / Samsung)');
-  document.querySelectorAll('.chktxt').forEach(e => e.textContent = k === 'phone' ? 'IMEI' : 'Serial number');
+  // the usual register for the category, unless staff picked another one
+  const reg = REGDEF[k] || '';
+  if (!$('o_reg').value || $('o_reg').value === $('o_reg').dataset.auto){ $('o_reg').value = reg; $('o_reg').dataset.auto = reg; }
+  $('regnote').innerHTML = REGNOTE[k] || '';
 }
+const REGDEF = {phone: 'CheckMEND', tablet: 'CheckMEND', laptop: 'CheckMEND', console: 'CheckMEND', tools: 'CheckMEND', other: 'CheckMEND', watch: 'The Watch Register', car: 'Vehicle history check (HPI or similar)', van: 'Vehicle history check (HPI or similar)', bike: 'Vehicle history check (HPI or similar)', motorhome: 'Vehicle history check (HPI or similar)', trailer: 'Vehicle history check (HPI or similar)'};
+const CMEND = 'Check the IMEI or serial at <a href="https://www.checkmend.com" target="_blank" rel="noopener">CheckMEND</a> and note the certificate number.';
+const REGNOTE = {phone: CMEND, tablet: CMEND, laptop: CMEND, console: CMEND, tools: CMEND, other: CMEND,
+  watch: 'Check the serial at <a href="https://www.thewatchregister.com" target="_blank" rel="noopener">The Watch Register</a> and note the certificate number.',
+  gold: 'Most jewellery has no serial. Check any engraved or certificate number at <a href="https://www.checkmend.com" target="_blank" rel="noopener">CheckMEND</a> if there is one.'};
+for (const k of ['car', 'van', 'bike', 'motorhome', 'trailer']) REGNOTE[k] = 'Use the vehicle history check below, or your own HPI check, and note the reference.';
+/* ================= vehicle history check (provider's API, key saved on this device) ================= */
+const VC_KEY = 'ck-vehcheck';
+const vcCfg = () => { try { return JSON.parse(localStorage.getItem(VC_KEY)) || {}; } catch { return {}; } };
+function vcOut(t, cls){ const o = $('vc-out'); o.hidden = !t; o.textContent = t; o.className = 'ocr' + (cls ? ' ' + cls : ''); }
+function vcLabel(){ const c = vcCfg(); $('vc-run').textContent = c.url && c.key ? `Run vehicle history check (${c.name || 'API'})` : 'Set up vehicle history check'; }
+$('vc-set').onclick = () => { const c = vcCfg(); $('vc_name').value = c.name || ''; $('vc_url').value = c.url || ''; $('vc_key').value = c.key || ''; $('vc_how').value = c.how || 'url'; $('vc-cfg').hidden = !$('vc-cfg').hidden; };
+$('vc-save').onclick = () => {
+  const c = {name: $('vc_name').value.trim(), url: $('vc_url').value.trim(), key: $('vc_key').value.trim(), how: $('vc_how').value};
+  if (!/^https:\/\//i.test(c.url) || !c.key) return vcOut('Enter the check web address (starting https://) and the API key.', 'warn');
+  if (c.how === 'url' && !/\{key\}/i.test(c.url)) return vcOut('Put {key} in the web address where the API key goes, or choose to send it as a header.', 'warn');
+  localStorage.setItem(VC_KEY, JSON.stringify(c)); $('vc-cfg').hidden = true; vcLabel(); vcOut('Saved on this device. Enter the registration and run the check.', 'ok');
+};
+$('vc-clear').onclick = () => { localStorage.removeItem(VC_KEY); for (const k of ['vc_name', 'vc_url', 'vc_key']) $(k).value = ''; vcLabel(); vcOut('Removed from this device.'); };
+// Providers name things differently, so look through the reply for the usual flags.
+const VCFLAGS = [['Stolen', /stolen/i], ['Finance', /financ/i], ['Write-off', /write.?off|written.?off|insurance.?(loss|category)|salvage|^condition$/i], ['Scrapped', /scrap/i]];
+function vcTruth(v){
+  if (v === null || v === undefined) return null;
+  if (typeof v === 'boolean') return v;
+  if (typeof v === 'number') return v > 0;
+  if (typeof v === 'string'){ const t = v.trim(); if (/^(true|yes|y|1|found|recorded|record found|flagged|positive)$/i.test(t)) return true; if (/^(false|no|n|0|none|clear|not found|no record|no records found|nil|negative|)$/i.test(t)) return false; return /^cat|category|[a-dnsu]$/i.test(t) ? true : null; }
+  if (Array.isArray(v)) return v.length > 0;
+  if (typeof v === 'object'){
+    for (const [k, x] of Object.entries(v)) if (/^(is|has)?(found|record(s|ed)?(found)?|flag(ged)?|stolen|finance|writeoff|written ?off|status|result|outstanding|present|exists)$/i.test(k.replace(/[_\s-]/g, ''))){ const r = vcTruth(x); if (r !== null) return r; }
+    for (const [k, x] of Object.entries(v)) if (/count|number|total/i.test(k) && typeof x === 'number') return x > 0;
+    for (const [k, x] of Object.entries(v)) if (/record|item|agreement|detail|list/i.test(k) && Array.isArray(x)) return x.length > 0;
+  }
+  return null;
+}
+function vcRead(j){
+  const keys = []; // [key, value, depth]
+  (function walk(o, dep){ if (!o || typeof o !== 'object' || dep > 8) return; for (const [k, v] of Object.entries(o)){ keys.push([k, v, dep]); walk(v, dep + 1); } })(j, 0);
+  const flags = VCFLAGS.map(([name, re]) => {
+    const hits = keys.filter(([k]) => re.test(k.replace(/[_-]/g, ' ').trim()) || re.test(k)).sort((a, b) => a[2] - b[2]);
+    for (const [, v] of hits){ const r = vcTruth(v); if (r !== null) return [name, r]; }
+    return [name, null];
+  });
+  const pick = re => { const h = keys.find(([k, v]) => re.test(k) && (typeof v === 'string' || typeof v === 'number') && String(v).trim()); return h ? String(h[1]).trim() : ''; };
+  return {flags, ref: pick(/^(reference|ref|search.?id|request.?id|check.?id|report.?id|enquiry.?id|transaction.?id|request.?guid|guid)$/i), make: pick(/^make$/i), model: pick(/^model$/i), colour: pick(/^colou?r$/i)};
+}
+$('vc-run').onclick = async () => {
+  const c = vcCfg(); if (!c.url || !c.key){ $('vc-set').click(); return vcOut('Add your provider\'s details first.', 'warn'); }
+  const reg = $('v_reg').value.replace(/\s/g, '').toUpperCase(); if (!reg) return vcOut('Enter the registration first.', 'warn');
+  if (!navigator.onLine) return vcOut('The vehicle check needs an internet connection.', 'warn');
+  const url = c.url.replace(/\{reg\}/gi, encodeURIComponent(reg)).replace(/\{vin\}/gi, encodeURIComponent($('v_vin').value.trim().toUpperCase())).replace(/\{key\}/gi, encodeURIComponent(c.key));
+  const headers = {Accept: 'application/json'}; if (c.how === 'header') headers['x-api-key'] = c.key; if (c.how === 'bearer') headers.Authorization = 'Bearer ' + c.key;
+  $('vc-run').disabled = true; vcOut(`Checking ${reg}…`);
+  try {
+    const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 25000);
+    const r = await fetch(url, {headers, signal: ac.signal}).finally(() => clearTimeout(tm));
+    const txt = await r.text(); let j; try { j = JSON.parse(txt); } catch { throw new Error(`The check service replied with something that isn't JSON (status ${r.status}).`); }
+    if (!r.ok) throw new Error(`The check service said no (status ${r.status}). Check the API key and web address.`);
+    const v = vcRead(j), known = v.flags.filter(f => f[1] !== null), bad = known.filter(f => f[1]);
+    const when = new Date().toLocaleString('en-GB', {day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'});
+    const list = v.flags.map(([n, x]) => `${n}: ${x === null ? 'not in reply' : x ? 'RECORD FOUND' : 'clear'}`).join(', ');
+    const res = bad.length ? 'Flagged: do not buy' : known.length >= 3 ? 'Clear' : '';
+    $('vc_res').value = `${c.name || 'Vehicle check'} on ${reg}, ${when}: ${list}${v.ref ? ` (ref ${v.ref})` : ''}`;
+    $('o_reg').value = 'Vehicle history check (HPI or similar)'; if (v.ref) $('o_ref').value = v.ref; if (res) $('o_res').value = res;
+    if (!$('i_make').value && v.make) $('i_make').value = v.make; if (!$('i_model').value && v.model) $('i_model').value = v.model; if (!$('v_colour').value && v.colour) $('v_colour').value = v.colour;
+    vcOut(bad.length ? `${reg}: ${list}. Don't buy this vehicle until the record is cleared.` : res ? `${reg}: ${list}. Check the full report with your provider too.` : `${reg}: ${list}. The app couldn't read all the results. Check the report with your provider and set the register result yourself.`, bad.length ? 'bad' : res ? 'ok' : 'warn');
+    refresh();
+  } catch (e){
+    vcOut(e.name === 'AbortError' ? 'The check service took too long to reply. Try again.' : e instanceof TypeError ? 'The app couldn\'t reach the check service. Check the internet connection. If it still fails, the provider may not allow calls straight from a web page; ask them whether their API can be used from a browser (CORS).' : e.message, 'warn');
+  } finally { $('vc-run').disabled = false; }
+};
+vcLabel();
 const VEH = ['Car', 'Van', 'Motorbike', 'Motorhome or caravan', 'Trailer'];
 const TECH = ['Mobile phone', 'Laptop or computer', 'Tablet', 'Games console'];
 const type = () => (document.querySelector('input[name=type]:checked') || {}).value || '';
@@ -1258,12 +1351,24 @@ function problems(d){
     else if (!ex && photos[k].length && !d['chk_' + k]) out.push(`The app couldn't read the ${name} expiry date. Check it on the photo and tick the box to confirm it's in date.`);
   }
   for (const [k, name] of [['ub', 'utility bill'], ['bs', 'bank statement']]) if (d['d_' + k] && !photos[k].length) out.push(`Take a photo of the ${name}.`);
+  if (!d.d_ub && !d.d_bs && !(d.d_dl && d.dl_addr)) out.push('Record proof of address: a utility bill or bank statement from the last 3 months, or a photocard licence showing the same address.');
+  for (const [k, name] of [['ub', 'utility bill'], ['bs', 'bank statement']]){
+    const dt = d[k + '_date']; if (!d['d_' + k] || !dt || !d.date) continue;
+    if (dt < addMonths(d.date, -3)) out.push(`The ${name} is dated ${ukDate(dt)}, more than 3 months ago. Ask for a more recent one.`);
+    else if (dt > d.date) out.push(`The ${name} date is in the future. Check it.`);
+  }
+  { const k = CATKEY[d.i_cat] || '';
+    if (d.o_res === 'Flagged: do not buy') out.push('The stolen register check flagged this item. Don\'t buy it. Follow the register\'s instructions.');
+    if ((k === 'phone' || k === 'tablet') && !d.i_unlocked) out.push('Check the accounts (Apple ID / Google / Samsung) and passcode are removed and the device is reset, and tick the box. Locked devices can\'t be resold.');
+    if (['car', 'van', 'bike', 'motorhome'].includes(k) && !d.v_v5c) out.push('Check the V5C logbook: the seller must be the registered keeper. Tick the box once you have.');
+  }
   if (d.p_verify === 'Bank statement' && !(d.d_bs && d.p_usebs) && !photos.pay.length) out.push('Take a photo of the bank statement used for the payment details.');
   if (d.type === 'buyback'){
     if (!d.bb_end || d.bb_end <= d.date) out.push('Set a buy-back end date after the agreement date.');
     if (!(+d.bb_price > 0)) out.push('Enter the fixed buy-back price.');
     if (d.bb_renew && !(+d.bb_fee > 0)) out.push('Enter the storage fee to renew the option, or untick renewal.');
   }
+  if (d.p_method === 'Bank transfer' && !d.p_own) out.push('Confirm the bank account is in the seller\'s own name.');
   if (d.p_method === 'Bank transfer' && (!d.p_accname || d.p_sort.replace(/\D/g, '').length !== 6 || d.p_acc.length !== 8)) out.push('Enter the seller\'s account name, 6-digit sort code and 8-digit account number for the bank transfer.');
   if (d.decl.some(v => !v)) out.push('The seller needs to tick every declaration.');
   if (!padS.strokes.length) out.push('The seller needs to sign.');
@@ -1390,15 +1495,15 @@ async function buildPdf(d){
   const yn = v => v ? 'Yes' : 'No';
   const itemRows = [['Category', d.i_cat], ['Make / brand', d.i_make], ['Model', d.i_model], ...(['gold', 'car', 'van', 'bike', 'motorhome', 'trailer'].includes(CATKEY[d.i_cat]) ? [] : [[d.i_cat === 'Mobile phone' ? 'IMEI' : 'Serial number', d.i_serial]]), ['Condition', d.i_cond], ...(VEH.includes(d.i_cat) ? [] : [['Quantity', d.i_qty]])];
   { const k = CATKEY[d.i_cat] || '';
-    for (const [id, label, c, t] of XF) if (c.split(' ').includes(k) && d[id] !== undefined && d[id] !== '' && !(t === 'chk' && id !== 'i_unlocked' && id !== 'i_imeichk' && !d[id]))
-      itemRows.push([label.replace(/<[^>]+>/g, '').replace(/,.*$/, '').replace(/^.* checked against.*$/, 'Stolen register check').replace(/^Accounts removed.*$/, 'Accounts removed, reset'), t === 'chk' ? yn(d[id]) : id === 'i_weight' ? d[id] + ' g' : d[id]]); }
-  if (isVeh) itemRows.push(['Registration', d.v_reg.toUpperCase()], ['VIN', d.v_vin.toUpperCase()], ['Mileage', d.v_miles ? (+d.v_miles).toLocaleString('en-GB') : ''], ['Year', d.v_year], ['Colour', d.v_colour], ['Keys', d.v_keys], ['MOT expiry', ukDate(d.v_mot)], ['Service history', d.v_sh], ['V5C seen, is keeper', yn(d.v_v5c)], ['History check done', yn(d.v_hpi)]);
-  itemRows.push(['Description', d.i_desc], ['Accessories included', d.i_acc]);
+    for (const [id, label, c, t] of XF) if (c.split(' ').includes(k) && d[id] !== undefined && d[id] !== '' && !(t === 'chk' && id !== 'i_unlocked' && !d[id]))
+      itemRows.push([label.replace(/<[^>]+>/g, '').replace(/,.*$/, '').replace(/^Accounts removed.*$/, 'Accounts removed, reset'), t === 'chk' ? yn(d[id]) : id === 'i_weight' ? d[id] + ' g' : d[id]]); }
+  if (isVeh) itemRows.push(['Registration', d.v_reg.toUpperCase()], ['VIN', d.v_vin.toUpperCase()], ['Mileage', d.v_miles ? (+d.v_miles).toLocaleString('en-GB') : ''], ['Year', d.v_year], ['Colour', d.v_colour], ['Keys', d.v_keys], ['MOT expiry', ukDate(d.v_mot)], ['Service history', d.v_sh], ['V5C seen, is keeper', yn(d.v_v5c)], ['Vehicle history check', d.vc_res]);
+  itemRows.push(['Description', d.i_desc], ['Accessories included', d.i_acc], ['Proof of ownership', d.o_proof], ['Lost and stolen register', d.o_reg], ['Check reference', d.o_ref], ['Register result', d.o_res]);
   table(itemRows);
 
   heading('Price and payment');
   const pay = [['Agreed purchase price', gbp(d.p_price)], ['Payment method', d.p_method], ['Payment date', ukDate(d.p_date)]];
-  if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref], ['Bank details checked against', d.p_verify ? d.p_verify + (d.p_verify === 'Bank statement' && d.d_bs && d.p_usebs ? ' (the proof of address statement)' : '') : 'Not checked']);
+  if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref], ['Account in seller\'s own name', d.p_own ? 'Yes, confirmed by staff' : 'Not confirmed'], ['Bank details checked against', d.p_verify ? d.p_verify + (d.p_verify === 'Bank statement' && d.d_bs && d.p_usebs ? ' (the proof of address statement)' : '') : 'Not checked']);
   if (d.type === 'buyback'){
     pay.push(['Type of sale', 'Purchase with option to buy back (not a loan)'], ['Buy-back period', `${d.bb_days} days`], ['Fixed buy-back price', gbp(d.bb_price)], ['Option ends', ukDate(d.bb_end)], ['Insured value', gbp(+d.bb_ins > 0 ? d.bb_ins : d.bb_price)]);
     if (d.bb_renew) pay.push(['Renewal', `${gbp(d.bb_fee)} storage fee for each further ${d.bb_days} days`]);
@@ -1450,6 +1555,7 @@ async function buildPdf(d){
   await images(d.photos_item || [], 'Photographs of the item');
   await images(d.photos_ser || [], d.i_cat === 'Mobile phone' ? 'IMEI number' : 'Serial number');
   await images(d.photos_vin || [], 'VIN / chassis number');
+  await images(d.photos_own || [], 'Proof of ownership');
   await images(d.photos_seller || [], 'Photograph of the seller');
   await images(d.photos_pp || [], 'Passport');
   await images(d.photos_dl || [], 'Driving licence');
