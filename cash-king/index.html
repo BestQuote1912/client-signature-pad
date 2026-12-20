@@ -555,8 +555,18 @@ function parseTD3(lines){
 }
 function parseMRZ(text){
   const up = text.toUpperCase().replace(/«/g, '<').replace(/[\u2039\u2329]/g, '<');
-  const td3 = parseTD3(up.split('\n').map(l => l.replace(/\s/g, '')));
-  if (td3) return td3;
+  const lines0 = up.split('\n').map(l => l.replace(/\s/g, ''));
+  const td3 = parseTD3(lines0);
+  if (td3){
+    // line 1: P<GBRSURNAME<<GIVEN<NAMES<<<<
+    const l1 = lines0.find(l => /^P[A-Z<0][A-Z<0]{3}[A-Z]+<<?[A-Z]/.test(l.replace(/[^A-Z0-9<]/g, '')));
+    if (l1){
+      const parts = l1.replace(/[^A-Z0-9<]/g, '').slice(5).replace(/0/g, 'O').replace(/[^A-Z<]/g, '').split(/<<+/).filter(Boolean);
+      const sur = (parts[0] || '').replace(/</g, ' ').trim(), giv = (parts[1] || '').replace(/</g, ' ').replace(/(\s[KC]+)+$/, '').trim();
+      if (sur) td3.name = [giv, sur].filter(Boolean).join(' ');
+    }
+    return td3;
+  }
   const lines = text.toUpperCase().split('\n').map(l => l.replace(/[\s«]/g, c => c === '«' ? '<' : '').replace(/[^A-Z0-9<]/g, '')).filter(l => l.length >= 28 && /<</.test(l + '<<'));
   for (let i = 0; i < lines.length; i++){
     const l1 = lines[i], l2 = lines[i+1] || '';
@@ -582,6 +592,8 @@ function parseDates(text){
 }
 function parseLicence(text){
   const T = text.toUpperCase(), flat = T.replace(/\s+/g, '');
+  const fld = n => ((T.match(new RegExp('(?:^|\\n)\\s*' + n + '[.,:]\\s*([^\\n]+)')) || [])[1] || '').trim();
+  const sur = fld('1').replace(/[^A-Z' -]/g, '').trim(), giv = fld('2').replace(/[^A-Z' -]/g, '').trim(), addr = fld('8').replace(/[^A-Z0-9 ,.'-]/g, '').trim();
   const num = (flat.match(/[A-Z9]{5}\d{6}[A-Z9]{2}\d[A-Z]{2}/) || [])[0] || '';
   const dates = parseDates(T);
   let exp = '';
@@ -591,7 +603,7 @@ function parseLicence(text){
   let dob = '';
   const b = T.match(/(?:^|\s)3[.,:]?\s*(\d{2}[.\/\- ]\d{2}[.\/\- ]\d{4})/);
   if (b) dob = parseDates(b[1])[0]?.iso || '';
-  return {type: 'licence', num, exp, dob, expOk: !!m};
+  return {type: 'licence', num, exp, dob, expOk: !!m, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', addr};
 }
 function idStatus(k){
   const el = $('ocr_' + k); if (!el || ocrBusy[k]) return;
@@ -644,6 +656,14 @@ async function readId(k){
     if (r.exp && (!r.uncertain || !$(k + '_exp').value)) $(k + '_exp').value = r.exp;
     set(k === 'pp' ? 'pp_num' : k === 'dl' ? 'dl_num' : 'ot_num', r.num);
     if (r.dob) set('s_dob', r.dob);
+    const tc = t => t.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
+    if (r.name) set('s_name', tc(r.name));
+    if (r.addr){
+      r.addr = r.addr.replace(/[^A-Z0-9]+$/, '');
+      const pc = (r.addr.match(/[A-Z]{1,2}\d[A-Z\d]?\s*\d[A-Z]{2}\s*$/) || [''])[0];
+      set('s_addr', tc(r.addr.slice(0, r.addr.length - pc.length).replace(/[,\s]+$/, '')).replace(/,\s*/g, '\n'));
+      if (pc) set('s_pc', pc.replace(/\s+/g, ' '));
+    }
     if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
   } catch (e){ ocrRes[k] = false; }
   ocrBusy[k] = false; refresh();
