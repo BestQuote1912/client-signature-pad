@@ -144,6 +144,10 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   <label class="f"><span class="req">Photo ID type</span><select id="s_idtype" required>
     <option value="">Choose…</option><option>UK passport</option><option>Non-UK passport</option><option>UK photocard driving licence</option><option>EU national ID card</option><option>Biometric residence permit</option><option>Other photo ID</option></select></label>
   <label class="f"><span class="req">ID number</span><input type="text" id="s_idnum" required></label>
+  <div class="wide"><span style="font-weight:500;font-size:14px;display:block;margin-bottom:6px">Photo of the seller</span>
+    <div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
+    <div class="photos" id="sellerphotos"></div>
+  </div>
   <label class="f">Proof of address<select id="s_poa"><option value="">Not taken</option><option>Utility bill (last 3 months)</option><option>Bank statement (last 3 months)</option><option>Council tax bill</option><option>Driving licence address</option><option>Other</option></select></label>
   <div class="wide">
     <div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
@@ -391,7 +395,7 @@ $('undo-s').onclick = () => padS.undo(); $('clear-s').onclick = () => padS.clear
 $('undo-c').onclick = () => padC.undo(); $('clear-c').onclick = () => padC.clear();
 
 /* ================= photos ================= */
-const photos = {id: [], item: []};
+const photos = {id: [], item: [], seller: []};
 function shrink(file, max = 1400){
   return new Promise((res, rej) => {
     const img = new Image(), u = URL.createObjectURL(file);
@@ -406,14 +410,14 @@ function shrink(file, max = 1400){
   });
 }
 function renderPhotos(kind){
-  const el = $(kind === 'id' ? 'idphotos' : 'itemphotos');
-  el.innerHTML = photos[kind].map((p, i) => `<div class="ph"><img src="${p}" alt="${kind === 'id' ? 'ID' : 'Item'} photo ${i+1}"><button type="button" data-k="${kind}" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
+  const el = $(kind + 'photos');
+  el.innerHTML = photos[kind].map((p, i) => `<div class="ph"><img src="${p}" alt="${kind} photo ${i+1}"><button type="button" data-k="${kind}" data-i="${i}" aria-label="Remove photo ${i+1}">×</button></div>`).join('');
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('.ph button'); if (!b) return;
   photos[b.dataset.k].splice(+b.dataset.i, 1); renderPhotos(b.dataset.k);
 });
-for (const [inp, kind] of [['idfile', 'id'], ['itemfile', 'item']]){
+for (const [inp, kind] of [['idfile', 'id'], ['itemfile', 'item'], ['sellerfile', 'seller']]){
   $(inp).onchange = async e => {
     for (const f of e.target.files){ try { photos[kind].push(await shrink(f)); } catch (err){ setMsg($('msg'), err.message, true); } }
     e.target.value = ''; renderPhotos(kind);
@@ -769,6 +773,7 @@ async function buildPdf(d){
   y -= 16 + sw/3 + 34;
 
   await images(d.photos_item || [], 'Photographs of the item');
+  await images(d.photos_seller || [], 'Photograph of the seller');
   await images(d.photos_id || [], 'Seller identification');
 
   pages.forEach((p, i) => {
@@ -785,7 +790,7 @@ const pdfName = d => `${d.ref} ${d.s_name || 'seller'} ${[d.i_make, d.i_model].f
 /* ================= save / complete ================= */
 function record(status){
   const d = collect();
-  d.photos_id = photos.id.slice(); d.photos_item = photos.item.slice();
+  d.photos_id = photos.id.slice(); d.photos_item = photos.item.slice(); d.photos_seller = photos.seller.slice();
   d.strokes_s = padS.strokes; d.strokes_c = padC.strokes;
   d.status = status; d.updated = new Date().toISOString();
   return d;
@@ -825,7 +830,7 @@ function reset(){
   document.querySelectorAll('.touched').forEach(e => e.classList.remove('touched'));
   $('ref').value = newRef(); $('date').value = isoToday(); $('p_date').value = isoToday();
   $('staff').value = localStorage.getItem('ck-staff') || ''; $('location').value = localStorage.getItem('ck-location') || '';
-  photos.id = []; photos.item = []; renderPhotos('id'); renderPhotos('item');
+  photos.id = []; photos.item = []; photos.seller = []; renderPhotos('id'); renderPhotos('item'); renderPhotos('seller');
   padS.clear(); padC.clear(); setMsg($('msg'), ''); refresh();
 }
 $('staff').addEventListener('change', () => localStorage.setItem('ck-staff', $('staff').value.trim()));
@@ -838,7 +843,7 @@ $('b-new').onclick = () => {
 async function openRec(ref){
   const d = await getRec(ref); if (!d) return;
   reset(); fill(d);
-  photos.id = d.photos_id || []; photos.item = d.photos_item || []; renderPhotos('id'); renderPhotos('item');
+  photos.id = d.photos_id || []; photos.item = d.photos_item || []; photos.seller = d.photos_seller || []; renderPhotos('id'); renderPhotos('item'); renderPhotos('seller');
   padS.set(d.strokes_s); padC.set(d.strokes_c);
   if (d.status !== 'draft') lock(true);
   show('form'); window.scrollTo(0, 0);
