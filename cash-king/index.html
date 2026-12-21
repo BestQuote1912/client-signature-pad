@@ -304,7 +304,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 21 (20 Dec 2026, 18:30)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 22 (21 Dec 2026)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -679,6 +679,31 @@ function mrzLine1Name(l1, texts){
   }
   return [...best.giv, ...best.sur].join(' ');
 }
+// Put the two readings of a passport name together, so that neither can drop part of the name.
+// line: from the <<< line; v: from the printed page ({sur, giv, name}). Spelling comes from the printed page,
+// and any extra given name comes from whichever reading has it.
+function fullName(line, v){
+  const V = (v && v.name || '').split(' ').filter(Boolean), M = (line || '').split(' ').filter(Boolean);
+  if (!V.length) return M.join(' ');
+  if (!M.length) return V.join(' ');
+  const near = (a, b) => { // the same word, allowing for a misread letter or two, or filler read onto the end
+    if (a === b || (b.length >= 3 && a.startsWith(b) && /^[CKL]+$/.test(a.slice(b.length))) || (a.length >= 4 && b.startsWith(a))) return true;
+    if (Math.abs(a.length - b.length) > 1 || Math.min(a.length, b.length) < 4) return false;
+    let d = Array.from({length: b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++){ const n = [i]; for (let j = 1; j <= b.length; j++) n[j] = Math.min(n[j-1] + 1, d[j] + 1, d[j-1] + (a[i-1] !== b[j-1])); d = n; }
+    return d[b.length] <= (Math.min(a.length, b.length) >= 7 ? 2 : 1);
+  };
+  const sur = (v.sur || V[V.length - 1]).split(' '), giv = V.slice(0, V.length - sur.length), left = [...giv], out = [];
+  for (const w of M){
+    if (sur.some(x => near(w, x))) continue;
+    const i = left.findIndex(x => near(w, x));
+    if (i >= 0){ out.push(...left.splice(0, i + 1)); continue; }
+    if (isName(w) && !out.includes(w)) out.push(w);
+  }
+  return [...out, ...left, ...sur].join(' ');
+}
+// a believable name, not filler or stray marks
+const isName = w => w.length >= 3 && /[AEIOUY]/.test(w) && !/^[CKLESX]+$/.test(w) && !/^(THE|AND|DRIVING|LICEN[CS]E|PASSPORT|DVLA|DVA|UNITED|KINGDOM)$/.test(w);
 // The printed page of a passport: "Surname/Nom (1)" then the surname on the next line, and so on.
 function parseVizPassport(text){
   const T = text.toUpperCase(), L = T.split('\n').map(l => l.trim());
@@ -694,7 +719,7 @@ function parseVizPassport(text){
   const dob = vdate(after(/DATE\s*OF\s*BIRTH|NAISSANCE\s*\(4/, 1), false), exp = vdate(after(/DATE\s*OF\s*EXPIRY|EXPIRATION/, 1), true);
   const num = ((after(/PASSPORT\s*NO|PASSEPORT\s*NO/).match(/\b\d{9}\b/) || T.match(/\b\d{9}\b/) || [])[0]) || '';
   if (!exp && !num && !sur) return null;
-  return {type: 'passport', viz: true, num, numOk: false, exp, expOk: false, dob, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', country: /GBR|UNITED\s*KINGDOM/.test(T) ? 'GBR' : ''};
+  return {type: 'passport', viz: true, num, numOk: false, exp, expOk: false, dob, sur, giv, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', country: /GBR|UNITED\s*KINGDOM/.test(T) ? 'GBR' : ''};
 }
 function parseMRZ(text){
   const up = text.toUpperCase().replace(/«/g, '<').replace(/[\u2039\u2329]/g, '<');
@@ -704,8 +729,8 @@ function parseMRZ(text){
     // line 1: P<GBRSURNAME<<GIVEN<NAMES<<<<
     const l1 = lines0.find(l => /^P[A-Z<0][A-Z<0]{3}[A-Z]+<<?[A-Z]/.test(l.replace(/[^A-Z0-9<]/g, ''))) || [lines0[td3.line - 1], lines0[td3.line - 2]].find(l => l && /<</.test(l) && /^[A-Z0-9<]{30,}$/.test(l.replace(/[^A-Z0-9<]/g, '')));
     if (l1){
-      const parts = l1.replace(/[^A-Z0-9<]/g, '').slice(5).replace(/0/g, 'O').replace(/[^A-Z<]/g, '').split(/<<+/).filter(Boolean);
-      const sur = (parts[0] || '').replace(/</g, ' ').trim(), giv = (parts[1] || '').replace(/</g, ' ').replace(/(\s[KC]+)+$/, '').trim();
+      const parts = l1.replace(/[^A-Z0-9<]/g, '').slice(5).replace(/0/g, 'O').replace(/[^A-Z<]/g, '').replace(/^<+/, '').split(/<<<+/)[0].split('<<').filter(Boolean);
+      const sur = (parts[0] || '').replace(/</g, ' ').trim(), giv = parts.slice(1).join('<').replace(/</g, ' ').replace(/(\s[KC]+)+$/, '').trim();
       if (sur) td3.name = [giv, sur].filter(Boolean).join(' ');
       td3.l1 = l1;
     }
@@ -743,6 +768,30 @@ function fixPostcode(out, inw){
   const i = dig(inw[0]) + inw.slice(1);
   return /^[A-Z]{1,2}\d[A-Z\d]?$/.test(o) && /^\d[A-Z]{2}$/.test(i) ? o + ' ' + i : '';
 }
+// given names (field 2) starting at line i: the '2.' may be misread, and long names can run on to the next line
+function givenAt(L, i){
+  if (i < 0) return '';
+  L = L.slice(i).filter(l => l.trim()); i = 0; // the reader often leaves blank lines between fields
+  if (!L.length) return '';
+  const next = l => !l || /\d{2}\s?[.\/-]\s?\d{2}/.test(l) || /^\s*\S{0,3}\s*[1-9][A-D]?\s*[.,:]/.test(l) || /\d{3}/.test(l); // the start of another field
+  let l = L[i].trim().replace(/^(?:\S{1,3}\s+)?[^A-Z0-9\s]{0,3}[2Z?7]\s*[.,:]\s*|^[^A-Z0-9\s]{0,3}[2Z?7]\s+/, '');
+  if (next(l)) return '';
+  let ws = l.replace(/[^A-Z' -]/g, ' ').trim().split(/\s+/).filter(Boolean);
+  if (/^(MR|MRS|MS|MISS|DR|MX|REV|PROF|SIR)$/.test(ws[0])) ws.shift();
+  while (ws.length > 1 && ws[ws.length - 1].length < 2) ws.pop(); // stray marks after the names
+  if (!next(L[i + 1])){
+    const more = L[i + 1].trim().split(/\s+/);
+    if (ws.length && more.length <= 3 && more.every(w => /^[A-Z'-]+$/.test(w) && isName(w))) ws = ws.concat(more);
+  }
+  return ws.join(' ');
+}
+// The licence number holds the first two initials (9 = none), so it can show that a given name was missed
+const initials = num => (num || '').slice(11, 13);
+function missingGiven(r){
+  if (!r || r.type !== 'licence' || !r.num || !r.name) return '';
+  const two = initials(r.num)[1], ws = r.name.split(' ').slice(0, -(r.surWords || 1));
+  return /[A-Z]/.test(two || '') && ws.length < 2 ? two : '';
+}
 function parseLicence(text){
   const T = text.toUpperCase(), flat = T.replace(/\s+/g, ''), L = T.split('\n');
   // field numbers can have stray marks in front of them ("- 1.", "“8."), so allow a few
@@ -750,7 +799,7 @@ function parseLicence(text){
   const at = n => L.findIndex(l => pre(n).test(l.trim()) && l.trim().replace(pre(n), '').length > 0);
   const fld = n => { const i = at(n); return i < 0 ? '' : L[i].trim().replace(pre(n), '').trim(); };
   const sur = fld('1').replace(/[^A-Z' -]/g, '').trim();
-  const giv = fld('2').replace(/[^A-Z' -]/g, '').replace(/^(MR|MRS|MS|MISS|DR|MX)\s+/, '').trim();
+  let giv = givenAt(L, at('2') >= 0 ? at('2') : at('1') >= 0 ? at('1') + 1 : -1);
   // address (field 8): from the "8." line, or else the line(s) just above a postcode; it ends at the postcode
   const clean = l => l.replace(/[^A-Z0-9 ,.'-]/g, '');
   const pcAt = l => { const m = clean(l).match(PCRE); return m && /\d/.test(m[0]) ? fixPostcode(m[1], m[2]) : ''; }; // with no '8.' to go by, a real digit is needed (not DRIVING)
@@ -781,7 +830,7 @@ function parseLicence(text){
   if (b) dob = parseDates(b[1])[0]?.iso || '';
   const im = T.match(/(?:^|\s)4A[.,:]?[ \t]*(\d{2}[.\/\- ]?\d{2}[.\/\- ]?\d{4})/), issue = im ? parseDates(im[1].replace(/^(\d{2})(\d{2})(\d{4})$/, '$1.$2.$3'))[0]?.iso || '' : '';
   if (!m && exp && exp === issue) exp = ''; // the issue date (4a) is never the expiry
-  return {type: 'licence', num, exp, dob, issue, expOk: !!m, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', addr, pc};
+  return {type: 'licence', num, exp, dob, issue, expOk: !!m, sur, giv, surWords: sur.split(' ').length, name: sur ? [giv, sur].filter(Boolean).join(' ') : '', addr, pc};
 }
 // Several reads of a licence: keep each field from the read that agrees with the licence number
 // (its first 5 letters are the surname, its digits hold the date of birth).
@@ -797,11 +846,17 @@ function mergeLicence(list, texts = []){
   const tally = arr => { const c = {}; arr.forEach(x => c[x] = (c[x] || 0) + 1); return Object.keys(c).sort((a, b) => c[b] - c[a] || b.length - a.length); };
   const toks = texts.join(' ').toUpperCase().split(/\s+/).map(w => w.replace(/^[^A-Z0-9]+|[^A-Z0-9]+$/g, '')).filter(w => /^[A-Z'-]+$/.test(w));
   const surs = sur5 ? [...new Set(toks.filter(w => w.startsWith(sur5) && w.length <= 20))].sort((a, b) => b.length - a.length) : [];
-  const sur = surs[0] || (list.find(x => x.name) || {name: ''}).name.split(' ').pop();
-  // given names: the most common reading (a shorter one wins a tie, so stray marks after the names are dropped)
-  const givs = list.filter(x => x.name).map(x => x.name.split(' ').slice(0, -1).join(' ')).filter(Boolean);
+  const printed = tally(list.map(x => x.sur).filter(Boolean));
+  const sur = printed.find(x => sur5 && x.replace(/[^A-Z]/g, '').replace(/^MAC/, 'MC').startsWith(sur5)) || surs[0] || printed[0] || '';
+  // given names: from field 2, or else the line under the surname. The initials in the licence number settle which
+  // reading is right; otherwise a fuller reading beats a shorter one that it starts with, then the commonest wins.
+  const givs = list.map(x => x.giv).filter(Boolean);
+  if (sur) for (const t of texts){ const L = t.toUpperCase().split('\n'), i = L.findIndex(l => l.replace(/[^A-Z' -]/g, ' ').trim().split(/\s+/).join(' ').endsWith(sur)); if (i >= 0){ const g = givenAt(L, i + 1); if (g && !givs.includes(g)) givs.push(g); } }
   const gc = {}; givs.forEach(g => gc[g] = (gc[g] || 0) + 1);
-  const giv = Object.keys(gc).sort((a, b) => gc[b] - gc[a] || (b.startsWith(a) ? -1 : a.startsWith(b) ? 1 : 0))[0] || '';
+  const ini = initials(num), fit = g => { const w = g.split(' '); return (w[0][0] === ini[0] ? 2 : 0) + ((w[1] || '9')[0] === ini[1] ? 1 : 0); };
+  const fuller = (a, b) => a.startsWith(b + ' ') && a.slice(b.length + 1).split(' ').every(isName);
+  let giv = Object.keys(gc).sort((a, b) => fit(b) - fit(a) || (fuller(a, b) ? -1 : fuller(b, a) ? 1 : gc[b] - gc[a] || a.length - b.length))[0] || '';
+  if (ini[1] === '9' && gc[giv] < 2) giv = giv.split(' ')[0]; // the number says there is only one given name
   const nameOk = {name: sur ? [giv, sur].filter(Boolean).join(' ') : ''};
   const dob = list.map(x => x.dob).find(d => d && (!fromNum || d === fromNum)) || fromNum || (list.find(x => x.dob) || {}).dob || '';
   // expiry (4b) is the latest date on the card; 4a (issue) and 3 (birth) are earlier
@@ -813,7 +868,7 @@ function mergeLicence(list, texts = []){
   let exp = expR.exp || '';
   if (exp && !expR.expOk && exp < isoToday()) exp = ''; // an unconfirmed date in the past: let staff check it rather than say "expired"
   const pcs = list.map(x => x.pc).filter(Boolean); const pcc = {}; pcs.forEach(x => pcc[x] = (pcc[x] || 0) + 1);
-  return {type: 'licence', num, exp, expOk: !!expR.expOk, dob, name: nameOk.name || '', addr: addrs[0] || '', pc: Object.keys(pcc).sort((a, b) => pcc[b] - pcc[a])[0] || ''};
+  return {type: 'licence', num, exp, expOk: !!expR.expOk, dob, surWords: sur.split(' ').length, name: nameOk.name || '', addr: addrs[0] || '', pc: Object.keys(pcc).sort((a, b) => pcc[b] - pcc[a])[0] || ''};
 }
 function idStatus(k){
   const el = $('ocr_' + k); if (!el || ocrBusy[k]) return;
@@ -843,7 +898,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v21 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v22 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -853,7 +908,7 @@ async function readId(k){
       showLog(); return res;
     };
     let r = null, texts = [];
-    const score = l => (l.num ? 2 : 0) + (l.exp ? 1 : 0) + (l.dob ? 1 : 0) + (l.name ? 1 : 0) + (l.addr ? 1 : 0);
+    const score = l => (l.num ? 2 : 0) + (l.exp ? 1 : 0) + (l.dob ? 1 : 0) + (l.name && l.name.includes(' ') && !missingGiven(l) ? 1 : 0) + (l.addr ? 1 : 0);
     const lookForLicence = async (rot = 0, any = scan) => { // a general read of the whole photo: is it a driving licence?
       say('Reading the photo…');
       const img = await prep(src, {rot, target: 1400});
@@ -864,7 +919,7 @@ async function readId(k){
       // a busy background around the document can make the page layout reading miss text: then read it as one block,
       // then as scattered words, and put the best of each field together
       for (const psm of ['6', '11']){
-        if (score(l) >= 6 || (v && v.exp && v.num && v.name)) break;
+        if (score(l) >= 6 || (v && v.exp && v.num && v.giv)) break;
         if (psm === '11' && !reads.some(x => x.num || x.exp || x.name)) break; // nothing licence-like: don't spend more time
         await w.setParameters({tessedit_pageseg_mode: psm});
         ({data} = await w.recognize(img)); texts.push(data.text); t += '\n' + data.text;
@@ -890,38 +945,39 @@ async function readId(k){
           await lookForLicence(); // a licence?
           if (r) break;
           const v = parseVizPassport(texts.join('\n')); // or the printed page of a passport (the <<< lines cut off or unreadable)
-          if (v && (!v.exp || !v.dob || !v.num || !v.name)){ // something missing: one closer read of the page
+          if (v && (!v.exp || !v.dob || !v.num || !v.giv)){ // something missing: one closer read of the page
             say('Reading the printed details…');
             const {data} = await w.recognize(await prep(src, {target: 2000})); texts.push(data.text);
             const v2 = parseVizPassport(data.text);
             if (v2) for (const f of ['exp', 'dob', 'num', 'name']) if (!v[f] && v2[f]) v[f] = v2[f];
+            if (v2 && v2.giv && (!v.giv || (v2.giv.length > v.giv.length && v2.giv.startsWith(v.giv)))) for (const f of ['sur', 'giv', 'name']) v[f] = v2[f];
           }
-          if (v){ r = v; r.rot = 0; if (vizOk(v.name, texts)) r.vizName = v.name; const n = texts.flatMap(t => t.split('\n')).map(l => mrzLine1Name(l, texts)).find(n => n && n.includes(' ')); if (!r.name && n) r.name = n; break; }
+          if (v){ r = v; r.rot = 0; if (vizOk(v.name, texts)) r.vizName = {sur: v.sur, giv: v.giv, name: v.name}; const n = texts.flatMap(t => t.split('\n')).map(l => mrzLine1Name(l, texts)).find(n => n && n.includes(' ')); if (!r.name && n) r.name = n; break; }
           await w.setParameters({tessedit_char_whitelist: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<', tessedit_pageseg_mode: '6'});
         }
       }
-      if (r && r.type !== 'licence' && !r.name){ // one more go at the name line: normal reading (no character limit), tighter crop
+      if (r && r.type !== 'licence' && !(r.name || '').includes(' ')){ // one more go at the name line: normal reading (no character limit), tighter crop
         await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '6'});
         const {data} = await w.recognize(await prep(src, {rot: r.rot, bottom: .32, target: 2400}));
         texts.push(data.text);
         const got = parseMRZ(data.text);
         if (got && got.name){ r.name = got.name; r.l1 = got.l1; }
-        else r.name = mrzName(data.text);
+        else { const n = mrzName(data.text); if (n.length > (r.name || '').length) r.name = n; }
       }
       await w.setParameters({tessedit_char_whitelist: '', tessedit_pageseg_mode: '3'});
       if (r && r.type === 'passport' && !r.viz){ // check the name and fill gaps from the printed page
         const words = new Set(texts.join(' ').toUpperCase().split(/[^A-Z]+/));
-        const sure = r.name && r.name.toUpperCase().split(' ').every(x => words.has(x));
+        const sure = r.name && r.name.includes(' ') && r.name.toUpperCase().split(' ').every(x => words.has(x));
         if (!sure || !r.dob || !r.numOk || !r.expOk){ say('Reading the printed details…'); await lookForLicence(); }
         const v = parseVizPassport(texts.join('\n'));
         if (v){
-          if (!sure && vizOk(v.name, texts)) r.vizName = v.name; // keep a name already confirmed by the page
+          if (vizOk(v.name, texts)) r.vizName = {sur: v.sur, giv: v.giv, name: v.name};
           if (!r.dob && v.dob) r.dob = v.dob;
           if (!r.numOk && v.num){ r.num = v.num; }
           if (!r.expOk && v.exp){ r.exp = v.exp; }
         }
       }
-      if (r && r.type !== 'licence' && !r.vizName){ // tidy the name using the printed name on the page
+      if (r && r.type !== 'licence'){ // tidy the name using the printed name on the page
         const l1s = [r.l1, ...texts.flatMap(t => t.split('\n'))].filter(l => l && /^\s*P.?\s?[A-Z0O]{3}/i.test(l) && l.replace(/\s/g, '').length > 20 && /[<«|]|[CKL]{3,}/.test(l.toUpperCase()));
         // each read of the <<< name line gives a guess: keep the one whose words are printed on the page, then the commonest
         const seen = new Set(texts.join(' ').toUpperCase().split(/[^A-Z]+/)), votes = {};
@@ -929,7 +985,7 @@ async function readId(k){
         const pick = Object.keys(votes).map(n => [n, n.split(' ').filter(w => seen.has(w)).join('').length * 10 + votes[n]]).sort((a, b) => b[1] - a[1])[0];
         if (pick) r.name = pick[0];
       }
-      if (r && r.vizName) r.name = r.vizName; // the printed name is clearer than the <<< line
+      if (r && r.vizName) r.name = fullName(r.name, r.vizName); // printed spelling, plus any name only the <<< line has
     }
     if (r) r.uncertain = !(r.expOk && r.numOk);
     if (!r){
@@ -958,7 +1014,11 @@ async function readId(k){
     const put = (id, v, label) => { if (!v || !fill) return; if ($(id).value !== v){ $(id).value = v; $(id).classList.remove('touched'); } filled.push(label); };
     put('s_dob', r.dob, 'date of birth');
     const tc = t => t.toLowerCase().replace(/(^|[\s'-])([a-z])/g, (m, a, b) => a + b.toUpperCase());
-    if (r.name) put('s_name', tc(r.name), 'name');
+    // a second document never shortens a fuller name already filled in for the same person
+    const had = $('s_name').value.toUpperCase().split(/\s+/).filter(Boolean), now = (r.name || '').split(' ').filter(Boolean);
+    const keep = now.length > 0 && had.length > now.length && now.every(x => had.includes(x));
+    if (r.name) put('s_name', keep ? $('s_name').value : tc(r.name), 'name');
+    const missed = keep ? '' : r.name && now.length < 2 ? ' Only one name could be read: add the rest.' : missingGiven(r) ? ` The licence number shows another given name starting with ${missingGiven(r)}: add it to the full name.` : '';
     if (r.addr) put('s_addr', tc(r.addr).replace(/,\s*/g, '\n'), 'address');
     if (r.pc) put('s_pc', r.pc, 'postcode');
     const fm = $('fillmsg'), from = {pp: 'passport', dl: 'driving licence', id: 'ID'}[k];
@@ -968,8 +1028,9 @@ async function readId(k){
     fm.hidden = !fill && !scan;
     fm.textContent = kind + (filled.length ? `Filled in the seller's ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the seller's details from the ${from} photo. Type them in, or try a sharper photo.`);
     if (filled.length && !filled.includes('address')) fm.textContent += k === 'dl' ? ' Couldn\'t read the address (field 8): type it in, or try a sharper photo of the licence.' : ` A ${k === 'pp' ? 'passport' : 'photo ID'} doesn't show an address: tap Scan ID again for the driving licence to fill the address and postcode, or type them in.`;
+    if (missed && fill){ fm.textContent += missed; fm.className = 'ocr wide warn'; }
     if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
-    log.push(`${ms()} result: ${r.type || 'unknown'}; number ${r.num ? 'yes' : 'no'}${r.numOk ? ' (checked)' : ''}, expiry ${r.exp ? 'yes' : 'no'}, birth date ${r.dob ? 'yes' : 'no'}, name ${r.name ? 'yes' : 'no'}${r.addr ? ', address yes' : ''}`); showLog();
+    log.push(`${ms()} result: ${r.type || 'unknown'}; number ${r.num ? 'yes' : 'no'}${r.numOk ? ' (checked)' : ''}, expiry ${r.exp ? 'yes' : 'no'}, birth date ${r.dob ? 'yes' : 'no'}, name ${r.name ? r.name.split(' ').length + ' words' : 'no'}${r.addr ? ', address yes' : ''}`); showLog();
   } catch (e){
     ocrRes[k] = false; log.push(`${ms()} ERROR: ${e && (e.message || e.type || e) || 'unknown'}`); showLog();
     if (k === 'scan'){ el.className = 'ocr wide warn'; el.textContent = `The app couldn't read the photo (${navigator.onLine ? 'error: ' + (e && e.message || 'unknown') : 'no internet?'}). Tick the ID type below and add the photo there.`; }
