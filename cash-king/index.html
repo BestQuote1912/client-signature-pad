@@ -8,7 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
 <title>Cash King purchase agreement</title>
-<meta name="claude:search" content="Cash King item purchase agreement. Records Cash King buying an item from a seller: seller details and ID, item details and photos, description, agreed price and payment, and the terms of sale. Choose an outright purchase or a purchase with an option for the seller to buy the item back (a sale with a repurchase option, not a loan or pawn). Seller and Cash King sign on screen, the app makes a PDF agreement and keeps a register of agreements with buy-back expiry dates. White with Cash King navy and blue, Cash King logo.">
+<meta name="claude:search" content="Cash King purchase and sales agreements. Sales: Cash King selling an item to a private or trade buyer, with buyer details, item and known faults, price, deposit and balance, warranty, handover, terms and signatures. Purchases: records Cash King buying an item from a seller: seller details and ID, item details and photos, description, agreed price and payment, and the terms of sale. Choose an outright purchase or a purchase with an option for the seller to buy the item back (a sale with a repurchase option, not a loan or pawn). Seller and Cash King sign on screen, the app makes a PDF agreement and keeps a register of agreements with buy-back expiry dates. White with Cash King navy and blue, Cash King logo.">
 <style>
 :root{--bg:#fff;--ink:#16203a;--mute:#56607a;--gold:#026ba8;--gold2:#2a318d;--sky:#6cb4ee;--dark:#16203a;--panel:#eef3f9;--rule:#dfe4ee;--err:#b3261e;--ok:#1f7a4a;--grad:linear-gradient(180deg,#026ba8,#2a318d)}
 :root[data-theme=dark]{color-scheme:light}
@@ -121,17 +121,19 @@ dialog .row{display:flex;gap:10px;justify-content:flex-end;margin-top:14px;flex-
 footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max-width:1080px;margin:0 auto;padding:28px 16px 90px;font-size:14px}footer.foot img{height:31px;width:auto}footer.foot p{margin:6px 0}
 @media(max-width:600px){header.top .in{padding:10px 16px}.brand img{height:32px}nav{width:100%;flex-wrap:nowrap}nav button{flex:1;min-height:40px;padding:0 8px;font-size:15px}.actions{gap:8px;padding:8px 0}.actions button{min-height:40px;padding:0 14px;font-size:15px}.actions .primary{flex:1 0 100%;order:3;min-height:48px}.actions .msg{flex:1 0 100%;order:4}}
 .actions .msg:empty{display:none}
+.srcbox{background:var(--panel);border:2px solid var(--gold);border-radius:12px;padding:12px 14px}
 @media print{footer.foot,header.top,nav,.actions,.noprint{display:none!important}}
 </style>
 </head>
 <body>
 <header class="top"><div class="in">
   <div class="brand">
-    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Item purchase agreement · v22</span>
+    <img src="cash-king-logo.png" alt="Cash King" width="310" height="48"><span>Purchase and sales agreements · v23</span>
   </div>
   <nav>
-    <button id="nav-new" aria-current="page">New agreement</button>
-    <button id="nav-reg">Agreements register</button>
+    <button id="nav-new" aria-current="page">Buy an item</button>
+    <button id="nav-sell">Sell an item</button>
+    <button id="nav-reg">Register</button>
   </nav>
 </div></header>
 
@@ -139,31 +141,41 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <!-- ================= FORM ================= -->
 <div id="view-form">
 <h1 id="ftitle">New purchase agreement</h1>
-<p class="sub">Record Cash King buying an item from a seller. Fill in each section, let the seller read the terms and sign, then save the PDF agreement. Fields marked <span class="req"></span> are needed.</p>
+<p class="sub"><span id="fsub"></span> Fields marked <span class="req"></span> are needed.</p>
 
 <form id="f" novalidate autocomplete="off">
 <section class="card"><h2><i>1</i>Agreement</h2><div class="body grid">
   <label class="f">Agreement number<input type="text" id="ref" readonly></label>
   <label class="f"><span class="req">Date of agreement</span><input type="date" id="date" required></label>
   <label class="f"><span class="req">Cash King representative</span><input type="text" id="staff" required placeholder="Full name"></label>
-  <label class="f">Location of sale<input type="text" id="location" placeholder="Branch, or seller's address for a collection"></label>
+  <label class="f">Location of sale<input type="text" id="location" placeholder="Branch, or customer's address"></label>
+  <div class="wide grid sellonly">
+    <label class="f wide"><span class="req">Where was the sale agreed?</span><select id="x_where" required><option value="">Choose…</option><option value="prem">At Cash King's own premises</option><option value="off">Face to face somewhere else (buyer's home, meeting point)</option><option value="dist">By phone, message or online</option></select><small id="wherenote"></small></label>
+    <label class="f"><span id="tradlab">Cash King owner's full name</span><input type="text" id="x_trader" placeholder="Name of the sole trader"><small>Printed on the agreement. Remembered on this device.</small></label>
+    <label class="f"><span id="tradlab2">Cash King business address and email</span><textarea id="x_taddr" rows="2" style="min-height:64px"></textarea></label>
+  </div>
 </div></section>
 
-<section class="card"><h2><i>2</i>Seller details</h2><div class="body grid">
-  <label class="chk wide fillid"><input type="checkbox" id="fill_id" checked><span><b>Fill in seller details from ID</b><br><small>Tap Scan ID and photograph the passport or driving licence. The app works out which it is, ticks the right box and fills in the name, date of birth and (from a licence) address.</small></span></label>
+<section class="card"><h2><i>2</i><span><span class="Pty">Seller</span> details</span></h2><div class="body grid">
+  <div class="wide grid sellonly">
+    <label class="f"><span class="req">Buyer is</span><select id="x_btype" required><option value="">Choose…</option><option value="private">A private customer</option><option value="trade">A trade or business buyer</option></select><small id="btnote"></small></label>
+    <div id="g-bus" hidden><label class="f"><span class="req">Business name</span><input type="text" id="x_bus" required></label></div>
+  </div>
+  <label class="chk wide fillid"><input type="checkbox" id="fill_id" checked><span><b>Fill in <span class="pty">seller</span> details from ID<span class="sellonly" hidden> (optional)</span></b><br><small>Tap Scan ID and photograph the passport or driving licence. The app works out which it is, ticks the right box and fills in the name, date of birth and (from a licence) address.</small></span></label>
   <div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="scan">Scan ID</button><label class="filebtn"><input type="file" id="scanfile" data-k="scan" accept="image/*" class="vh pfile" multiple>Choose ID photo</label></div><div class="photos" id="scanphotos"></div></div>
   <p class="ocr wide" id="fillmsg" hidden></p><details class="wide dbg" id="iddbg" hidden><summary>Reading details (for support)</summary><pre id="iddbgtxt"></pre><div id="iddbgimg"></div></details>
-  <h3 class="wide sh">Photo ID <small>(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><p class="ocr wide" id="ocr_pp">Take a photo of the photo page, including the two lines of letters and &lt;&lt;&lt; at the bottom. The app reads the number and expiry date from it.</p><label class="f">Passport number <small>read from photo</small><input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="pp_exp"></label><label class="chk wide" id="chkl_pp" hidden><input type="checkbox" id="chk_pp">I have checked the passport on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><p class="ocr wide" id="ocr_dl">Take a clear photo of the front of the licence. The app reads the licence number and the 4b expiry date from it.</p><label class="f">Licence number <small>read from photo</small><input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date (4b) <small>read from photo</small><input type="date" id="dl_exp"></label><label class="chk wide" id="chkl_dl" hidden><input type="checkbox" id="chk_dl">I have checked the licence on the photo is in date</label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the seller's address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><p class="ocr wide" id="ocr_id">Take a photo of the ID. The app tries to read the number and expiry date from it.</p><label class="f">ID number <small>read from photo</small><input type="text" id="ot_num"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="id_exp"></label><label class="chk wide" id="chkl_id" hidden><input type="checkbox" id="chk_id">I have checked the ID on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh">Seller</h3>
+  <h3 class="wide sh">Photo ID <small id="idneed">(at least one)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_pp"><b>Passport</b></label><div class="grid docb" id="g_pp" hidden><label class="f">Issuing country<input type="text" id="pp_country" value="United Kingdom"></label><p class="ocr wide" id="ocr_pp">Take a photo of the photo page, including the two lines of letters and &lt;&lt;&lt; at the bottom. The app reads the number and expiry date from it.</p><label class="f">Passport number <small>read from photo</small><input type="text" id="pp_num" style="text-transform:uppercase"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="pp_exp"></label><label class="chk wide" id="chkl_pp" hidden><input type="checkbox" id="chk_pp">I have checked the passport on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="pp">Take photo of passport</button><label class="filebtn"><input type="file" id="ppfile" data-k="pp" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ppphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_dl"><b>Driving licence</b></label><div class="grid docb" id="g_dl" hidden><p class="ocr wide" id="ocr_dl">Take a clear photo of the front of the licence. The app reads the licence number and the 4b expiry date from it.</p><label class="f">Licence number <small>read from photo</small><input type="text" id="dl_num" style="text-transform:uppercase"></label><label class="f">Expiry date (4b) <small>read from photo</small><input type="date" id="dl_exp"></label><label class="chk wide" id="chkl_dl" hidden><input type="checkbox" id="chk_dl">I have checked the licence on the photo is in date</label><label class="chk wide"><input type="checkbox" id="dl_addr">Address on the licence matches the <span class="pty">seller</span>'s address</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="dl">Take photo of licence</button><label class="filebtn"><input type="file" id="dlfile" data-k="dl" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="dlphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_id"><b>Other photo ID</b></label><div class="grid docb" id="g_id" hidden><label class="f">Type of ID<input type="text" id="ot_type" placeholder="e.g. national ID card, residence permit"></label><p class="ocr wide" id="ocr_id">Take a photo of the ID. The app tries to read the number and expiry date from it.</p><label class="f">ID number <small>read from photo</small><input type="text" id="ot_num"></label><label class="f">Expiry date <small>read from photo</small><input type="date" id="id_exp"></label><label class="chk wide" id="chkl_id" hidden><input type="checkbox" id="chk_id">I have checked the ID on the photo is in date</label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="id">Take photo of ID</button><label class="filebtn"><input type="file" id="idfile" data-k="id" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="idphotos"></div></div></div></div><h3 class="wide sh Pty">Seller</h3>
   <label class="f"><span class="req">Full name</span><input type="text" id="s_name" required autocomplete="off"></label>
-  <label class="f"><span class="req">Date of birth</span><input type="date" id="s_dob" required><small id="dobnote">The seller must be 18 or over.</small></label>
+  <label class="f" id="dob-l"><span class="req" id="doblab">Date of birth</span><input type="date" id="s_dob" required><small id="dobnote">The seller must be 18 or over.</small></label>
   <label class="f"><span class="req">Mobile phone</span><input type="tel" id="s_phone" required></label>
   <label class="f">Email<input type="email" id="s_email"></label>
   <label class="f wide"><span class="req">Address</span><textarea id="s_addr" required rows="2" style="min-height:64px"></textarea></label>
   <label class="f"><span class="req">Postcode</span><input type="text" id="s_pc" required style="text-transform:uppercase"></label>
-  <h3 class="wide sh">Proof of address <small>(dated in the last 3 months)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_ub"><b>Utility bill</b></label><div class="grid docb" id="g_ub" hidden><label class="f">Supplier<input type="text" id="ub_sup" placeholder="e.g. British Gas, Thames Water"></label><label class="f">Bill date<input type="date" id="ub_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="ub">Take photo of utility bill</button><label class="filebtn"><input type="file" id="ubfile" data-k="ub" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ubphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_bs"><b>Bank statement</b></label><div class="grid docb" id="g_bs" hidden><p class="ocr wide" id="ocr_bs">Take a photo of the statement page inside the frame. The app reads the bank, sort code and account number for the payment.</p><label class="f">Bank<input type="text" id="bs_bank"></label><label class="f">Statement date<input type="date" id="bs_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="bs">Take photo of bank statement</button><label class="filebtn"><input type="file" id="bsfile" data-k="bs" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="bsphotos"></div></div></div></div><h3 class="wide sh">Photo of the seller</h3><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" data-k="seller" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="sellerphotos"></div></div>
+  <div class="wide grid buyonly"><h3 class="wide sh">Proof of address <small>(dated in the last 3 months)</small></h3><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_ub"><b>Utility bill</b></label><div class="grid docb" id="g_ub" hidden><label class="f">Supplier<input type="text" id="ub_sup" placeholder="e.g. British Gas, Thames Water"></label><label class="f">Bill date<input type="date" id="ub_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="ub">Take photo of utility bill</button><label class="filebtn"><input type="file" id="ubfile" data-k="ub" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ubphotos"></div></div></div></div><div class="doc wide"><label class="chk doct"><input type="checkbox" id="d_bs"><b>Bank statement</b></label><div class="grid docb" id="g_bs" hidden><p class="ocr wide" id="ocr_bs">Take a photo of the statement page inside the frame. The app reads the bank, sort code and account number for the payment.</p><label class="f">Bank<input type="text" id="bs_bank"></label><label class="f">Statement date<input type="date" id="bs_date"></label><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="bs">Take photo of bank statement</button><label class="filebtn"><input type="file" id="bsfile" data-k="bs" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="bsphotos"></div></div></div></div><h3 class="wide sh">Photo of the seller</h3><div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="seller">Take photo of seller</button><label class="filebtn"><input type="file" id="sellerfile" data-k="seller" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="sellerphotos"></div></div></div>
 </div></section>
 
 <section class="card"><h2><i>3</i>Item details</h2><div class="body grid">
+  <div class="wide sellonly srcbox"><label class="f"><b>Pick an item Cash King bought</b><select id="x_src"></select><small>Fills in the item details and photos from the purchase agreement and marks it as sold in the register. The previous owner's details and the price paid are not shown on the sale.</small></label><p class="ocr" id="srcmsg" hidden></p><input type="hidden" id="x_srcref"></div>
   <label class="f"><span class="req">Category</span><select id="i_cat" required>
     <option value="">Choose…</option><option>Gold and jewellery</option><option>Watch</option><option>Mobile phone</option><option>Laptop or computer</option><option>Tablet</option><option>Games console</option><option>Car</option><option>Van</option><option>Motorbike</option><option>Motorhome or caravan</option><option>Trailer</option><option>Tools</option><option>Other</option></select></label>
   <label class="f"><span class="req" id="makelab">Make / brand</span><input type="text" id="i_make" required></label>
@@ -182,7 +194,9 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
     <label class="f" data-c="car van bike motorhome">Number of keys<input type="number" id="v_keys" min="0" inputmode="numeric"></label>
     <label class="f" data-c="car van bike motorhome">MOT expiry<input type="date" id="v_mot"></label>
     <label class="f" data-c="car van bike motorhome">Service history<select id="v_sh"><option value="">Not stated</option><option>Full</option><option>Part</option><option>None</option></select></label>
-    <div class="wide grid" id="g-extra2"></div><label class="chk wide" data-c="car van bike motorhome"><input type="checkbox" id="v_v5c">V5C logbook seen, seller is the registered keeper, and the V5C will be handed to Cash King</label>
+    <div class="wide grid" id="g-extra2"></div><div class="wide buyonly"><label class="chk" data-c="car van bike motorhome"><input type="checkbox" id="v_v5c">V5C logbook seen, seller is the registered keeper, and the V5C will be handed to Cash King</label></div>
+    <div class="wide grid sellonly"><label class="f" data-c="car van bike motorhome"><span class="req">Roadworthiness</span><select id="x_road" required><option value="">Choose…</option><option value="ok">Roadworthy</option><option value="spares">Spares or repair: not to be driven on the road</option></select></label>
+    <label class="chk wide" data-c="car van bike motorhome"><input type="checkbox" id="x_v5c">The buyer gets the new keeper slip from the V5C, and Cash King will tell DVLA about the sale</label></div>
     <div class="wide vchk"><b>Vehicle history check</b> <small class="sub">(outstanding finance, stolen, write-off)</small>
       <div class="phbtns" style="margin-top:6px"><button type="button" id="vc-run">Run vehicle history check</button><button type="button" id="vc-set">Check settings</button></div>
       <p class="ocr" id="vc-out" hidden></p><input type="hidden" id="vc_res">
@@ -198,20 +212,44 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   </div>
 
   <label class="f wide"><span class="req">Description of the item</span><textarea id="i_desc" required placeholder="What it is, distinguishing marks, faults, scratches, anything missing"></textarea></label>
+  <div class="wide sellonly"><label class="f"><span class="req">Faults and wear pointed out to the buyer</span><textarea id="x_faults" required placeholder="List every fault, scratch, repair or missing part you know about. Write None known if there are none."></textarea><small>Be specific. A private buyer can still claim for a fault that isn't listed here.</small></label></div>
   <label class="f wide">Accessories and paperwork included<input type="text" id="i_acc" placeholder="e.g. box, charger, receipt, warranty card, spare key"></label>
-  <h3 class="wide sh">Proof of ownership and stolen checks</h3>
+  <div class="wide grid buyonly"><h3 class="wide sh">Proof of ownership and stolen checks</h3>
   <label class="f">Proof of ownership<select id="o_proof"><option value="">Choose…</option><option>Original receipt or invoice</option><option>Box with matching serial / IMEI</option><option>Box and papers</option><option>Warranty card or certificate</option><option>V5C logbook in the seller's name</option><option>Bank or card statement showing the purchase</option><option>Valuation or insurance document</option><option>None: seller's declaration only</option></select></label>
   <label class="f">Lost and stolen register<select id="o_reg"><option value="">Choose…</option><option>CheckMEND</option><option>The Watch Register</option><option>Immobilise (NMPR)</option><option>Art Loss Register</option><option>Vehicle history check (HPI or similar)</option><option>Other</option><option>Not checked</option></select><small id="regnote"></small></label>
   <label class="f">Check reference / certificate number<input type="text" id="o_ref"></label>
   <label class="f">Register result<select id="o_res"><option value="">Choose…</option><option>Clear</option><option>Flagged: do not buy</option><option>Not checked</option></select></label>
   <div class="wide"><div class="phbtns"><button type="button" class="cambtn" data-k="own">Take photo of receipt or proof</button><label class="filebtn"><input type="file" id="ownfile" data-k="own" accept="image/*" class="vh pfile" multiple>Choose from gallery</label></div><div class="photos" id="ownphotos"></div></div>
+</div>
   <div class="wide">
     <div class="phbtns"><button type="button" class="cambtn" data-k="item">Take photo of item</button><label class="filebtn"><input type="file" id="itemfile" accept="image/*" class="vh" multiple>Choose from gallery</label></div>
     <div class="photos" id="itemphotos"></div>
   </div>
 </div></section>
 
-<section class="card"><h2><i>4</i>Type of sale</h2><div class="body">
+<section class="card sellonly"><h2><i>4</i>Handover and warranty</h2><div class="body grid">
+  <label class="f"><span class="req">Handover</span><select id="x_hand" required><option value="">Choose…</option><option value="now">Buyer takes it away today</option><option value="collect">Buyer collects later</option><option value="deliver">Cash King delivers</option><option value="post">Sent by courier or post</option></select></label>
+  <div id="g-hdate" hidden><label class="f"><span class="req">Collection or delivery date</span><input type="date" id="x_hdate" required></label></div>
+  <div class="wide grid" id="g-deliv" hidden>
+    <label class="f">Delivery address<textarea id="x_haddr" rows="2" style="min-height:64px" placeholder="Leave blank to use the buyer's address"></textarea></label>
+    <label class="f">Delivery charge (£)<input type="number" id="x_hcost" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></label>
+  </div>
+  <label class="f"><span class="req">Extra warranty from Cash King</span><select id="x_war" required><option value="">Choose…</option><option value="none">None (legal rights still apply)</option><option>30 days</option><option>3 months</option><option>6 months</option><option>12 months</option></select></label>
+  <div id="g-war" hidden><label class="f"><span class="req">What the warranty covers</span><input type="text" id="x_wartxt" required placeholder="e.g. repair of electrical faults, not batteries or damage"></label></div>
+</div></section>
+
+<section class="card sellonly"><h2><i>5</i>Price and payment</h2><div class="body grid">
+  <label class="f"><span class="req">Agreed sale price (£)</span><input type="number" id="x_price" required min="0.01" step="0.01" inputmode="decimal"></label>
+  <label class="f"><span class="req">Payment</span><select id="x_paid" required><option value="">Choose…</option><option value="full">Paid in full</option><option value="dep">Deposit paid, balance to pay</option><option value="none">Nothing paid yet</option></select></label>
+  <div id="g-dep" hidden><label class="f"><span class="req">Deposit paid (£)</span><input type="number" id="x_dep" required min="0.01" step="0.01" inputmode="decimal"></label></div>
+  <div id="g-due" hidden><label class="f"><span class="req">Balance to be paid by</span><input type="date" id="x_due" required></label></div>
+  <label class="f"><span class="req">Payment method</span><select id="x_method" required><option value="">Choose…</option><option>Card</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option></select></label>
+  <label class="f">Payment reference<input type="text" id="x_payref" placeholder="e.g. card receipt number"></label>
+  <p class="wide note" id="balnote" hidden style="margin:0"></p>
+  <p class="wide ocr warn" id="xcash" hidden>Cash of £10,000 or more, in one payment or linked payments: a business must be registered with HMRC as a high value dealer before accepting it. Take it by card or bank transfer unless you're registered.</p>
+</div></section>
+
+<section class="card buyonly"><h2><i>4</i>Type of sale</h2><div class="body">
   <div class="choice" role="radiogroup" aria-label="Type of sale">
     <label><input type="radio" name="type" value="purchase" required><div><b>Outright purchase</b><span>The seller sells the item to Cash King for good. There is no right to buy it back.</span></div></label>
     <label><input type="radio" name="type" value="buyback"><div><b>Purchase with option to buy back</b><span>The seller sells the item to Cash King for good, and Cash King gives the seller the option, but not the obligation, to buy it back for a fixed price before a set date.</span></div></label>
@@ -236,7 +274,7 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
   </div>
 </div></section>
 
-<section class="card"><h2><i>5</i>Price and payment</h2><div class="body grid">
+<section class="card buyonly"><h2><i>5</i>Price and payment</h2><div class="body grid">
   <label class="f"><span class="req">Agreed purchase price (£)</span><input type="number" id="p_price" required min="0.01" step="0.01" inputmode="decimal"></label>
   <label class="f"><span class="req">Payment method</span><select id="p_method" required><option value="">Choose…</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option></select></label>
   <label class="f">Payment date<input type="date" id="p_date"></label>
@@ -257,16 +295,16 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 
 <section class="card"><h2><i>6</i>Terms and conditions of sale</h2><div class="body">
   <div class="terms" id="terms" tabindex="0" aria-label="Terms and conditions of sale"></div>
-  <label class="f" style="margin-top:12px">Additional terms agreed (optional)<textarea id="extra" rows="2" style="min-height:64px" placeholder="Anything else agreed with the seller. Leave blank if none."></textarea></label>
-  <h3 style="margin:14px 0 4px;font-size:16px">Seller's declarations</h3>
+  <label class="f" style="margin-top:12px">Additional terms agreed (optional)<textarea id="extra" rows="2" style="min-height:64px" placeholder="Anything else you both agreed. Leave blank if none."></textarea></label>
+  <h3 style="margin:14px 0 4px;font-size:16px"><span class="Pty">Seller</span>'s declarations</h3>
   <div id="decls"></div>
 </div></section>
 
 <section class="card"><h2><i>7</i>Signatures</h2><div class="body">
   <div class="sum" id="summary"></div>
   <div class="sigs" style="margin-top:14px">
-    <div class="sig"><h3>Seller</h3>
-      <div class="pad"><canvas id="pad-s"></canvas><div class="line"></div><div class="hint" id="hint-s">Seller signs here</div></div>
+    <div class="sig"><h3 class="Pty">Seller</h3>
+      <div class="pad"><canvas id="pad-s"></canvas><div class="line"></div><div class="hint" id="hint-s"><span><span class="Pty">Seller</span> signs here</span></div></div>
       <div class="row"><span class="grow" id="sname-s">Signed by the seller</span><button type="button" id="undo-s">Undo</button><button type="button" id="clear-s">Clear</button></div>
     </div>
     <div class="sig"><h3>For and on behalf of Cash King</h3>
@@ -288,23 +326,23 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 <!-- ================= REGISTER ================= -->
 <div id="view-reg" hidden>
 <h1>Agreements register</h1>
-<p class="sub">Every agreement saved on this device. Buy-back options show when they end. Data stays in this browser until you export or delete it.</p>
+<p class="sub">Every agreement saved on this device. Buy-back options show when they end, and sales show any balance still to pay. Data stays in this browser until you export or delete it.</p>
 <div class="toolbar">
   <input type="search" id="q" placeholder="Search name, item, reference, reg">
-  <select id="qf" style="max-width:220px"><option value="">All agreements</option><option value="open">Buy-back open</option><option value="soon">Buy-back ending in 7 days</option><option value="lapsed">Buy-back lapsed</option><option value="done">Bought back</option><option value="purchase">Outright purchases</option><option value="draft">Drafts</option></select>
+  <select id="qf" style="max-width:220px"><option value="">All agreements</option><option value="open">Buy-back open</option><option value="soon">Buy-back ending in 7 days</option><option value="lapsed">Buy-back lapsed</option><option value="done">Bought back</option><option value="purchase">Outright purchases</option><option value="stock">In stock (bought, not sold)</option><option value="sale">Sales</option><option value="due">Sales with a balance to pay</option><option value="draft">Drafts</option></select>
   <span style="flex:1"></span>
   <button type="button" id="b-csv">Export CSV</button>
   <button type="button" id="b-backup">Back up all</button>
   <label class="filebtn" style="border-style:solid"><input type="file" id="restore" accept="application/json,.json" class="vh">Restore backup</label>
 </div>
 <div class="tablewrap"><table>
-  <thead><tr><th>Ref</th><th>Date</th><th>Seller</th><th>Item</th><th class="n">Paid</th><th>Type</th><th>Status</th><th></th></tr></thead>
+  <thead><tr><th>Ref</th><th>Date</th><th>Seller / buyer</th><th>Item</th><th class="n">Price</th><th>Type</th><th>Status</th><th></th></tr></thead>
   <tbody id="rows"></tbody>
 </table><div class="empty" id="noRows" hidden>No agreements yet.</div></div>
 <p class="msg" id="rmsg" role="status"></p>
 </div>
 </main>
-<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 22 (21 Dec 2026)</p></div></footer>
+<footer class="foot"><div><img src="cash-king-logo-white.png" alt="" width="200" height="31"><p>Fast, fair cash offers for the things you no longer need. Established 2014.</p><p>07947 474478</p><p style="opacity:.6;font-size:12px">App version 23 (22 Dec 2026)</p></div></footer>
 
 <div id="cam" hidden role="dialog" aria-label="Camera">
   <div class="camwrap" id="camwrap"><video id="camv" playsinline muted autoplay></video><div id="camframe" hidden></div><p id="camhint" hidden></p></div>
@@ -322,6 +360,8 @@ footer.foot{background:#16203a;color:#cfd6e4;margin-top:24px}footer.foot div{max
 const $ = id => document.getElementById(id);
 const DB_NAME = 'cash-king-agreements';
 let dl = null;
+let MODE = 'buy'; // 'buy': Cash King buys from a seller. 'sell': Cash King sells to a buyer (the s_ fields then hold the buyer)
+const who = () => MODE === 'sell' ? 'buyer' : 'seller';
 if (window.claude && window.claude.use) window.claude.use('downloads').then(n => { dl = n; }).catch(() => {});
 
 /* ================= helpers ================= */
@@ -334,7 +374,7 @@ const daysBetween = (a, b) => { const p = s => { const [y, m, d] = s.split('-').
 const gbp = n => '£' + (+n || 0).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
 function setMsg(el, t, err){ el.textContent = t; el.className = (el.className.replace(/\b(msg|err)\b/g, '').trim() + ' msg' + (err ? ' err' : '')).trim(); }
-function newRef(){ const d = new Date(); const p = n => String(n).padStart(2, '0'); return `CK-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${String(Math.floor(Math.random()*90)+10)}`; }
+function newRef(){ const d = new Date(); const p = n => String(n).padStart(2, '0'); return `${MODE === 'sell' ? 'CKS' : 'CK'}-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}${String(Math.floor(Math.random()*90)+10)}`; }
 function age(dob, on){ if (!dob) return null; const [y, m, d] = dob.split('-').map(Number), [Y, M, D] = (on || isoToday()).split('-').map(Number); return Y - y - ((M < m || (M === m && D < d)) ? 1 : 0); }
 
 async function saveFile(filename, blob){
@@ -875,9 +915,9 @@ function idStatus(k){
   const r = ocrRes[k], ex = $(k + '_exp').value, today = $('date').value || isoToday();
   const name = {pp: 'passport', dl: 'licence', id: 'ID'}[k];
   if (!photos[k].length){ el.className = 'ocr wide'; return; }
-  if (ex && ex < today){ el.className = 'ocr wide bad'; el.textContent = `EXPIRED: this ${name} expired on ${ukDate(ex)}. Ask the seller for a different, in-date ID.`; return; }
+  if (ex && ex < today){ el.className = 'ocr wide bad'; el.textContent = `EXPIRED: this ${name} expired on ${ukDate(ex)}. Ask the ${who()} for a different, in-date ID.`; return; }
   const extra = [];
-  if (r && r.dob && $('s_dob').value && r.dob !== $('s_dob').value) extra.push(`The date of birth on the ${name} (${ukDate(r.dob)}) doesn't match the seller's date of birth.`);
+  if (r && r.dob && $('s_dob').value && r.dob !== $('s_dob').value) extra.push(`The date of birth on the ${name} (${ukDate(r.dob)}) doesn't match the ${who()}'s date of birth.`);
   if (ex){
     el.className = 'ocr wide ' + (extra.length ? 'warn' : 'ok');
     el.textContent = (r && r.exp === ex ? `Read from photo: ${name}${r.num ? ' ' + r.num : ''}, ` : `${name[0].toUpperCase() + name.slice(1)} `) + `in date, expires ${ukDate(ex)}.` + (r && r.exp === ex && r.uncertain ? ' Check this against the photo.' : '') + (extra.length ? ' ' + extra.join(' ') : '');
@@ -898,7 +938,7 @@ async function readId(k){
   $('iddbgimg').innerHTML = '';
   try {
     const im0 = await loadImg(src);
-    log.push(`v22 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
+    log.push(`v23 · ${k} · ${shotInfo[k] || 'gallery'} · photo ${im0.width}×${im0.height} · ${navigator.userAgent.match(/Android[^;)]*|iPhone OS [\d_]+|Windows NT [\d.]+|Mac OS X [\d_]+/)?.[0] || ''} · mem ${navigator.deviceMemory || '?'}GB`);
     const w = await getWorker(); log.push(`${ms()} reader ready`);
     const rec0 = w.recognize.bind(w);
     w.recognize = async (c, ...a) => {
@@ -1026,7 +1066,7 @@ async function readId(k){
     fm.className = 'ocr wide ' + (filled.length ? 'ok' : 'warn');
     const kind = scan ? `Recognised as ${k === 'pp' ? 'a passport' : k === 'dl' ? 'a driving licence' : 'photo ID (type not recognised, so it\'s under Other photo ID)'} and ticked it. ` : '';
     fm.hidden = !fill && !scan;
-    fm.textContent = kind + (filled.length ? `Filled in the seller's ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the seller's details from the ${from} photo. Type them in, or try a sharper photo.`);
+    fm.textContent = kind + (filled.length ? `Filled in the ${who()}'s ${filled.filter((x, i, a) => a.indexOf(x) === i).join(', ').replace(/, ([^,]*)$/, ' and $1')} from the ${from}. Check them against the ${from}.` : `Couldn't read the ${who()}'s details from the ${from} photo. Type them in, or try a sharper photo.`);
     if (filled.length && !filled.includes('address')) fm.textContent += k === 'dl' ? ' Couldn\'t read the address (field 8): type it in, or try a sharper photo of the licence.' : ` A ${k === 'pp' ? 'passport' : 'photo ID'} doesn't show an address: tap Scan ID again for the driving licence to fill the address and postcode, or type them in.`;
     if (missed && fill){ fm.textContent += missed; fm.className = 'ocr wide warn'; }
     if (k === 'pp' && r.country && r.country !== 'GBR') set('pp_country', r.country);
@@ -1116,7 +1156,8 @@ function photoAdded(k){
 const FIELDS = ['ref','date','staff','location','s_name','s_dob','s_phone','s_email','s_addr','s_pc','d_pp','pp_country','pp_num','pp_exp','chk_pp','d_dl','dl_num','dl_exp','dl_addr','chk_dl','d_id','ot_type','ot_num','id_exp','chk_id','d_ub','ub_sup','ub_date','d_bs','bs_bank','bs_date',
   'i_cat','i_make','i_model','i_serial','i_cond','i_qty','i_carat','i_weight','i_hallmark','i_stones','i_spec','i_colour','i_net','i_unlocked','i_jtype','i_size','w_case','w_move','w_size','w_papers','w_year','w_serv','t_cpu','t_ram','t_screen','t_batt','c_ctrl','t_charger','tl_power','tl_batt','v_fuel','v_trans','v_engine','v_owners','v_cris',
   'v_reg','v_vin','v_miles','v_year','v_colour','v_keys','v_mot','v_sh','v_v5c','vc_res','i_desc','i_acc','o_proof','o_reg','o_ref','o_res','p_own',
-  'bb_days','bb_end','bb_price','bb_ins','bb_renew','bb_fee','bb_late','bb_post','bb_postage','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra'];
+  'bb_days','bb_end','bb_price','bb_ins','bb_renew','bb_fee','bb_late','bb_post','bb_postage','p_price','p_method','p_date','p_accname','p_sort','p_acc','p_payref','p_verify','p_usebs','extra',
+  'x_where','x_trader','x_taddr','x_btype','x_bus','x_srcref','x_road','x_v5c','x_faults','x_hand','x_hdate','x_haddr','x_hcost','x_war','x_wartxt','x_price','x_paid','x_dep','x_due','x_method','x_payref'];
 
 /* ================= item fields for each category ================= */
 const CATKEY = {'Gold and jewellery': 'gold', 'Watch': 'watch', 'Mobile phone': 'phone', 'Laptop or computer': 'laptop', 'Tablet': 'tablet', 'Games console': 'console', 'Car': 'car', 'Van': 'van', 'Motorbike': 'bike', 'Motorhome or caravan': 'motorhome', 'Trailer': 'trailer', 'Tools': 'tools', 'Other': 'other'};
@@ -1250,7 +1291,7 @@ const type = () => (document.querySelector('input[name=type]:checked') || {}).va
 function collect(){
   const d = {};
   for (const k of FIELDS){ const el = $(k); d[k] = el.type === 'checkbox' ? el.checked : el.value.trim(); }
-  d.type = type();
+  d.kind = MODE; d.type = MODE === 'sell' ? 'sale' : type();
   d.decl = [...document.querySelectorAll('#decls input')].map(c => c.checked);
   return d;
 }
@@ -1261,8 +1302,163 @@ function fill(d){
   (d.decl || []).forEach((v, i) => { const c = document.querySelectorAll('#decls input')[i]; if (c) c.checked = v; });
 }
 
+/* ================= sales ================= */
+const isSale = d => d.kind === 'sell';
+const canCancel = d => d.x_btype !== 'trade' && (d.x_where === 'off' || d.x_where === 'dist'); // 14-day right for sales agreed away from Cash King's premises
+const delivered = d => d.x_hand === 'deliver' || d.x_hand === 'post';
+const saleTotal = d => (Math.round((+d.x_price || 0) * 100) + (delivered(d) ? Math.round((+d.x_hcost || 0) * 100) : 0)) / 100;
+const saleDep = d => d.x_paid === 'dep' ? +d.x_dep || 0 : 0;
+const saleBal = d => d.x_paid === 'full' ? 0 : Math.round((saleTotal(d) - saleDep(d)) * 100) / 100;
+const isRoad = d => ['car', 'van', 'bike', 'motorhome'].includes(CATKEY[d.i_cat]);
+const itemName = d => [d.i_make, d.i_model].filter(Boolean).join(' ') || d.i_jtype || d.i_cat;
+const HAND = {now: 'Taken away by the buyer on the date of this agreement', collect: 'Buyer collects', deliver: 'Delivered by Cash King', post: 'Sent by courier or post'};
+const WHERE = {prem: "At Cash King's premises", off: "Face to face, away from Cash King's premises", dist: 'By phone, message or online'};
+const PHONE = '07947 474478';
+function setMode(m){
+  MODE = m; const S = m === 'sell';
+  document.querySelectorAll('.buyonly').forEach(e => e.hidden = S);
+  document.querySelectorAll('.sellonly').forEach(e => e.hidden = !S);
+  document.querySelectorAll('.Pty').forEach(e => e.textContent = S ? 'Buyer' : 'Seller');
+  document.querySelectorAll('.pty').forEach(e => e.textContent = S ? 'buyer' : 'seller');
+  $('idneed').textContent = S ? '(optional: useful for expensive items or if payment is still due)' : '(at least one)';
+  $('s_dob').required = !S; $('doblab').classList.toggle('req', !S);
+  $('fsub').textContent = S ? 'Record Cash King selling an item to a buyer. Fill in each section, let the buyer read the terms and sign, then save the PDF agreement and give the buyer a copy.' : 'Record Cash King buying an item from a seller. Fill in each section, let the seller read the terms and sign, then save the PDF agreement.';
+}
+const soldMap = list => Object.fromEntries(list.filter(d => isSale(d) && d.status !== 'draft' && d.x_srcref).map(d => [d.x_srcref, d.ref]));
+async function loadSrc(){ // items bought and not yet sold, for the picker (an open buy-back can't be sold)
+  const all = await allRecs().catch(() => []), sold = soldMap(all), cur = $('x_srcref').value;
+  const list = all.filter(d => !isSale(d) && d.status !== 'draft' && (d.ref === cur || (!sold[d.ref] && (d.type === 'purchase' || (d.type === 'buyback' && d.bb_state !== 'done' && d.bb_end < isoToday()))))).sort((a, b) => (b.date + b.ref).localeCompare(a.date + a.ref));
+  $('x_src').innerHTML = `<option value="">${list.length ? 'Not from the register: type the details in' : 'No bought items on this device: type the details in'}</option>` + list.map(d => `<option value="${esc(d.ref)}">${esc(`${itemName(d)}${d.v_reg ? ' ' + d.v_reg.toUpperCase() : d.i_serial ? ' ' + d.i_serial : ''} (bought ${shortDate(d.date)})`)}</option>`).join('');
+  $('x_src').value = cur;
+}
+$('x_src').onchange = async () => {
+  const ref = $('x_src').value; $('x_srcref').value = ref; $('srcmsg').hidden = !ref; if (!ref) return;
+  const d = await getRec(ref); if (!d) return;
+  // item facts only: nothing about the previous owner, the price paid, or checks that should be done again
+  const skip = ['v_v5c', 'i_unlocked'];
+  for (const k of FIELDS) if (/^(i|v|w|t|c|tl)_/.test(k) && !skip.includes(k)){ const el = $(k); if (el.type === 'checkbox') el.checked = !!d[k]; else el.value = d[k] ?? el.defaultValue ?? ''; }
+  photos.item = (d.photos_item || []).slice(); renderPhotos('item');
+  $('srcmsg').className = 'ocr ok'; $('srcmsg').textContent = `Filled in from ${ref}. Check the description and photos are right for the buyer to see.`;
+  refresh();
+};
+function saleRefresh(){
+  const d = collect(), away = d.x_hand && d.x_hand !== 'now', bal = saleBal(d);
+  $('g-bus').hidden = d.x_btype !== 'trade';
+  $('btnote').textContent = d.x_btype === 'private' ? 'Full consumer rights apply. "Sold as seen" has no effect.' : d.x_btype === 'trade' ? 'Only choose this if they are really buying for their business.' : '';
+  $('wherenote').textContent = canCancel(d) ? 'A private buyer has 14 days to cancel. The terms and a cancellation form are added to the agreement, so fill in the name and address below.' : '';
+  for (const k of ['tradlab', 'tradlab2']) $(k).classList.toggle('req', canCancel(d));
+  $('x_trader').required = $('x_taddr').required = canCancel(d);
+  $('dob-l').hidden = !(d.d_pp || d.d_dl || d.d_id);
+  $('g-hdate').hidden = !away; $('g-deliv').hidden = !delivered(d);
+  $('g-war').hidden = !d.x_war || d.x_war === 'none';
+  $('g-dep').hidden = d.x_paid !== 'dep'; $('g-due').hidden = !(d.x_paid === 'dep' || d.x_paid === 'none');
+  $('balnote').hidden = !(+d.x_price > 0 && d.x_paid);
+  $('balnote').textContent = `Total ${gbp(saleTotal(d))}${delivered(d) && +d.x_hcost > 0 ? ` including ${gbp(d.x_hcost)} delivery` : ''}. ` + (d.x_paid === 'full' ? 'Paid in full.' : `Balance to pay: ${gbp(bal)}.`);
+  $('xcash').hidden = !(d.x_method === 'Cash' && saleTotal(d) >= 10000);
+}
+function saleDeclarations(d){
+  const L = [
+    'I am 18 or over, and the details I have given are true and my own.',
+    'I have read the description of the item, and the faults and wear listed in this agreement were pointed out to me before I agreed to buy it.',
+    'I have read and understood the terms of sale and had the chance to ask questions.',
+  ];
+  if (d.x_btype === 'trade') L.push(`I am buying the item for ${d.x_bus || 'my business'} and not as a consumer, and I am authorised to sign for the business.`);
+  if (canCancel(d)) L.push('I have been told that I can cancel within 14 days of receiving the item, and that the cancellation form is included in this agreement.');
+  if (saleBal(d) > 0) L.push(`I will pay the balance of ${gbp(saleBal(d))} by ${ukDate(d.x_due) || '[date]'}. The item stays Cash King's until I have paid in full.`);
+  if (d.x_hand === 'now') L.push('I have received the item and the accessories listed in this agreement.');
+  if (isRoad(d)) L.push(d.x_road === 'spares' ? 'I understand the vehicle is sold for spares or repair, is not roadworthy, and must not be driven on the road.' : 'I understand that vehicle tax does not pass to me, and I must tax and insure the vehicle before using it on the road.');
+  return L;
+}
+function saleTerms(d){
+  const trade = d.x_btype === 'trade', total = gbp(saleTotal(d)), bal = saleBal(d), dep = saleDep(d), due = ukDate(d.x_due) || '[date]';
+  const T = [
+    ['The parties', [
+      `This agreement is between Cash King${d.x_trader ? `, the trading name of ${d.x_trader}` : ''} ("Cash King", "we") and the buyer named in it ("the buyer", "you"). Cash King is selling the item described ("the item") to you.`,
+    ]],
+    ['Price, payment and ownership', [
+      `The total price is ${total}${delivered(d) && +d.x_hcost > 0 ? `, including ${gbp(d.x_hcost)} for delivery` : ''}.`,
+      ...(bal > 0 ? [`${dep > 0 ? `You have paid a deposit of ${gbp(dep)}. ` : ''}You must pay the balance of ${gbp(bal)} by ${due}.`,
+        `If you do not pay the balance by that date, Cash King will ask you for it and give you a reasonable time to pay. If you still do not pay, Cash King may end this agreement and sell the item to someone else.${dep > 0 ? ' Cash King will refund your deposit, less only the reasonable costs or losses it has actually had because you did not pay.' : ''}`,
+        ...(dep > 0 ? [`If Cash King cannot supply the item, it will refund your deposit in full.`] : [])] : []),
+      `The item belongs to Cash King until the total price has been received in full in cleared funds. It then belongs to you.`,
+      `The item is at Cash King's risk until you, or someone you choose, physically has it. After that you are responsible for it.`,
+    ]],
+    ['The item', [
+      `Cash King promises that it has the right to sell the item, and that the item is free of any finance, charge or claim by anyone else.`,
+      `Unless the condition is given as new, the item is second-hand and may show wear that fits its age, use and price. Its condition, and the faults and wear Cash King knows about, are written in this agreement.`,
+      ...(isRoad(d) && d.v_miles ? [`The mileage given is the reading on the vehicle when it was sold.`] : []),
+      ...(isRoad(d) && d.x_road === 'spares' ? [`The vehicle is sold for spares or repair. It is not roadworthy and must not be driven on the road until it has been repaired and, where needed, passed an MOT. You must arrange for it to be transported.`] : []),
+    ]],
+  ];
+  if (trade) T.push(['Trade sale', [
+    `You are buying in the course of business and not as a consumer. You have had the chance to inspect the item and you accept it in the condition described.`,
+    `As far as the law allows, no conditions or warranties about the quality of the item or its fitness for a purpose apply, other than those written in this agreement. Cash King's liability for the item is limited to the price you paid.`,
+    `Nothing in this agreement limits liability for death or personal injury caused by negligence, for fraud, or for Cash King's right to sell the item.`,
+    `You have no right to cancel or return the item because you change your mind.`,
+  ]]);
+  else {
+    T.push(['Your legal rights if something is wrong', [
+      `Under the Consumer Rights Act 2015 the item must be as described, fit for purpose and of satisfactory quality, taking into account its age, price and description.`,
+      `If it is not, you can reject it within 30 days of owning and receiving it and get a full refund. After 30 days, Cash King may first repair or replace it. If that is not possible or does not work, you can ask for a price reduction, or reject the item for a refund. A deduction for use may apply where the law allows it.`,
+      `If a fault appears within 6 months of delivery, it is treated as having been there from the start unless Cash King shows otherwise. This does not apply to the 30-day right to reject.`,
+      `These rights do not cover faults that were pointed out to you before the sale, faults you should have noticed if you examined the item, fair wear and tear, or damage you cause.`,
+      `Nothing in this agreement takes away or reduces your legal rights. If you have a problem, contact Cash King on ${PHONE}. For free advice, contact Citizens Advice.`,
+    ]]);
+    if (canCancel(d)) T.push(['Your right to cancel within 14 days', [
+      `This sale was agreed away from Cash King's premises, so you can cancel it without giving a reason. The cancellation period ends 14 days after the day you, or someone you choose, receives the item.`,
+      `To cancel, tell Cash King clearly before the period ends, by phone, email, post or using the cancellation form in this agreement. It is enough to send your message before the period ends.`,
+      `If you cancel, you must return the item without delay and within 14 days of telling Cash King. You pay the direct cost of returning it. If it was delivered to your home when this agreement was made and it cannot normally be returned by post, Cash King will collect it at its own cost.`,
+      `Cash King will refund everything you paid, including the standard cost of delivery, within 14 days of getting the item back or, if earlier, of you proving that you sent it. If Cash King offered to collect the item, it will refund you within 14 days of you cancelling. The refund is made the way you paid unless you agree otherwise.`,
+      `Cash King may reduce the refund if the item has lost value because you used it more than was needed to check what it is and how it works.`,
+    ]]);
+    else T.push(['Changing your mind', [
+      `This sale was agreed at Cash King's premises, so there is no right to cancel or return the item just because you change your mind. This does not affect your rights if the item is faulty or not as described.`,
+    ]]);
+  }
+  if (d.x_war && d.x_war !== 'none') T.push(['Extra warranty', [
+    `As well as your legal rights, Cash King gives you a warranty for ${d.x_war} from the day you receive the item. It covers: ${d.x_wartxt || '[cover]'}.`,
+    `If something covered goes wrong in that time, tell Cash King on ${PHONE}. Cash King will repair the item at no cost to you or, if it cannot be repaired at a reasonable cost, replace it or refund the price. The warranty does not cover accidental damage, misuse or repairs by someone else that caused the fault.`,
+  ]]);
+  T.push(['Collection and delivery', [
+    d.x_hand === 'now' ? `You are taking the item away on the date of this agreement.` : d.x_hand === 'collect' ? `You will collect the item on ${ukDate(d.x_hdate) || '[date]'}, once it has been paid for in full. Bring this agreement and photo ID.` : `Cash King will ${d.x_hand === 'post' ? 'send the item by an insured, tracked service' : 'deliver the item'} to ${(d.x_haddr || '').replace(/\s*\n\s*/g, ', ') || 'your address in this agreement'} by ${ukDate(d.x_hdate) || '[date]'}, once it has been paid for in full.`,
+    ...(d.x_hand && d.x_hand !== 'now' && !trade ? [`If the item is not ready or delivered by that date, you can set a new reasonable date. If that is missed too, you can cancel and get a full refund.`] : []),
+  ]]);
+  if (isRoad(d)) T.push(['Vehicle paperwork', [
+    `${d.x_v5c ? 'Cash King will give you the new keeper slip from the V5C and tell DVLA that the vehicle has been sold. ' : ''}The V5C shows the registered keeper and is not proof of ownership.`,
+    ...(d.x_road === 'spares' ? [] : [`Vehicle tax does not transfer. You must tax and insure the vehicle before using it on the road.`]),
+  ]]);
+  T.push(['Your information', [
+    `Cash King uses your personal information to complete and record this sale, meet legal obligations, deal with any claim and prevent crime, in line with UK data protection law (UK GDPR). It is kept for 6 years and then deleted.`,
+  ]], ['General', [
+    `This document, including any additional terms written into it, is the agreement between you and Cash King about the item. Any change should be in writing and agreed by both of you.`,
+    `This agreement is governed by the law of England and Wales.${trade ? ' The courts of England and Wales have jurisdiction.' : ' If you live in Scotland or Northern Ireland, you can also bring a claim in your local courts and keep the protection of your local law.'}`,
+  ]]);
+  if (d.extra) T.push(['Additional terms agreed', [d.extra]]);
+  return T;
+}
+function saleProblems(d, fields){
+  const out = [], ids = [['pp', 'passport'], ['dl', 'driving licence'], ['id', 'photo ID']].filter(([k]) => d['d_' + k]);
+  if (fields.length) out.push(`Fill in the ${fields.length === 1 ? 'highlighted field' : fields.length + ' highlighted fields'}.`);
+  const a = ids.length ? age(d.s_dob, d.date) : null; if (a !== null && a < 18) out.push('The buyer must be 18 or over.');
+  for (const [k, name] of ids){
+    if (!photos[k].length) out.push(`Take a photo of the ${name}, or untick it.`);
+    if (d[k + '_exp'] && d[k + '_exp'] < d.date) out.push(`The ${name} expired on ${ukDate(d[k + '_exp'])}. Ask for a different, in-date ID, or untick it.`);
+  }
+  const k = CATKEY[d.i_cat] || '';
+  if ((k === 'phone' || k === 'tablet') && !d.i_unlocked) out.push('Check the accounts (Apple ID / Google / Samsung) and passcode are removed and the device is reset, and tick the box.');
+  if (d.x_paid === 'dep' && !(saleBal(d) > 0)) out.push('The deposit covers the whole price. Choose Paid in full, or check the amounts.');
+  if (d.x_paid && d.x_paid !== 'full' && d.x_hand === 'now') out.push('The buyer hasn\'t paid in full, so the item can\'t be handed over today. Choose a later collection or delivery, or take full payment.');
+  if (d.x_paid && d.x_paid !== 'full' && d.x_due && d.x_due < d.date) out.push('The balance date is before the agreement date.');
+  if (d.x_hand && d.x_hand !== 'now' && d.x_hdate && d.x_hdate < d.date) out.push('The collection or delivery date is before the agreement date.');
+  if (d.decl.some(v => !v)) out.push('The buyer needs to tick every declaration.');
+  if (!padS.strokes.length) out.push('The buyer needs to sign.');
+  if (!padC.strokes.length) out.push('The Cash King representative needs to sign.');
+  return {fields, out};
+}
+
 /* ================= terms ================= */
 function declarations(d){
+  if (isSale(d)) return saleDeclarations(d);
   const L = [
     'I am the legal owner of the item, or I am fully entitled to sell it, and nobody else has any interest in it.',
     'The item is not stolen, lost, counterfeit or the subject of any dispute, and it is not under any hire purchase, finance, lease or other agreement.',
@@ -1275,6 +1471,7 @@ function declarations(d){
   return L;
 }
 function termsList(d){
+  if (isSale(d)) return saleTerms(d);
   const price = gbp(d.p_price), bb = gbp(d.bb_price), end = ukDate(d.bb_end) || '[end date]';
   const T = [
     ['The parties', [
@@ -1369,15 +1566,20 @@ function refresh(){
   const p = +$('p_price').value, b = +$('bb_price').value;
   $('bbdiff').textContent = p && b ? `Difference from purchase price: ${gbp(b - p)}` : '';
   const a = age($('s_dob').value, $('date').value);
-  $('dobnote').textContent = a === null ? 'The seller must be 18 or over.' : a < 18 ? `The seller is ${a}. Cash King can't buy from anyone under 18.` : `Age ${a}.`;
+  $('dobnote').textContent = a === null ? `The ${who()} must be 18 or over.` : a < 18 ? `The ${who()} is ${a}. Cash King can't ${MODE === 'sell' ? 'sell to' : 'buy from'} anyone under 18.` : `Age ${a}.`;
+  $('dob-l').hidden = false; if (MODE === 'sell') saleRefresh();
   $('dobnote').style.color = a !== null && a < 18 ? 'var(--err)' : '';
-  $('sname-s').textContent = $('s_name').value.trim() ? `Signed by ${$('s_name').value.trim()}` : 'Signed by the seller';
+  $('sname-s').textContent = $('s_name').value.trim() ? `Signed by ${$('s_name').value.trim()}` : `Signed by the ${who()}`;
   $('sname-c').textContent = $('staff').value.trim() ? `Signed by ${$('staff').value.trim()}` : 'Signed for Cash King';
   renderTerms(); renderSummary();
 }
 function renderSummary(){
   const d = collect();
   const item = [d.i_make, d.i_model].filter(Boolean).join(' ') || '—';
+  if (MODE === 'sell'){
+    const R = [['Buyer', [d.s_name, d.x_btype === 'trade' ? d.x_bus : ''].filter(Boolean).join(', ') || '—'], ['Item', item + (d.v_reg ? ` (${d.v_reg.toUpperCase()})` : '')], ['Total price', +d.x_price ? gbp(saleTotal(d)) : '—'], ['Payment', d.x_paid === 'full' ? 'Paid in full' : d.x_paid ? `${gbp(saleBal(d))} to pay by ${ukDate(d.x_due) || '—'}` : '—'], ['Handover', HAND[d.x_hand] ? HAND[d.x_hand] + (d.x_hand !== 'now' && d.x_hdate ? ', ' + ukDate(d.x_hdate) : '') : '—']];
+    $('summary').innerHTML = R.map(([k, v]) => `<dt>${esc(k)}</dt><dd class="money">${esc(v)}</dd>`).join(''); return;
+  }
   const rows = [['Seller', d.s_name || '—'], ['Item', item + (d.v_reg ? ` (${d.v_reg.toUpperCase()})` : '')], ['Purchase price', d.p_price ? gbp(d.p_price) : '—'],
     ['Type', d.type === 'buyback' ? 'Purchase with option to buy back' : d.type === 'purchase' ? 'Outright purchase' : '—']];
   if (d.type === 'buyback') rows.push(['Buy-back price', d.bb_price ? gbp(d.bb_price) : '—'], ['Buy back by', ukDate(d.bb_end) || '—']);
@@ -1399,6 +1601,7 @@ $('f').addEventListener('focusout', e => { if (e.target.matches('input,select,te
 function problems(d){
   const P = [];
   document.querySelectorAll('#f [required]').forEach(el => { if (!el.closest('[hidden]') && !el.checkValidity()) { el.classList.add('touched'); P.push(el); } });
+  if (isSale(d)) return saleProblems(d, P);
   const out = [];
   if (P.length) out.push(`Fill in the ${P.length === 1 ? 'highlighted field' : P.length + ' highlighted fields'}.`);
   if (!d.type) out.push('Choose outright purchase or purchase with buy-back option.');
@@ -1445,7 +1648,8 @@ async function buildPdf(d){
   if (!window.PDFLib) throw new Error('The PDF tools didn\'t load. Check the internet connection and reload.');
   const {PDFDocument, StandardFonts, rgb} = PDFLib;
   const doc = await PDFDocument.create();
-  doc.setTitle(`Cash King purchase agreement ${d.ref}`); doc.setAuthor('Cash King'); doc.setSubject(d.type === 'buyback' ? 'Purchase with option to buy back' : 'Outright purchase');
+  const S = isSale(d);
+  doc.setTitle(`Cash King ${S ? 'sales' : 'purchase'} agreement ${d.ref}`); doc.setAuthor('Cash King'); doc.setSubject(S ? 'Sale of an item by Cash King' : d.type === 'buyback' ? 'Purchase with option to buy back' : 'Outright purchase');
   const F = await doc.embedFont(StandardFonts.Helvetica), B = await doc.embedFont(StandardFonts.HelveticaBold);
   const W = 595.28, H = 841.89, M = 46, CW = W - 2*M;
   const hex = h => rgb(parseInt(h.slice(1,3),16)/255, parseInt(h.slice(3,5),16)/255, parseInt(h.slice(5,7),16)/255);
@@ -1460,7 +1664,7 @@ async function buildPdf(d){
     else page.drawText('CASH KING', {x: M, y: H - 38, size: 20, font: B, color: GOLD});
     page.drawRectangle({x: 0, y: H - 58, width: W/2, height: 3, color: GOLD});
     page.drawRectangle({x: W/2, y: H - 58, width: W/2, height: 3, color: INDIGO});
-    const t = d.type === 'buyback' ? 'Purchase agreement with option to buy back' : 'Purchase agreement';
+    const t = S ? 'Sales agreement' : d.type === 'buyback' ? 'Purchase agreement with option to buy back' : 'Purchase agreement';
     page.drawText(t, {x: W - M - B.widthOfTextAtSize(t, 10.5), y: H - 34, size: 10.5, font: B, color: DARK});
     y = H - 84;
   }
@@ -1530,7 +1734,8 @@ async function buildPdf(d){
   y -= 30;
 
   // key figures box
-  const box = d.type === 'buyback'
+  const box = S ? [['Total price', gbp(saleTotal(d))], ...(saleBal(d) > 0 ? [['Deposit paid', gbp(saleDep(d))], ['Balance to pay', gbp(saleBal(d))]] : [['Payment', 'Paid in full']]), ['Extra warranty', d.x_war === 'none' ? 'None' : d.x_war]]
+    : d.type === 'buyback'
     ? [['Purchase price paid to seller', gbp(d.p_price)], ['Fixed buy-back price', gbp(d.bb_price)], ['Buy back on or before', ukDate(d.bb_end)]].concat(d.bb_renew && +d.bb_fee ? [['Fee to renew ' + (parseInt(d.bb_days, 10) || 28) + ' days', gbp(d.bb_fee)]] : [])
     : [['Purchase price paid to seller', gbp(d.p_price)], ['Type of sale', 'Outright purchase'], ['Buy-back', 'None']];
   const bh = 50; need(bh + 10);
@@ -1542,8 +1747,13 @@ async function buildPdf(d){
   });
   y -= bh + 12;
 
-  heading('Seller');
-  table([['Full name', d.s_name], ['Date of birth', ukDate(d.s_dob)], ['Address', `${d.s_addr}\n${d.s_pc.toUpperCase()}`], ['Mobile', d.s_phone], ['Email', d.s_email],
+  if (S){
+    heading('Sold by');
+    table([['Business', `Cash King${d.x_trader ? `, trading name of ${d.x_trader}` : ''}`], ['Address', d.x_taddr], ['Phone', PHONE], ['Sold by', d.staff], ['Location', d.location], ['Sale agreed', WHERE[d.x_where]]]);
+  }
+  heading(S ? 'Buyer' : 'Seller');
+  const hasId = d.d_pp || d.d_dl || d.d_id;
+  table([['Buying as', S ? (d.x_btype === 'trade' ? 'Trade or business buyer' : 'Private customer') : ''], ['Business name', S && d.x_btype === 'trade' ? d.x_bus : ''], ['Full name', d.s_name], ['Date of birth', S && !hasId ? '' : ukDate(d.s_dob)], ['Address', `${d.s_addr}\n${d.s_pc.toUpperCase()}`], ['Mobile', d.s_phone], ['Email', d.s_email],
     ['Photo ID', d.s_idtype ? `${d.s_idtype}, number ${d.s_idnum}` : ''], ['Proof of address', d.s_poa],
     ['Passport', d.d_pp ? `${d.pp_country ? d.pp_country + ', ' : ''}${d.pp_num ? 'number ' + d.pp_num.toUpperCase() : 'number on photo'}${d.pp_exp ? ', expires ' + ukDate(d.pp_exp) : d.chk_pp ? ', checked in date by staff' : ''}` : ''],
     ['Driving licence', d.d_dl ? `${d.dl_num ? 'Number ' + d.dl_num.toUpperCase() : 'Number on photo'}${d.dl_exp ? ', expires ' + ukDate(d.dl_exp) : d.chk_dl ? ', checked in date by staff' : ''}${d.dl_addr ? ', address matches' : ''}` : ''],
@@ -1558,11 +1768,19 @@ async function buildPdf(d){
   { const k = CATKEY[d.i_cat] || '';
     for (const [id, label, c, t] of XF) if (c.split(' ').includes(k) && d[id] !== undefined && d[id] !== '' && !(t === 'chk' && id !== 'i_unlocked' && !d[id]))
       itemRows.push([label.replace(/<[^>]+>/g, '').replace(/,.*$/, '').replace(/^Accounts removed.*$/, 'Accounts removed, reset'), t === 'chk' ? yn(d[id]) : id === 'i_weight' ? d[id] + ' g' : d[id]]); }
-  if (isVeh) itemRows.push(['Registration', d.v_reg.toUpperCase()], ['VIN', d.v_vin.toUpperCase()], ['Mileage', d.v_miles ? (+d.v_miles).toLocaleString('en-GB') : ''], ['Year', d.v_year], ['Colour', d.v_colour], ['Keys', d.v_keys], ['MOT expiry', ukDate(d.v_mot)], ['Service history', d.v_sh], ['V5C seen, is keeper', yn(d.v_v5c)], ['Vehicle history check', d.vc_res]);
-  itemRows.push(['Description', d.i_desc], ['Accessories included', d.i_acc], ['Proof of ownership', d.o_proof], ['Lost and stolen register', d.o_reg], ['Check reference', d.o_ref], ['Register result', d.o_res]);
+  if (isVeh) itemRows.push(['Registration', d.v_reg.toUpperCase()], ['VIN', d.v_vin.toUpperCase()], ['Mileage', d.v_miles ? (+d.v_miles).toLocaleString('en-GB') : ''], ['Year', d.v_year], ['Colour', d.v_colour], ['Keys', d.v_keys], ['MOT expiry', ukDate(d.v_mot)], ['Service history', d.v_sh], ...(S ? [['Roadworthiness', d.x_road === 'spares' ? 'Spares or repair: not to be driven on the road' : d.x_road ? 'Roadworthy' : ''], ['New keeper slip to buyer', isRoad(d) ? yn(d.x_v5c) : '']] : [['V5C seen, is keeper', yn(d.v_v5c)]]), ['Vehicle history check', d.vc_res]);
+  itemRows.push(['Description', d.i_desc], ['Accessories included', d.i_acc]);
+  if (S) itemRows.push(['Faults and wear pointed out', d.x_faults]);
+  else itemRows.push(['Proof of ownership', d.o_proof], ['Lost and stolen register', d.o_reg], ['Check reference', d.o_ref], ['Register result', d.o_res]);
   table(itemRows);
 
   heading('Price and payment');
+  if (S){
+    table([['Agreed sale price', gbp(d.x_price)], ['Delivery charge', delivered(d) && +d.x_hcost > 0 ? gbp(d.x_hcost) : ''], ['Total price', gbp(saleTotal(d))], ['Payment method', d.x_method], ['Payment reference', d.x_payref],
+      ...(saleBal(d) > 0 ? [['Deposit paid', gbp(saleDep(d))], ['Balance to pay', `${gbp(saleBal(d))} by ${ukDate(d.x_due)}`], ['Balance received', d.bal_paid ? `${ukDate(d.bal_paid)}, ${d.bal_how}` : '']] : [['Payment', 'Paid in full']])]);
+    heading('Handover and warranty');
+    table([['Handover', HAND[d.x_hand]], ['Date', d.x_hand === 'now' ? '' : ukDate(d.x_hdate)], ['Delivery address', delivered(d) ? d.x_haddr || 'Buyer\'s address above' : ''], ['Extra warranty', d.x_war === 'none' ? 'None. Legal rights still apply where the law gives them.' : `${d.x_war}: ${d.x_wartxt}`]]);
+  }
   const pay = [['Agreed purchase price', gbp(d.p_price)], ['Payment method', d.p_method], ['Payment date', ukDate(d.p_date)]];
   if (d.p_method === 'Bank transfer') pay.push(['Paid to', `${d.p_accname}, sort code ${d.p_sort}, account ${d.p_acc}`], ['Payment reference', d.p_payref], ['Account in seller\'s own name', d.p_own ? 'Yes, confirmed by staff' : 'Not confirmed'], ['Bank details checked against', d.p_verify ? d.p_verify + (d.p_verify === 'Bank statement' && d.d_bs && d.p_usebs ? ' (the proof of address statement)' : '') : 'Not checked']);
   if (d.type === 'buyback'){
@@ -1572,7 +1790,7 @@ async function buildPdf(d){
     if ((d.renewals || []).length) pay.push(['Renewals', d.renewals.map(x => `${ukDate(x.paid)}: ${gbp(x.fee)} paid, now ends ${ukDate(x.to)}`).join('; ')]);
   }
   else pay.push(['Type of sale', 'Outright purchase, no buy-back']);
-  table(pay);
+  if (!S) table(pay);
 
   heading('Terms and conditions of sale');
   let n = 0;
@@ -1588,7 +1806,7 @@ async function buildPdf(d){
     }
   }
 
-  heading('Seller\'s declarations');
+  heading(S ? 'Buyer\'s declarations' : 'Seller\'s declarations');
   for (const t of declarations(d)){
     const lines = wrap(t, F, 9.5, CW - 18); need(lines.length*9.5*1.35 + 3);
     page.drawRectangle({x: M, y: y - 9.5, width: 9, height: 9, borderColor: DARK, borderWidth: 0.8});
@@ -1601,7 +1819,7 @@ async function buildPdf(d){
   need(34 + 130);
   heading('Signatures');
   const sw = (CW - 20) / 2;
-  const sigs = [['Seller', d.s_name, d.sig_s], ['For and on behalf of Cash King', d.staff, d.sig_c]];
+  const sigs = [[S ? 'Buyer' : 'Seller', d.s_name, d.sig_s], ['For and on behalf of Cash King', d.staff, d.sig_c]];
   for (let i = 0; i < 2; i++){
     const [lab, name, png] = sigs[i], x = M + i*(sw + 20);
     page.drawText(clean(lab), {x, y: y - 10, size: 9.5, font: B, color: GREY});
@@ -1613,6 +1831,18 @@ async function buildPdf(d){
   }
   y -= 16 + sw/3 + 34;
 
+  if (S && canCancel(d)){
+    newPage();
+    heading('Cancellation form');
+    para('Fill in and return this form only if you want to cancel this agreement.', {gap: 10});
+    para(`To: Cash King${d.x_trader ? ` (${d.x_trader})` : ''}\n${d.x_taddr}\nPhone ${PHONE}`, {gap: 10});
+    para(`I give notice that I cancel my contract of sale for this item: ${[itemName(d), d.v_reg.toUpperCase()].filter(Boolean).join(' ')} (agreement ${d.ref}, dated ${ukDate(d.date)}).`, {gap: 14});
+    for (const l of ['Received on', 'Name of buyer', 'Address of buyer', '', 'Signature of buyer (only if this form is on paper)', 'Date']){
+      need(34); page.drawText(l, {x: M, y: y - 10, size: 9.5, font: B, color: GREY}); y -= 30;
+      page.drawLine({start: {x: M, y}, end: {x: W - M, y}, thickness: 0.6, color: DARK}); y -= 6;
+    }
+    y -= 8;
+  }
   await images(d.photos_item || [], 'Photographs of the item');
   await images(d.photos_ser || [], d.i_cat === 'Mobile phone' ? 'IMEI number' : 'Serial number');
   await images(d.photos_vin || [], 'VIN / chassis number');
@@ -1629,12 +1859,12 @@ async function buildPdf(d){
     const t = clean(`Cash King  ·  Agreement ${d.ref}  ·  Page ${i+1} of ${pages.length}`);
     p.drawLine({start: {x: M, y: 40}, end: {x: W - M, y: 40}, thickness: 0.4, color: RULE});
     p.drawText(t, {x: M, y: 28, size: 8, font: F, color: GREY});
-    const s = 'Seller initials: ______';
+    const s = S ? 'Buyer initials: ______' : 'Seller initials: ______';
     p.drawText(s, {x: W - M - F.widthOfTextAtSize(s, 8), y: 28, size: 8, font: F, color: GREY});
   });
   return new Blob([await doc.save()], {type: 'application/pdf'});
 }
-const pdfName = d => `${d.ref} ${d.s_name || 'seller'} ${[d.i_make, d.i_model].filter(Boolean).join(' ')}`.replace(/[^\w\- ]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
+const pdfName = d => `${d.ref} ${d.s_name || (isSale(d) ? 'buyer' : 'seller')} ${[d.i_make, d.i_model].filter(Boolean).join(' ')}`.replace(/[^\w\- ]+/g, '').replace(/\s+/g, ' ').trim() + '.pdf';
 
 /* ================= save / complete ================= */
 function record(status){
@@ -1662,7 +1892,7 @@ $('b-pdf').onclick = async () => {
     const blob = await buildPdf(d);
     await putRec(d);
     const r = await saveFile(pdfName(d), blob);
-    setMsg($('msg'), r === 'saved' ? `Agreement ${d.ref} completed and the PDF is saved. It's in the register too.` : r === 'declined' ? `Agreement ${d.ref} is in the register. The PDF save was cancelled; you can download it again from the register.` : `Agreement ${d.ref} is in the register, but the PDF couldn't be saved here. Download it from the register.`, r !== 'saved');
+    setMsg($('msg'), r === 'saved' ? `Agreement ${d.ref} completed and the PDF is saved. It's in the register too.${isSale(d) ? ' Give the buyer a copy.' : ''}` : r === 'declined' ? `Agreement ${d.ref} is in the register. The PDF save was cancelled; you can download it again from the register.` : `Agreement ${d.ref} is in the register, but the PDF couldn't be saved here. Download it from the register.`, r !== 'saved');
     lock(true);
   } catch (e){ setMsg($('msg'), 'Couldn\'t make the PDF: ' + (e.message || e), true); }
   $('b-pdf').disabled = false;
@@ -1672,10 +1902,16 @@ function lock(on){
   $('b-pdf').hidden = $('b-draft').hidden = on;
   for (const b of ['undo-s', 'clear-s', 'undo-c', 'clear-c']) $(b).disabled = on;
   $('pad-s').style.pointerEvents = $('pad-c').style.pointerEvents = on ? 'none' : '';
-  $('ftitle').textContent = on ? `Agreement ${$('ref').value} (completed)` : 'New purchase agreement';
+  $('ftitle').textContent = on ? `Agreement ${$('ref').value} (completed)` : MODE === 'sell' ? 'New sales agreement' : 'New purchase agreement';
 }
-function reset(){
-  $('f').reset(); lock(false);
+function reset(m = MODE){
+  setMode(m); $('f').reset(); lock(false);
+  $('x_srcref').value = ''; $('srcmsg').hidden = true; loadSrc();
+  // nothing read from the last person's ID stays on screen or in memory
+  for (const k of ['fillmsg', 'iddbg', 'ocr_ser', 'ocr_vin']) $(k).hidden = true;
+  $('fillmsg').textContent = $('iddbgtxt').textContent = ''; $('iddbgimg').innerHTML = '';
+  for (const o of [ocrRes, hiRes]) for (const k of Object.keys(o)) delete o[k];
+  $('x_trader').value = localStorage.getItem('ck-trader') || ''; $('x_taddr').value = localStorage.getItem('ck-taddr') || '';
   document.querySelectorAll('.touched').forEach(e => e.classList.remove('touched'));
   $('ref').value = newRef(); $('date').value = isoToday(); $('p_date').value = isoToday();
   $('staff').value = localStorage.getItem('ck-staff') || ''; $('location').value = localStorage.getItem('ck-location') || '';
@@ -1684,14 +1920,21 @@ function reset(){
 }
 $('staff').addEventListener('change', () => localStorage.setItem('ck-staff', $('staff').value.trim()));
 $('location').addEventListener('change', () => localStorage.setItem('ck-location', $('location').value.trim()));
+for (const [id, key] of [['x_trader', 'ck-trader'], ['x_taddr', 'ck-taddr']]) $(id).addEventListener('change', () => localStorage.setItem(key, $(id).value.trim()));
+const dirty = () => { const d = collect(); return !$('b-pdf').hidden && !!(d.s_name || d.i_make || d.i_desc || d.p_price || d.x_price || padS.strokes.length); };
+function goMode(m){ // switch between buying and selling
+  if (m === MODE){ show('form'); return; }
+  const go = () => { reset(m); show('form'); window.scrollTo(0, 0); };
+  if (!dirty()) return go();
+  dialog(`Start a ${m === 'sell' ? 'sales' : 'purchase'} agreement?`, `<p>You have a ${m === 'sell' ? 'purchase' : 'sales'} agreement in progress. Anything not saved as a draft will be lost.</p>`, [['Keep editing', () => show('form')], ['Start new', go, true]]);
+}
 $('b-new').onclick = () => {
-  const d = collect();
-  if ($('b-pdf').hidden || !(d.s_name || d.i_make || d.p_price || padS.strokes.length)) { reset(); window.scrollTo(0, 0); return; }
+  if (!dirty()) { reset(); window.scrollTo(0, 0); return; }
   dialog('Start a new agreement?', '<p>Anything not saved as a draft on this agreement will be lost.</p>', [['Keep editing', null], ['Start new', () => { reset(); window.scrollTo(0, 0); }, true]]);
 };
 async function openRec(ref){
   const d = await getRec(ref); if (!d) return;
-  reset(); fill(d);
+  reset(isSale(d) ? 'sell' : 'buy'); fill(d); loadSrc();
   for (const k of PK){ photos[k] = d['photos_' + k] || []; renderPhotos(k); }
   padS.set(d.strokes_s); padC.set(d.strokes_c);
   if (d.status !== 'draft') lock(true);
@@ -1699,8 +1942,11 @@ async function openRec(ref){
 }
 
 /* ================= register ================= */
+let SOLD = {}; // purchase ref -> sales ref
 function state(d){
-  if (d.status === 'draft') return ['draft', 'Draft', 'out'];
+  if (d.status === 'draft') return ['draft', isSale(d) ? 'Draft sale' : 'Draft', 'out'];
+  if (isSale(d)) return saleBal(d) > 0 && !d.bal_paid ? ['due', `${gbp(saleBal(d))} due ${shortDate(d.x_due)}`, d.x_due < isoToday() ? 'lapsed' : 'open'] : ['sale', 'Sold, paid', 'done'];
+  if (SOLD[d.ref]) return ['sold', `Sold: ${SOLD[d.ref]}`, 'done'];
   if (d.type !== 'buyback') return ['purchase', 'Purchased', 'out'];
   if (d.bb_state === 'done') return ['done', `Bought back ${shortDate(d.bb_done)}`, 'done'];
   const left = daysBetween(isoToday(), d.bb_end);
@@ -1708,15 +1954,18 @@ function state(d){
   return [left <= 7 ? 'soon' : 'open', left === 0 ? 'Ends today' : `Open, ${left} day${left === 1 ? '' : 's'} left`, 'open'];
 }
 async function renderReg(){
-  let list = await allRecs();
+  let list = await allRecs(); SOLD = soldMap(list);
   list.sort((a, b) => (b.date + b.ref).localeCompare(a.date + a.ref));
   const q = $('q').value.trim().toLowerCase(), f = $('qf').value;
   list = list.filter(d => {
     const s = state(d)[0];
     if (f === 'open' && !(s === 'open' || s === 'soon')) return false;
-    if (f && f !== 'open' && s !== f) return false;
+    if (f === 'stock'){ if (s !== 'purchase' && s !== 'lapsed') return false; }
+    else if (f === 'purchase'){ if (isSale(d) || d.type !== 'purchase' || s === 'draft') return false; }
+    else if (f === 'sale'){ if (s !== 'sale' && s !== 'due') return false; }
+    else if (f && f !== 'open' && s !== f) return false;
     if (!q) return true;
-    return [d.ref, d.s_name, d.i_make, d.i_model, d.i_serial, d.v_reg, d.s_pc, d.i_desc].join(' ').toLowerCase().includes(q);
+    return [d.ref, d.s_name, d.x_bus, d.i_make, d.i_model, d.i_serial, d.v_reg, d.s_pc, d.i_desc].join(' ').toLowerCase().includes(q);
   });
   $('noRows').hidden = !!list.length;
   $('rows').innerHTML = list.map(d => {
@@ -1724,12 +1973,13 @@ async function renderReg(){
     const item = [d.i_make, d.i_model].filter(Boolean).join(' ') + (d.v_reg ? ` · ${d.v_reg.toUpperCase()}` : '');
     const btns = [`<button type="button" data-act="open" data-ref="${esc(d.ref)}">Open</button>`];
     if (d.status !== 'draft') btns.push(`<button type="button" data-act="pdf" data-ref="${esc(d.ref)}">PDF</button>`);
+    if (s === 'due') btns.push(`<button type="button" data-act="paid" data-ref="${esc(d.ref)}">Balance paid</button>`);
     if (s === 'open' || s === 'soon') btns.push(`<button type="button" data-act="bb" data-ref="${esc(d.ref)}">Bought back</button>`);
     if (d.bb_renew && (s === 'open' || s === 'soon' || (s === 'lapsed' && d.bb_late))) btns.push(`<button type="button" data-act="renew" data-ref="${esc(d.ref)}">Renew</button>`);
     btns.push(`<button type="button" data-act="del" data-ref="${esc(d.ref)}" aria-label="Delete ${esc(d.ref)}">Delete</button>`);
     return `<tr><td>${esc(d.ref)}</td><td>${esc(shortDate(d.date))}</td><td>${esc(d.s_name)}<br><small>${esc(d.s_phone)}</small></td><td>${esc(item)}<br><small>${esc(d.i_cat)}</small></td>
-      <td class="n">${d.p_price ? gbp(d.p_price) : ''}${d.type === 'buyback' && d.bb_price ? `<br><small>buy-back ${gbp(d.bb_price)}</small>` : ''}</td>
-      <td>${d.type === 'buyback' ? 'With buy-back option' : d.type === 'purchase' ? 'Outright' : ''}</td><td><span class="tag ${cls}">${esc(label)}</span></td>
+      <td class="n">${isSale(d) ? (+d.x_price ? gbp(saleTotal(d)) : '') : d.p_price ? gbp(d.p_price) : ''}${d.type === 'buyback' && d.bb_price ? `<br><small>buy-back ${gbp(d.bb_price)}</small>` : ''}</td>
+      <td>${d.type === 'buyback' ? 'With buy-back option' : isSale(d) ? 'Sale' : d.type === 'purchase' ? 'Bought outright' : ''}</td><td><span class="tag ${cls}">${esc(label)}</span></td>
       <td><div style="display:flex;gap:6px;flex-wrap:wrap">${btns.join('')}</div></td></tr>`;
   }).join('');
 }
@@ -1741,6 +1991,15 @@ $('rows').addEventListener('click', async e => {
   if (b.dataset.act === 'pdf'){
     try { const r = await saveFile(pdfName(d), await buildPdf(d)); setMsg($('rmsg'), r === 'saved' ? `PDF for ${ref} saved.` : 'PDF not saved.', r !== 'saved'); }
     catch (err){ setMsg($('rmsg'), 'Couldn\'t make the PDF: ' + (err.message || err), true); }
+  }
+  if (b.dataset.act === 'paid'){
+    dialog(`Balance paid for ${ref}`, `<p>${esc(d.s_name)} is paying the balance of <b>${gbp(saleBal(d))}</b> for ${esc(itemName(d))}. Only record this once the money has been received.</p>
+      <label class="f">Date received<input type="date" id="bpdate" value="${isoToday()}"></label>
+      <label class="f" style="margin-top:8px">Paid by<select id="bphow"><option>Card</option><option>Bank transfer</option><option>Cash</option><option>Cheque</option></select></label>`,
+      [['Cancel', null], ['Balance received', async () => {
+        d.bal_paid = $('bpdate').value || isoToday(); d.bal_how = $('bphow').value; d.updated = new Date().toISOString();
+        await putRec(d); renderReg(); setMsg($('rmsg'), `${ref} is now paid in full. Save the PDF again for a copy that shows the balance received.`);
+      }, true]]);
   }
   if (b.dataset.act === 'bb'){
     dialog(`Record buy-back for ${ref}`, `<p>${esc(d.s_name)} is buying back ${esc([d.i_make, d.i_model].filter(Boolean).join(' '))} for the fixed price of <b>${gbp(d.bb_price)}</b>. Only record this once the full amount has been received. The option ends ${esc(ukDate(d.bb_end))}.</p>
@@ -1774,10 +2033,13 @@ const csvCell = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' 
 $('b-csv').onclick = async () => {
   const list = (await allRecs()).filter(d => d.status !== 'draft');
   if (!list.length){ setMsg($('rmsg'), 'No completed agreements to export.', true); return; }
-  const cols = [['Reference', 'ref'], ['Date', 'date'], ['Staff', 'staff'], ['Location', 'location'], ['Seller', 's_name'], ['DOB', 's_dob'], ['Phone', 's_phone'], ['Email', 's_email'], ['Address', 's_addr'], ['Postcode', 's_pc'], ['Passport number', 'pp_num'], ['Driving licence number', 'dl_num'], ['Other ID', 'ot_num'], ['Utility bill', 'ub_sup'], ['Bank statement', 'bs_bank'],
+  const cols = [['Reference', 'ref'], ['Date', 'date'], ['Staff', 'staff'], ['Location', 'location'], ['Seller or buyer', 's_name'], ['DOB', 's_dob'], ['Phone', 's_phone'], ['Email', 's_email'], ['Address', 's_addr'], ['Postcode', 's_pc'], ['Passport number', 'pp_num'], ['Driving licence number', 'dl_num'], ['Other ID', 'ot_num'], ['Utility bill', 'ub_sup'], ['Bank statement', 'bs_bank'],
     ['Category', 'i_cat'], ['Make', 'i_make'], ['Model', 'i_model'], ['Serial/IMEI', 'i_serial'], ['Registration', 'v_reg'], ['VIN', 'v_vin'], ['Condition', 'i_cond'], ['Description', 'i_desc'],
-    ['Purchase price', 'p_price'], ['Payment method', 'p_method'], ['Type', 'type'], ['Buy-back price', 'bb_price'], ['Buy-back ends', 'bb_end'], ['Bought back on', 'bb_done']];
-  const lines = [cols.map(c => c[0]).join(',')].concat(list.map(d => cols.map(c => csvCell(c[1] === 'type' ? (d.type === 'buyback' ? 'Purchase with buy-back option' : 'Outright purchase') : d[c[1]])).join(',')));
+    ['Purchase price', 'p_price'], ['Payment method', 'p_method'], ['Type', 'type'], ['Buy-back price', 'bb_price'], ['Buy-back ends', 'bb_end'], ['Bought back on', 'bb_done'],
+    ['Buyer type', 'x_btype'], ['Buyer business', 'x_bus'], ['Sale total', '_total'], ['Sale payment method', 'x_method'], ['Balance outstanding', '_bal'], ['Faults declared', 'x_faults'], ['Bought under', 'x_srcref'], ['Bought for', '_cost']];
+  const byRef = Object.fromEntries(list.map(d => [d.ref, d]));
+  const calc = (d, k) => k === 'type' ? (isSale(d) ? 'Sale' : d.type === 'buyback' ? 'Purchase with buy-back option' : 'Outright purchase') : /^x_/.test(k) && !isSale(d) ? '' : k === '_total' ? (isSale(d) ? saleTotal(d) : '') : k === '_bal' ? (isSale(d) ? (d.bal_paid ? 0 : saleBal(d)) : '') : k === '_cost' ? (isSale(d) && byRef[d.x_srcref] ? byRef[d.x_srcref].p_price : '') : d[k];
+  const lines = [cols.map(c => c[0]).join(',')].concat(list.map(d => cols.map(c => csvCell(calc(d, c[1]))).join(',')));
   const r = await saveFile(`cash-king-agreements-${isoToday()}.csv`, new Blob(['\ufeff' + lines.join('\r\n')], {type: 'text/csv'}));
   setMsg($('rmsg'), r === 'saved' ? `Exported ${list.length} agreements.` : 'Export not saved.', r !== 'saved');
 };
@@ -1809,11 +2071,12 @@ function dialog(title, html, buttons){
 }
 function show(v){
   $('view-form').hidden = v !== 'form'; $('view-reg').hidden = v !== 'reg';
-  $('nav-new').toggleAttribute('aria-current', v === 'form'); $('nav-reg').toggleAttribute('aria-current', v === 'reg');
-  if (v === 'form') $('nav-new').setAttribute('aria-current', 'page'); else $('nav-reg').setAttribute('aria-current', 'page');
+  const on = v === 'reg' ? 'nav-reg' : MODE === 'sell' ? 'nav-sell' : 'nav-new';
+  for (const id of ['nav-new', 'nav-sell', 'nav-reg']) if (id === on) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   if (v === 'reg'){ setMsg($('rmsg'), ''); renderReg(); }
 }
-$('nav-new').onclick = () => show('form');
+$('nav-new').onclick = () => goMode('buy');
+$('nav-sell').onclick = () => goMode('sell');
 $('nav-reg').onclick = () => show('reg');
 
 reset();
