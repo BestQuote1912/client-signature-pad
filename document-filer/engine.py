@@ -12,7 +12,7 @@ import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
 
-from rules import LEAVE_ALONE, MISC, RULES
+from rules import FORMS, LEAVE_ALONE, MISC, RULES, STANDARD
 
 MAX_PAGES = 3             # the first pages say what a document is
 MAX_BYTES = 80 * 1024 * 1024
@@ -231,6 +231,8 @@ def classify(filename, text, folders=None, own_words=None):
 
 def is_candidate(name, leave_alone):
     low = name.lower()
+    if low.endswith(tuple(" - %s.pdf" % n.lower() for n in STANDARD.values())):
+        return False
     return not (low.startswith(("~$", ".", "~")) or Path(low).suffix in SKIP_EXT or low in leave_alone)
 
 
@@ -282,6 +284,37 @@ def check_client_name(name):
     if is_template(name) or re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", name):
         raise ValueError("That name can't be used for a client.")
     return name
+
+
+def fill_form(path, values):
+    """Type values into the boxes of a PDF form. Raises if it isn't the form we expect."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import NameObject, TextStringObject
+
+    writer = PdfWriter(clone_from=PdfReader(str(path)))
+    boxes = {}
+    for page in writer.pages:
+        for ref in page.get("/Annots") or []:
+            box = ref.get_object()
+            if box.get("/FT") == "/Tx" and box.get("/T") in values:
+                boxes[box["/T"]] = (page, box)
+    if set(boxes) != set(values):
+        raise ValueError("the form has changed")
+    for field, text in values.items():
+        page, box = boxes[field]
+        box.pop("/DV", None)                          # the value a Reset button would bring back
+        if text:
+            x1, _, x2, _ = (float(n) for n in box["/Rect"])
+            size = max(6, min(12, (abs(x2 - x1) - 6) / (0.56 * len(text))))      # shrink a long name to fit
+            writer.update_page_form_field_values(page, {field: (text, "", size)}, auto_regenerate=False)
+        else:
+            box[NameObject("/V")] = TextStringObject("")
+            box.pop("/AP", None)                      # the drawn copy of the old text
+    writer.compress_identical_objects(remove_duplicates=False, remove_unreferenced=True)   # drops the old text for good
+    tmp = Path(str(path) + ".tmp")
+    with open(tmp, "wb") as f:
+        writer.write(f)
+    os.replace(tmp, path)
 
 
 def client_folders(root, single, depth=2):
@@ -358,6 +391,7 @@ class Filer:
         self.store = store
         self.pending = {}         # path -> ident at the last look, to spot files still copying
         self.plans = {}           # path -> (ident, folder, why), so a file someone has open is only read once
+        self.missing = {}         # path of a file being left alone -> how many looks it has been gone for
         self.busy = threading.RLock()
         self.clients = 0
 
@@ -385,7 +419,8 @@ class Filer:
             return len(folders), len(known)
 
     def new_client(self, name):
-        """Copy the blank template into the Clients folder under the client's name. Returns the new folder."""
+        """Copy the blank template into the Clients folder under the client's name, and put the
+        name on and inside the standard forms. Returns (new folder, forms that couldn't be filled in)."""
         name = check_client_name(name)
         root = self.store.settings["root"]
         if not root or self.store.settings["single"] or not os.path.isdir(root):
@@ -402,6 +437,16 @@ class Filer:
                     os.mkdir(target)
                     for f in [*RULES, MISC]:
                         os.mkdir(os.path.join(target, f))
+                failed = []
+                for old, short in STANDARD.items():
+                    form = os.path.join(target, old)
+                    if os.path.exists(form):
+                        named = os.path.join(target, "%s - %s.pdf" % (name, short))
+                        os.rename(form, named)
+                        try:
+                            fill_form(named, {k: v.format(name=name) for k, v in FORMS[short].items()})
+                        except Exception:
+                            failed.append(os.path.basename(named))
             except Exception:
                 shutil.rmtree(target, ignore_errors=True)       # ours: it didn't exist a moment ago
                 raise
@@ -410,7 +455,7 @@ class Filer:
             self.store.seen.add(target)
             self.store.save_known()
             self.clients += 1
-            return target
+            return target, failed
 
     def scan(self):
         """One look round. Returns the history entries for anything moved."""
@@ -437,10 +482,21 @@ class Filer:
                         changed = True
                 except OSError:
                     continue
+                # A file left alone stays that way when it's edited. Once it has really gone, not just
+                # vanished for a moment while being saved, a new file with its name counts as new.
+                here = set(loose)
+                for p in [k for k in s.known if os.path.dirname(k) == client]:
+                    self.missing[p] = 0 if p in here else self.missing.get(p, 0) + 1
+                    if self.missing[p] >= 3:
+                        del s.known[p], self.missing[p]
+                        changed = True
                 for p in loose:
                     try:
                         now = ident(p)
-                        if s.known.get(p) == now:
+                        if p in s.known:
+                            if s.known[p] != now:
+                                s.known[p] = now
+                                changed = True
                             continue
                         if self.pending.get(p) != now:       # new, or still copying: look again next time
                             pending[p] = now

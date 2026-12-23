@@ -238,11 +238,16 @@ class App(tk.Tk):
         low = ttk.Frame(win, padding=12)
         low.pack(side="bottom", fill="x")
 
-        def done(folder):
+        def done(result):
+            folder, failed = result
             self.refresh()
             self.detail.config(text="Created %s. Drop documents into it and they'll be filed." % folder)
             if sys.platform == "win32":
                 os.startfile(folder)
+            if failed:
+                messagebox.showwarning(NAME, "The folder is ready, but I couldn't put the client's name inside:\n\n%s\n\n"
+                                             "Check these before you use them. They may still show another client's details."
+                                       % "\n".join(failed))
 
         def go(_=None):
             try:

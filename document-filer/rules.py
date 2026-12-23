@@ -167,5 +167,16 @@ RULES = {
         "name": ["submission"]},
 }
 
-# Standard files that sit loose in every new client folder and must stay there.
-LEAVE_ALONE = ["BestQuote Group Invoice.pdf", "Broker File Update.pdf"]
+# Standard files that sit loose in every new client folder and must stay there,
+# with what each is called once it carries the client's name: "Jane Smith - Invoice.pdf".
+STANDARD = {"BestQuote Group Invoice.pdf": "Invoice", "Broker File Update.pdf": "Broker File Update"}
+LEAVE_ALONE = list(STANDARD)
+
+# What to type into the boxes of each standard form for a new client. {name} is the client.
+# The invoice template was made from a finished invoice, so its boxes are also emptied:
+# otherwise one client's details would be copied into every other client's folder.
+FORMS = {
+    "Invoice": {"Text1": "", "Text2": "Ref {name}", "Text3": "", "Text4": "Our Ref ", "Text6": "", "Text8": "", "Text10": "",
+                "Text11": "{name}", "Text12": "", "Text13": "", "Text14": ""},
+    "Broker File Update": {"Text2": "{name}"},           # the Client Reference box
+}

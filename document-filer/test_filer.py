@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import engine
-from rules import MISC, RULES
+from rules import FORMS, MISC, RULES
 
 # Made-up documents: what the file is called, what it says, where it belongs.
 SAMPLES = [
@@ -161,17 +161,60 @@ class Filing(unittest.TestCase):
 
     def test_new_client(self):
         template = self.clients / "New Client Folder"
-        self.put(template, "Broker File Update.pdf")
         self.put(template, "offer checklist.txt")
         self.put(template / "Sols", "Client Referral Form.pdf")
         self.filer.start_watching(self.clients, False)
-        made = Path(self.filer.new_client("  Third,  Cy. "))
+        made = Path(self.filer.new_client("  Third,  Cy. ")[0])
         self.assertEqual(made, self.clients / "Third, Cy")
         self.assertEqual(sorted(p.relative_to(made) for p in made.rglob("*")), sorted(p.relative_to(template) for p in template.rglob("*")))
         self.assertEqual(self.settle(), [])                       # the template's own files stay put
         self.put(made, "passport.txt", "")
         self.assertEqual([m["folder"] for m in self.settle()], ["ID"])
         self.assertTrue((template / "offer checklist.txt").exists())
+
+    def form(self, path, values):
+        from reportlab.pdfgen import canvas
+        c = canvas.Canvas(str(path))
+        c.drawString(40, 800, "Form")
+        for i, (field, text) in enumerate(values.items()):
+            c.acroForm.textfield(name=field, value=text, x=40, y=760 - i * 30, width=150, height=22)
+        c.save()
+
+    def test_new_client_forms(self):
+        import pypdf
+        template = self.clients / "New Client Folder"
+        self.form(template / "BestQuote Group Invoice.pdf", {**{f: "PREVIOUS CLIENT" for f in FORMS["Invoice"]}, "Text9": "0"})
+        self.form(template / "Broker File Update.pdf", {"Text1": "", "Text2": "", "Text3": ""})
+        self.filer.start_watching(self.clients, False)
+        made, failed = self.filer.new_client("Third, Cy")
+        self.assertEqual(failed, [])
+        invoice, update = Path(made) / "Third, Cy - Invoice.pdf", Path(made) / "Third, Cy - Broker File Update.pdf"
+        got = pypdf.PdfReader(invoice).get_form_text_fields()
+        self.assertEqual((got["Text2"], got["Text11"], got["Text1"], got["Text9"]), ("Ref Third, Cy", "Third, Cy", "", "0"))
+        self.assertEqual(pypdf.PdfReader(update).get_form_text_fields()["Text2"], "Third, Cy")
+        for obj in pypdf.PdfWriter(clone_from=invoice)._objects:              # nothing left behind out of sight
+            self.assertNotIn("PREVIOUS", str(obj))
+            if hasattr(obj, "get_data"):
+                self.assertNotIn(b"PREVIOUS", obj.get_data())
+        os.utime(invoice, (1, 1))                                             # filled in later: still stays put
+        self.assertEqual(self.settle(), [])
+        self.assertTrue((template / "BestQuote Group Invoice.pdf").exists())
+
+    def test_new_client_with_a_changed_form(self):
+        self.form(self.clients / "New Client Folder" / "BestQuote Group Invoice.pdf", {"Other": "x"})
+        self.filer.start_watching(self.clients, False)
+        self.assertEqual(self.filer.new_client("Third, Cy")[1], ["Third, Cy - Invoice.pdf"])
+
+    def test_editing_a_loose_file_leaves_it_there(self):
+        old = self.put(self.alex, "notes.txt", "offer")
+        self.filer.start_watching(self.clients, False)
+        self.put(self.alex, "notes.txt", "Mortgage Offer, now longer")
+        self.assertEqual(self.settle(), [])
+        old.unlink()
+        for _ in range(3):
+            self.filer.scan()
+        self.put(self.alex, "notes.txt")
+        self.assertEqual(len(self.settle()), 1)
 
     def test_new_client_refusals(self):
         with self.assertRaises(ValueError):
@@ -188,7 +231,7 @@ class Filing(unittest.TestCase):
     def test_new_client_without_a_template(self):
         self.filer.start_watching(self.clients, False)
         shutil.rmtree(self.clients / "New Client Folder")
-        made = self.filer.new_client("Third, Cy")
+        made = self.filer.new_client("Third, Cy")[0]
         self.assertEqual(set(engine.subfolders(made)), {*RULES, MISC})
 
     def test_single_client(self):

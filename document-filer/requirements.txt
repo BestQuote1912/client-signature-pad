@@ -1,3 +1,4 @@
+pypdf>=7
 pypdfium2
 pillow
 pillow-heif
