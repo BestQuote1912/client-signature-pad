@@ -200,6 +200,9 @@ class Filing(unittest.TestCase):
         self.assertEqual(self.settle(), [])
         self.assertTrue((template / "BestQuote Group Invoice.pdf").exists())
 
+    def test_accents_in_forms(self):
+        self.assertEqual(engine.form_text("Živančević-Renée"), "Živancevic-Renée")
+
     def test_new_client_with_a_changed_form(self):
         self.form(self.clients / "New Client Folder" / "BestQuote Group Invoice.pdf", {"Other": "x"})
         self.filer.start_watching(self.clients, False)

@@ -8,6 +8,7 @@ import shutil
 import sys
 import threading
 import time
+import unicodedata
 import zipfile
 from pathlib import Path
 from xml.etree import ElementTree
@@ -286,6 +287,17 @@ def check_client_name(name):
     return name
 
 
+def form_text(text):
+    """The forms' font has no letters such as č, so use the plain letter for those. é and ü are fine."""
+    def plain(c):
+        try:
+            c.encode("cp1252")
+            return c
+        except UnicodeEncodeError:
+            return unicodedata.normalize("NFKD", c).encode("ascii", "ignore").decode() or "?"
+    return "".join(plain(c) for c in unicodedata.normalize("NFC", text))
+
+
 def fill_form(path, values):
     """Type values into the boxes of a PDF form. Raises if it isn't the form we expect."""
     from pypdf import PdfReader, PdfWriter
@@ -304,6 +316,7 @@ def fill_form(path, values):
         page, box = boxes[field]
         box.pop("/DV", None)                          # the value a Reset button would bring back
         if text:
+            text = form_text(text)
             x1, _, x2, _ = (float(n) for n in box["/Rect"])
             size = max(6, min(12, (abs(x2 - x1) - 6) / (0.56 * len(text))))      # shrink a long name to fit
             writer.update_page_form_field_values(page, {field: (text, "", size)}, auto_regenerate=False)
