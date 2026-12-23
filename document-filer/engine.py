@@ -341,6 +341,7 @@ class Filer:
     def __init__(self, store):
         self.store = store
         self.pending = {}         # path -> ident at the last look, to spot files still copying
+        self.plans = {}           # path -> (ident, folder, why), so a file someone has open is only read once
         self.busy = threading.RLock()
         self.clients = 0
 
@@ -400,10 +401,13 @@ class Filer:
                         if self.pending.get(p) != now:       # new, or still copying: look again next time
                             pending[p] = now
                             continue
-                        done.append(self.file_one(p, client))
+                        if self.plans.get(p, ("",))[0] != now:
+                            self.plans[p] = (now, *self.suggest(p, client))
+                        done.append(self.file_one(p, client, *self.plans[p][1:]))
                     except (PermissionError, FileNotFoundError):
                         pending[p] = self.pending.get(p, "")  # open in another program, or gone
             self.pending = pending
+            self.plans = {p: plan for p, plan in self.plans.items() if p in pending}
             if changed:
                 s.save_known()
         return done

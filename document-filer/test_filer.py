@@ -170,7 +170,7 @@ class Filing(unittest.TestCase):
         p = self.put(self.alex, "new.txt")
         with open(p):
             self.assertEqual(self.settle(), [])
-        self.assertEqual(len(self.settle()), 1)
+        self.assertEqual(len(self.filer.scan()), 1)
 
 
 class Reading(unittest.TestCase):
