@@ -1,0 +1,40 @@
+name: Document filer on Windows
+on:
+  push:
+    paths: ["document-filer/**", ".github/workflows/document-filer.yml"]
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Install by double-click file
+        shell: cmd
+        env:
+          FILER_NO_PAUSE: "1"
+        run: |
+          python document-filer\build.py "Install Document Filer.bat"
+          call "Install Document Filer.bat"
+      - name: Check it installed and is running
+        shell: pwsh
+        run: |
+          $d = "$env:USERPROFILE\BestQuote-Document-Filer"
+          Start-Sleep 8
+          Get-ChildItem $d | Select-Object Name
+          foreach ($w in 'Desktop','Programs','Startup') { $l = Join-Path ([Environment]::GetFolderPath($w)) 'BestQuote Document Filer.lnk'; if (!(Test-Path $l)) { throw "no shortcut in $w" } }
+          $p = Get-CimInstance Win32_Process -Filter "Name='pythonw.exe'"
+          if (!$p) { throw "app is not running" }
+          "running: " + $p.CommandLine
+          New-Item "$d\data\stop.flag" | Out-Null; Start-Sleep 5
+          if (Get-Process pythonw -ErrorAction SilentlyContinue) { throw "app did not close when asked" }
+      - name: Tests, including reading scans and photos
+        shell: cmd
+        run: |
+          cd document-filer
+          set P="%USERPROFILE%\BestQuote-Document-Filer\.venv\Scripts\python.exe"
+          %P% -m pip install -q reportlab python-docx openpyxl
+          %P% -m unittest -v
