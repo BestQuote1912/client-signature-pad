@@ -159,6 +159,38 @@ class Filing(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.filer.start_watching(self.clients / "Newsletters", False)
 
+    def test_new_client(self):
+        template = self.clients / "New Client Folder"
+        self.put(template, "Broker File Update.pdf")
+        self.put(template, "offer checklist.txt")
+        self.put(template / "Sols", "Client Referral Form.pdf")
+        self.filer.start_watching(self.clients, False)
+        made = Path(self.filer.new_client("  Third,  Cy. "))
+        self.assertEqual(made, self.clients / "Third, Cy")
+        self.assertEqual(sorted(p.relative_to(made) for p in made.rglob("*")), sorted(p.relative_to(template) for p in template.rglob("*")))
+        self.assertEqual(self.settle(), [])                       # the template's own files stay put
+        self.put(made, "passport.txt", "")
+        self.assertEqual([m["folder"] for m in self.settle()], ["ID"])
+        self.assertTrue((template / "offer checklist.txt").exists())
+
+    def test_new_client_refusals(self):
+        with self.assertRaises(ValueError):
+            self.filer.new_client("Third, Cy")                    # no Clients folder chosen yet
+        self.filer.start_watching(self.clients, False)
+        keep = self.put(self.alex / "ID", "a.txt")
+        with self.assertRaises(FileExistsError):
+            self.filer.new_client("Sample, Alex")
+        self.assertTrue(keep.exists())
+        for bad in ("", " . ", "A/B", "A\\B", "..", "What?", "New Client Folder", "nul", "x" * 90):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                self.filer.new_client(bad)
+
+    def test_new_client_without_a_template(self):
+        self.filer.start_watching(self.clients, False)
+        shutil.rmtree(self.clients / "New Client Folder")
+        made = self.filer.new_client("Third, Cy")
+        self.assertEqual(set(engine.subfolders(made)), {*RULES, MISC})
+
     def test_single_client(self):
         self.filer.start_watching(self.alex, True)
         self.put(self.alex, "x.txt", "zzz")

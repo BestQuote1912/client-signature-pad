@@ -4,6 +4,7 @@ import datetime as dt
 import json
 import os
 import re
+import shutil
 import sys
 import threading
 import time
@@ -268,6 +269,21 @@ def is_template(path):
     return Path(path).name.lower().startswith("new client folder")
 
 
+def check_client_name(name):
+    """Tidy a typed client name, or say what's wrong with it. Windows forbids some characters in folder names."""
+    name = " ".join(name.split()).rstrip(". ")
+    if not name:
+        raise ValueError("Type the client's name first.")
+    bad = sorted(set(re.findall(r'[<>:"/\\|?*]', name)))
+    if bad:
+        raise ValueError("A folder name can't contain %s" % " ".join(bad))
+    if len(name) > 80:
+        raise ValueError("That name is too long. Keep it under 80 characters.")
+    if is_template(name) or re.fullmatch(r"(?i)(con|prn|aux|nul|com\d|lpt\d)(\..*)?", name):
+        raise ValueError("That name can't be used for a client.")
+    return name
+
+
 def client_folders(root, single, depth=2):
     """Every client folder to look after: root itself, or the folders below it laid out like the template."""
     if single:
@@ -367,6 +383,34 @@ class Filer:
             self.store.save_settings()
             self.pending, self.clients = {}, len(folders)
             return len(folders), len(known)
+
+    def new_client(self, name):
+        """Copy the blank template into the Clients folder under the client's name. Returns the new folder."""
+        name = check_client_name(name)
+        root = self.store.settings["root"]
+        if not root or self.store.settings["single"] or not os.path.isdir(root):
+            raise ValueError("Choose your Clients folder first.")
+        with self.busy:                       # so the folder isn't looked at while it's half copied
+            target = os.path.join(root, name)
+            if os.path.exists(target):
+                raise FileExistsError("There's already a client folder called %s." % name)
+            template = os.path.join(root, "New Client Folder")
+            try:
+                if os.path.isdir(template):
+                    shutil.copytree(template, target)
+                else:
+                    os.mkdir(target)
+                    for f in [*RULES, MISC]:
+                        os.mkdir(os.path.join(target, f))
+            except Exception:
+                shutil.rmtree(target, ignore_errors=True)       # ours: it didn't exist a moment ago
+                raise
+            for p in self._loose(target):     # the template's own files stay where the template has them
+                self.store.known[p] = ident(p)
+            self.store.seen.add(target)
+            self.store.save_known()
+            self.clients += 1
+            return target
 
     def scan(self):
         """One look round. Returns the history entries for anything moved."""

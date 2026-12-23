@@ -56,7 +56,7 @@ class App(tk.Tk):
         super().__init__()
         self.title(NAME)
         self.geometry("1040x640")
-        self.minsize(820, 480)
+        self.minsize(980, 480)
         style = ttk.Style(self)
         if "vista" in style.theme_names():
             style.theme_use("vista")
@@ -86,6 +86,7 @@ class App(tk.Tk):
 
         bar = ttk.Frame(self, padding=(16, 6))
         bar.pack(fill="x")
+        ttk.Button(bar, text="New client...", command=self.new_client).pack(side="left", padx=(0, 6))
         ttk.Button(bar, text="Choose folder to watch...", command=self.choose).pack(side="left")
         self.pause_button = ttk.Button(bar, command=self.pause)
         self.pause_button.pack(side="left", padx=6)
@@ -222,6 +223,42 @@ class App(tk.Tk):
             messagebox.showinfo(NAME, text)
         self.detail.config(text="Looking through the folder...")
         self.background(lambda: self.filer.start_watching(root, single), done)
+
+    def new_client(self):
+        if not self.store.settings["root"] or self.store.settings["single"]:
+            messagebox.showinfo(NAME, "First pick your Clients folder, so the app knows where new clients go.")
+            self.choose()
+            return
+        win = self.dialog("New client", "440x170")
+        ttk.Label(win, text="Client's name, as you want it on the folder:").pack(anchor="w", padx=16, pady=(16, 4))
+        box = ttk.Entry(win)
+        box.pack(fill="x", padx=16)
+        problem = ttk.Label(win, foreground="#b00020", wraplength=400)
+        problem.pack(anchor="w", padx=16, pady=4)
+        low = ttk.Frame(win, padding=12)
+        low.pack(side="bottom", fill="x")
+
+        def done(folder):
+            self.refresh()
+            self.detail.config(text="Created %s. Drop documents into it and they'll be filed." % folder)
+            if sys.platform == "win32":
+                os.startfile(folder)
+
+        def go(_=None):
+            try:
+                name = engine.check_client_name(box.get())
+                if os.path.exists(os.path.join(self.store.settings["root"], name)):
+                    raise ValueError("There's already a client folder called %s." % name)
+            except ValueError as e:
+                problem.config(text=str(e))
+                return
+            win.destroy()
+            self.detail.config(text="Creating %s..." % name)
+            self.background(lambda: self.filer.new_client(name), done)
+        ttk.Button(low, text="Create", command=go).pack(side="right")
+        ttk.Button(low, text="Cancel", command=win.destroy).pack(side="right", padx=6)
+        box.bind("<Return>", go)
+        box.focus_set()
 
     def pause(self):
         self.store.settings["paused"] = not self.store.settings["paused"]

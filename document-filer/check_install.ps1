@@ -25,4 +25,14 @@ Start-Sleep 28
 if (Test-Path "$d\data\error.txt") { Get-Content "$d\data\error.txt"; throw "app crashed" }
 Get-ChildItem $c -Recurse -File | ForEach-Object { $_.FullName }
 if (!(Test-Path "$c\Offer\letter.txt") -or !(Test-Path "$c\Misc\hello.txt")) { throw "documents were not filed" }
-"All good"
+
+# Install again over the running copy, as an update does. Settings and history must survive.
+$before = (Get-Process pythonw).Id
+cmd /c '"Install Document Filer.bat"'
+Start-Sleep 6
+$after = (Get-Process pythonw -ErrorAction SilentlyContinue).Id
+if (!$after) { throw "app is not running after the update" }
+if ($after | Where-Object { $before -contains $_ }) { throw "the old copy is still running" }
+if (!(Get-Content "$d\data\settings.json" -Raw).Contains('Clients')) { throw "settings lost" }
+if (!(Get-Content "$d\data\history.json" -Raw).Contains('letter.txt')) { throw "history lost" }
+"All good, and the update works"
