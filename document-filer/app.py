@@ -457,4 +457,11 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception:
+        import traceback
+        (DATA / "error.txt").write_text(traceback.format_exc(), "utf-8")
+        if "--setup" not in sys.argv:       # there's no console, so say so in a window
+            messagebox.showerror(NAME, "The app couldn't start:\n\n" + traceback.format_exc()[-600:])
+        raise
